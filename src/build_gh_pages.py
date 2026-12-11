@@ -207,6 +207,71 @@ def build_gh_pages() -> Path:
           <td>{lf_seg['FPN_ResNet18']['area_mae_pct']:.2f} p.p.</td></tr>
     """
 
+    seg_ref_p = RESULTS_DIR / "segmentation_refined.json"
+    seg_ref_block = ""
+    if seg_ref_p.exists():
+        sr = json.loads(seg_ref_p.read_text(encoding="utf-8"))
+        parts_sr = []
+        if "cherry_maturity_seg" in sr:
+            rc = sr["cherry_maturity_seg"]["refined_224px"]
+            rows_c6 = []
+            for lbl, mk in [
+                ("U-Net (MobileNetV2) 224px", "UNet_MobileNetV2_224"),
+                ("FPN (ResNet18) 224px", "FPN_ResNet18_224"),
+                ("DeepLabV3+ (ResNet18) 224px", "DeepLabV3Plus_ResNet18_224"),
+                ("Ensemble Soft-Voting 224px", "Ensemble_Seg_224"),
+            ]:
+                if mk in rc:
+                    mv = rc[mk]
+                    pc = mv["per_class_iou"]
+                    rows_c6.append(
+                        f"<tr><td><strong>{lbl}</strong></td>"
+                        f"<td><strong>{_fmt_pct(mv['mIoU'])}</strong></td>"
+                        f"<td>{_fmt_pct(mv['mIoU_fg_classes'])}</td>"
+                        f"<td>{_fmt_pct(mv['binary_fg_metrics']['dice_fg'])}</td>"
+                        f"<td>{_fmt_pct(pc.get('Verde', 0))}</td>"
+                        f"<td>{_fmt_pct(pc.get('Cana', 0))}</td>"
+                        f"<td>{_fmt_pct(pc.get('Cereja', 0))}</td>"
+                        f"<td>{_fmt_pct(pc.get('Passa', 0))}</td>"
+                        f"<td>{_fmt_pct(pc.get('Seco', 0))}</td></tr>"
+                    )
+            parts_sr.append(
+                "<h3 style='margin:1.3rem 0 0.5rem;color:var(--espresso);font-size:1.05rem;'>"
+                "Refinamento Cerejas 6 Classes (224px, DeepLabV3+, Descongelamento Parcial — Sessão 6)</h3>"
+                "<div class='table-wrap'><table><thead><tr>"
+                "<th>Modelo (224px)</th><th>mIoU 6-cls</th><th>mIoU FG</th><th>Bin. Dice</th>"
+                "<th>Verde</th><th>Cana</th><th>Cereja</th><th>Passa</th><th>Seco</th>"
+                f"</tr></thead><tbody>{''.join(rows_c6)}</tbody></table></div>"
+            )
+        if "leaf_lesion_seg" in sr:
+            rl = sr["leaf_lesion_seg"]["refined_crop288"]
+            rows_c7 = []
+            for lbl, mk in [
+                ("PdI Clássico (Pré-Crop 288px)", "PdI_Classic_LeafCrop288"),
+                ("U-Net (MNv2, Pré-Crop 288px)", "UNet_MobileNetV2_Crop288"),
+                ("U-Net++ (MNv2, Pré-Crop 288px)", "UNetPlusPlus_MobileNetV2_Crop288"),
+                ("Ensemble U-Net+U-Net++ (288px)", "Ensemble_UNet_UNetPP_288"),
+            ]:
+                if mk in rl:
+                    mv = rl[mk]
+                    sv = mv["severity_test"]
+                    rows_c7.append(
+                        f"<tr><td><strong>{lbl}</strong></td>"
+                        f"<td>{_fmt_pct(mv['iou_fg'])}</td><td><strong>{_fmt_pct(mv['dice_fg'])}</strong></td>"
+                        f"<td><strong>{sv['r2']:.3f}</strong></td><td>{sv['pearson_r']:.3f}</td>"
+                        f"<td>{sv['spearman_rho']:.3f}</td><td>{sv['mae_leaf_pct']:.2f} p.p.</td>"
+                        f"<td>{_fmt_pct(sv['grade_acc_tol1'])}</td></tr>"
+                    )
+            parts_sr.append(
+                "<h3 style='margin:1.3rem 0 0.5rem;color:var(--espresso);font-size:1.05rem;'>"
+                "Lesões Foliares (288px + Pré-Crop PdI + U-Net++) e Regressão de Severidade (Sessão 7)</h3>"
+                "<div class='table-wrap'><table><thead><tr>"
+                "<th>Modelo (288px Pré-Crop)</th><th>IoU Lesão</th><th>Dice Lesão</th>"
+                "<th>R² Sev.</th><th>Pearson r</th><th>Spearman ρ</th><th>MAE Foliar</th><th>Escala ±1</th>"
+                f"</tr></thead><tbody>{''.join(rows_c7)}</tbody></table></div>"
+            )
+        seg_ref_block = "".join(parts_sr)
+
     # Galeria dinâmica de todas as figuras existentes em docs/figures/
     fig_titles = {
         "fig01_ecossistema_datasets_cafe.png": "Ecossistema de Datasets de Café no Hugging Face",
@@ -223,6 +288,7 @@ def build_gh_pages() -> Path:
         "fig08_deteccao_agml_coffee_det.png": "Inspeção Qualitativa — AgML Frutos por Maturação",
         "fig08_deteccao_br_rust_miner_det.png": "Inspeção Qualitativa — Lavoura BR (Ferrugem & Bicho-Mineiro)",
         "fig09_segmentacao_comparativo.png": "Segmentação Semântica: PdI Clássico vs. U-Net vs. FPN",
+        "fig10b_segmentacao_cerejas_224_deeplab.png": "Segmentação Avançada de Cerejas 224px (DeepLabV3+, FPN, U-Net e Resgate de Classes Raras)",
         "fig10_segmentacao_cerejas_visuais.png": "Segmentação Visual — Maturação de Cerejas (6 Classes)",
         "fig11_segmentacao_lesoes_visuais.png": "Segmentação Visual — Lesões Foliares e Severidade",
         "fig12_cross_dataset.png": "Generalização Cross-Dataset (Zero-Shot, Multi-Source LODO e Few-Shot)",
@@ -379,6 +445,7 @@ def build_gh_pages() -> Path:
           <thead><tr><th>Dataset</th><th>Métrica</th><th>PdI Clássico (Otsu/Lab)</th><th>U-Net (MobileNetV2)</th><th>FPN (ResNet18)</th></tr></thead>
           <tbody>{seg_rows_html}</tbody>
         </table></div>
+        {seg_ref_block}
       </div>
 
       <div id="tab-loop" class="tab-panel">

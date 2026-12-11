@@ -56,13 +56,19 @@
     {
       "id": 6,
       "title": "Segmentação avançada de Cerejas 6 classes (224px, 14 épocas, encoder parcialmente descongelado + DeepLabV3+)",
-      "status": "pending",
+      "status": "done",
+      "completed_at": "2026-12-11T16:39:10-03:00",
+      "duration_min": 14.3,
+      "summary": "Refinamento 224×224 em cherry_maturity_seg (600/174/85, 6 classes) com descongelamento parcial do encoder, WeightedRandomSampler (resgatando Verde 0,60% e Cana 0,76% dos pixels), Weighted CE + Multiclass DiceLoss e TTA 3-vistas (8 épocas × 288 amostras balanceadas/ép.): mIoU 6-cls saltou de 46,0% (U-Net 160px) / 47,1% (FPN 160px) para 48,9% (U-Net-224), 55,5% (FPN-224, +8,4 p.p.), 56,2% (DeepLabV3+-RN18-224, +9,1 p.p., 34,5 ms/img) e 58,3% no Ensemble Soft-Voting calibrado em validação (+11,2 p.p. vs. melhor baseline; mIoU 5 frutos FG 37,8% -> 51,0% [+13,2 p.p.], BinDice 87,4%). Resgate expressivo das classes raras: Cana 0,04% (U-Net) / 18,8% (FPN) -> 33,1% e Verde 19,4% / 26,3% -> 46,0% (48,0% na FPN-224). Checkpoints salvos para ONNX (S9), nova figura fig10b_segmentacao_cerejas_224_deeplab.png e fig10 atualizada.",
       "details": "Treinar U-Net (MobileNetV2), FPN (ResNet18) e DeepLabV3+ (ResNet18) em 224x224 com descongelamento do último bloco do encoder e pesos por classe para elevar mIoU de 6 classes acima do baseline (47,1%)."
     },
     {
       "id": 7,
       "title": "Segmentação avançada de Lesões Foliares (288px, crop focado na folha, U-Net++ + curva Severidade Real vs. Estimada)",
-      "status": "pending",
+      "status": "done",
+      "completed_at": "2026-12-11T16:45:11-03:00",
+      "duration_min": 5.6,
+      "summary": "Pré-recorte automático da folha por PdI (CIELAB+HSV+maior componente conexo) em leaf_lesion_seg (folha ocupa apenas 9,3% da imagem -> zoom efetivo 8,2× em 288×288 retendo 99,3% dos pixels de lesão) + Focal/DiceLoss + encoder parcialmente descongelado (14 ép.) + TTA 4-vistas com desprojeção exata para imagem completa (split agrupado por leaf_id, zero vazamento): PdI Clássico saltou de 32,1%/48,6% para 41,9% IoU / 59,0% Dice (+9,8/+10,4 p.p.); U-Net-288 para 49,0% IoU / 65,8% Dice (+12,4/+12,2 p.p.); U-Net++-MNv2-288 liderou com 49,8% IoU (50,0% 1x) e 66,5% Dice (66,7% 1x, +12,9 p.p. vs. baseline U-Net 53,6% e +51,6 p.p. vs. FPN 14,9%; Precisão 92,2%, Recall 52,0%). Na regressão de Severidade Foliar Real vs. Estimada (% área da folha): Spearman ρ=0,815, Pearson r=0,545, R²=0,161, MAE=2,47 p.p., acurácia na escala diagramática 75,0% exata / 87,5% (±1 nível), com 0,0% FP em folhas sadias (4/4), Dice 90,1% / MAE 0,78 p.p. em olho-de-galo (6/6) e subestimação restrita às 2 faces adaxiais de ferrugem (clorose sutil no lado superior). Nova fig14_severidade_regressao.png, fig11 atualizada e checkpoints salvos para ONNX.",
       "details": "Treinar U-Net e U-Net++ em 288x288 com recorte automático da folha (PdI pré-crop) + Focal/DiceLoss; calcular R² e correlação de Pearson da severidade foliar estimada vs. real e gerar fig14_severidade_regressao.png."
     },
     {

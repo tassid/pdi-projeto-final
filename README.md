@@ -23,6 +23,9 @@ cafe_pdi_projeto/
 │   ├── exp_session2_decafia_480.py # Sessão 2: Detecção DeCafIA progressivo 320→480px + CLAHE + AP50/classe
 │   ├── exp_session3_classification_192.py # Sessão 3: Classificação 192px (EfficientNet-B0, ResNet18, Ensemble PdI+CNN)
 │   ├── exp_cross_dataset.py        # Sessão 4: Generalização Cross-Dataset (Zero-Shot, Multi-Source LODO e Few-Shot)
+│   ├── exp_gradcam.py              # Sessão 5: Interpretabilidade Visual (Grad-CAM/Grad-CAM++) + Permutation Importance PdI
+│   ├── exp_session6_cherry_seg.py  # Sessão 6: Segmentação Avançada de Cerejas 6 classes (224px, DeepLabV3+, encoder parcial)
+│   ├── exp_session7_leaf_severity.py # Sessão 7: Lesões Foliares (288px + Pré-Crop PdI + U-Net++) e Regressão de Severidade
 │   ├── visualize.py                # Figuras de alta resolução (240 DPI) geradas dos resultados reais
 │   ├── run_all.py                  # Orquestrador ponta a ponta via CLI
 │   ├── build_process_list.py       # Gera a lista de processos consolidada com métricas reais
@@ -38,8 +41,10 @@ cafe_pdi_projeto/
 │   ├── classification_results.json
 │   ├── classification_refined.json
 │   ├── cross_dataset_results.json
+│   ├── interpretability_results.json
 │   ├── detection_results.json
 │   ├── segmentation_results.json
+│   ├── segmentation_refined.json
 │   ├── refinement_plan.json
 │   └── figures/                    # Gráficos, matrizes de confusão e mosaicos qualitativos reais
 └── deliverables/

@@ -556,8 +556,99 @@ def build_presentation() -> Path:
     # =========================================================================
     s15 = prs.slides.add_slide(blank)
     _set_slide_bg(s15, C_WHITE)
-    _add_header(s15, "Segmentação Visual — Lesões Foliares e Cálculo de Severidade", "Isolamento pixel a pixel de ferrugem e olho-de-galo para estimativa da % de área afetada", 15)
+    _add_header(s15, "Segmentação Visual — Lesões Foliares e Cálculo de Severidade", "Isolamento pixel a pixel de ferrugem e olho-de-galo para estimativa da % de área afetada", len(prs.slides))
     _add_picture_fit(s15, FIGURES_DIR / "fig11_segmentacao_lesoes_visuais.png", 0.4, 1.05, 12.5, 5.95)
+
+    # Slides extras condicionais: Segmentação Avançada 224px (Sessão 6) e Lesões 288px + Regressão Severidade (Sessão 7)
+    seg_ref_p = RESULTS_DIR / "segmentation_refined.json"
+    fig10b = FIGURES_DIR / "fig10b_segmentacao_cerejas_224_deeplab.png"
+    fig14 = FIGURES_DIR / "fig14_severidade_regressao.png"
+    if seg_ref_p.exists():
+        seg_ref = json.loads(seg_ref_p.read_text(encoding="utf-8"))
+        if "cherry_maturity_seg" in seg_ref and fig10b.exists():
+            ch_r = seg_ref["cherry_maturity_seg"]["refined_224px"]
+            ch_b = seg_ref["cherry_maturity_seg"]["baseline_160px"]
+            best_ch_k = max(
+                ["UNet_MobileNetV2_224", "FPN_ResNet18_224", "DeepLabV3Plus_ResNet18_224", "Ensemble_Seg_224"],
+                key=lambda k: ch_r[k]["mIoU"],
+            )
+            best_ch = ch_r[best_ch_k]
+            base_best_miou = max(ch_b["UNet_MobileNetV2"]["mIoU"], ch_b["FPN_ResNet18"]["mIoU"])
+            dlv3 = ch_r["DeepLabV3Plus_ResNet18_224"]
+            s15b = prs.slides.add_slide(blank)
+            _set_slide_bg(s15b, C_WHITE)
+            _add_header(
+                s15b,
+                "Segmentação Avançada de Cerejas (6 Classes, 224px) — DeepLabV3+ & Balanceamento",
+                "Descongelamento parcial do encoder + WeightedRandomSampler + Weighted CE/Dice + TTA 3-vistas — Sessão 6",
+                len(prs.slides),
+            )
+            _add_picture_fit(s15b, fig10b, 0.35, 1.00, 12.6, 4.78)
+            _add_card(
+                s15b, 0.55, 5.88, 2.9, 1.12, "Melhor mIoU 6 Classes",
+                _fmt_pct(best_ch["mIoU"]),
+                f"{(best_ch['mIoU'] - base_best_miou)*100:+.1f} p.p. vs. baseline 160px ({_fmt_pct(base_best_miou)})",
+                C_CHERRY, C_CREAM,
+            )
+            _add_card(
+                s15b, 3.65, 5.88, 2.9, 1.12, "DeepLabV3+ (ResNet18)",
+                _fmt_pct(dlv3["mIoU"]),
+                f"FG-mIoU {_fmt_pct(dlv3['mIoU_fg_classes'])} | BinDice {_fmt_pct(dlv3['binary_fg_metrics']['dice_fg'])}",
+                C_LEAF, C_CREAM,
+            )
+            _add_card(
+                s15b, 6.75, 5.88, 2.9, 1.12, "Resgate Classe Cana",
+                _fmt_pct(best_ch["per_class_iou"].get("Cana", 0.0)),
+                f"vs. 0,04% U-Net / 18,8% FPN (160px)",
+                C_CARAMEL, C_CREAM,
+            )
+            _add_card(
+                s15b, 9.85, 5.88, 2.9, 1.12, "Resgate Classe Verde",
+                _fmt_pct(best_ch["per_class_iou"].get("Verde", 0.0)),
+                f"vs. 19,4% U-Net / 26,3% FPN (160px)",
+                C_ROAST, C_CREAM,
+            )
+
+        if "leaf_lesion_seg" in seg_ref and fig14.exists():
+            lf_r = seg_ref["leaf_lesion_seg"]["refined_crop288"]
+            lf_b = seg_ref["leaf_lesion_seg"]["baseline_full224"]
+            best_lf_k = seg_ref["leaf_lesion_seg"]["best_model_key"]
+            best_lf = lf_r[best_lf_k]
+            sev_t = best_lf["severity_test"]
+            roi_st = seg_ref["leaf_lesion_seg"]["pdi_leaf_crop_stats"]["test"]
+            s15c = prs.slides.add_slide(blank)
+            _set_slide_bg(s15c, C_WHITE)
+            _add_header(
+                s15c,
+                "Lesões Foliares (288px + Pré-Crop PdI + U-Net++) e Regressão de Severidade",
+                f"Zoom efetivo de {roi_st['effective_zoom_factor']:.1f}× sobre a folha ({roi_st['lesion_pixel_retention_pct']:.1f}% retenção) + Focal/Dice + TTA — Sessão 7",
+                len(prs.slides),
+            )
+            _add_picture_fit(s15c, fig14, 0.35, 1.00, 12.6, 4.78)
+            _add_card(
+                s15c, 0.55, 5.88, 2.9, 1.12, "Dice / IoU Lesão (288px)",
+                f"{_fmt_pct(best_lf['dice_fg'])} / {_fmt_pct(best_lf['iou_fg'])}",
+                f"+{(best_lf['dice_fg'] - lf_b['UNet_MobileNetV2']['dice_fg'])*100:.1f} p.p. Dice vs. 224px sem crop",
+                C_LEAF, C_CREAM,
+            )
+            _add_card(
+                s15c, 3.65, 5.88, 2.9, 1.12, "Regressão Severidade (R²)",
+                f"R² = {sev_t['r2']:.3f}",
+                f"Pearson r = {sev_t['pearson_r']:.3f} | Spearman ρ = {sev_t['spearman_rho']:.3f}",
+                C_CHERRY, C_CREAM,
+            )
+            _add_card(
+                s15c, 6.75, 5.88, 2.9, 1.12, "MAE Severidade Foliar",
+                f"{sev_t['mae_leaf_pct']:.2f} p.p.",
+                f"RMSE {sev_t['rmse_leaf_pct']:.2f} p.p. (% real da área foliar)",
+                C_ROAST, C_CREAM,
+            )
+            _add_card(
+                s15c, 9.85, 5.88, 2.9, 1.12, "Escala Diagramática",
+                _fmt_pct(sev_t["grade_acc_tol1"]),
+                f"Acurácia ±1 nível (exata: {_fmt_pct(sev_t['grade_acc_exact'])})",
+                C_CARAMEL, C_CREAM,
+            )
 
     # Slides extras condicionais: Generalização Cross-Dataset e Diagnóstico Domain Shift (Sessão 4)
     cross_p = RESULTS_DIR / "cross_dataset_results.json"
@@ -700,13 +791,13 @@ def build_presentation() -> Path:
         ["Diagnóstico foliar em campo (mobile)", "Classificação", "EfficientNet-B0 / ResNet18 (192px) + Ensemble PdI", "Alta robustez a fundo natural, sombra e complementaridade cor+textura"],
         ["Sensoriamento multiespectral (drone)", "Classificação", "Fusão RGB + Bandas Espectrais", "Captura assinatura fisiológica da ferrugem além do espectro visível"],
         ["Contagem de frutos e pragas na planta", "Detecção", "YOLOv8n / YOLO11n (export ONNX)", "Localização rápida em tempo real com múltiplas instâncias por quadro"],
-        ["Severidade foliar (%) e maturação", "Segmentação", "U-Net (MobileNetV2) / FPN (ResNet18)", "Supera drasticamente Otsu/Lab em fundos complexos e reduz MAE de área"],
+        ["Severidade foliar (%) e maturação", "Segmentação", "DeepLabV3+ / U-Net++ + Pré-Crop PdI (224–288px)", "Resgata classes raras (Verde/Cana) e eleva precisão/R² da severidade foliar"],
     ]
     _add_table(s16, 0.55, 1.15, 12.2, 3.35, rec_headers, rec_rows, font_size=10.5)
 
     _add_bullets(s16, 0.65, 4.78, 12.0, 2.2, [
-        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter/Colab, Lista de Processos (10 macroprocessos), Artigo (.docx/.md), Slides (.pptx), Cross-Dataset e auditoria XAI (Grad-CAM + PdI Importance)."),
-        ("Próximos passos", "Segmentação avançada em 224–288px (cerejas 6 cls e lesões + R² de severidade), curvas Precision-Recall na lavoura BR, quantização INT8/ONNX para smartphone offline e publicação na GitHub Page."),
+        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter/Colab, Lista de Processos (10 macroprocessos), Artigo (.docx/.md), Slides (.pptx), Cross-Dataset, XAI (Grad-CAM + PdI) e Segmentação Avançada 224–288px."),
+        ("Próximos passos", "Ampliação da lavoura brasileira (450 imgs, 480px) com curvas Precision-Recall, exportação ONNX/quantização para edge/mobile e publicação da GitHub Page interativa."),
     ], font_size=12.5)
 
     out_path = DELIVERABLES_DIR / "Apresentacao_Visao_Computacional_Cafe_PdI.pptx"

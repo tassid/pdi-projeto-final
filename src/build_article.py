@@ -267,6 +267,99 @@ def build_article() -> tuple[Path, Path]:
     ch_seg = seg_ds["cherry_maturity_seg"]["models"]
     lf_seg = seg_ds["leaf_lesion_seg"]["models"]
 
+    # Dados dinâmicos das Sessões 6 e 7: Segmentação Avançada (Cerejas 224px + Lesões 288px e Severidade)
+    seg_ref_path = RESULTS_DIR / "segmentation_refined.json"
+    seg_ref = json.loads(seg_ref_path.read_text(encoding="utf-8")) if seg_ref_path.exists() else {}
+    seg6_headers = ["Modelo (Cerejas 6 Classes)", "Res.", "mIoU 6-cls", "mIoU FG (5 cls)", "Bin. Dice", "Verde", "Cana", "Cereja", "Passa", "Seco"]
+    seg6_rows: List[List[str]] = []
+    seg6_note = ""
+    seg7_headers = ["Modelo (Lesões Foliares)", "Res. / Crop", "IoU Lesão", "Dice Lesão", "R² Sev.", "Pearson r", "Spearman ρ", "MAE Foliar", "Escala ±1"]
+    seg7_rows: List[List[str]] = []
+    seg7_note = ""
+
+    if seg_ref.get("cherry_maturity_seg"):
+        c6 = seg_ref["cherry_maturity_seg"]
+        b6 = c6["baseline_160px"]
+        r6 = c6["refined_224px"]
+        for lbl, res_s, mv in [
+            ("U-Net (MobileNetV2) — Base", "160px", b6["UNet_MobileNetV2"]),
+            ("FPN (ResNet18) — Base", "160px", b6["FPN_ResNet18"]),
+            ("U-Net (MobileNetV2) — S6", "224px", r6["UNet_MobileNetV2_224"]),
+            ("FPN (ResNet18) — S6", "224px", r6["FPN_ResNet18_224"]),
+            ("DeepLabV3+ (ResNet18) — S6", "224px", r6["DeepLabV3Plus_ResNet18_224"]),
+            ("Ensemble Soft-Voting — S6", "224px", r6["Ensemble_Seg_224"]),
+        ]:
+            pc = mv["per_class_iou"]
+            seg6_rows.append([
+                lbl, res_s,
+                _fmt_pct(mv["mIoU"]), _fmt_pct(mv["mIoU_fg_classes"]),
+                _fmt_pct(mv["binary_fg_metrics"]["dice_fg"]),
+                _fmt_pct(pc.get("Verde", 0.0)), _fmt_pct(pc.get("Cana", 0.0)),
+                _fmt_pct(pc.get("Cereja", 0.0)), _fmt_pct(pc.get("Passa", 0.0)), _fmt_pct(pc.get("Seco", 0.0)),
+            ])
+        base_b6 = max(b6["UNet_MobileNetV2"]["mIoU"], b6["FPN_ResNet18"]["mIoU"])
+        best_r6_k = max(["UNet_MobileNetV2_224", "FPN_ResNet18_224", "DeepLabV3Plus_ResNet18_224", "Ensemble_Seg_224"], key=lambda k: r6[k]["mIoU"])
+        best_r6 = r6[best_r6_k]
+        seg6_note = (
+            f"No refinamento de segmentação multiclasse de cerejas (**Sessão 6 — 224×224 px**, descongelamento parcial do "
+            f"último estágio do encoder, amostragem balanceada `WeightedRandomSampler` priorizando as classes raras `Verde` "
+            f"[0,60% dos pixels] e `Cana` [0,76%], perda `Weighted CE + Multiclass Dice` e TTA 3-vistas), o melhor mIoU de "
+            f"6 classes evoluiu de **{_fmt_pct(base_b6)}** (baseline 160px congelado) para **{_fmt_pct(best_r6['mIoU'])}** "
+            f"({best_r6_k.replace('_', ' ')}, **{(best_r6['mIoU'] - base_b6)*100:+.1f} p.p.**), com mIoU nos 5 estágios de fruto "
+            f"atingindo **{_fmt_pct(best_r6['mIoU_fg_classes'])}** e Dice binário de fruto em **{_fmt_pct(best_r6['binary_fg_metrics']['dice_fg'])}**. "
+            f"O destaque agronômico foi o resgate das classes minoritárias de pré-colheita: `Cana` saltou de 0,04% (U-Net 160px) "
+            f"/ 18,8% (FPN 160px) para **{_fmt_pct(best_r6['per_class_iou'].get('Cana', 0.0))}**, e `Verde` avançou de 19,4% / 26,3% "
+            f"para **{_fmt_pct(best_r6['per_class_iou'].get('Verde', 0.0))}**; a nova arquitetura **DeepLabV3+ (ResNet18)** atingiu "
+            f"**{_fmt_pct(r6['DeepLabV3Plus_ResNet18_224']['mIoU'])}** de mIoU isoladamente."
+        )
+
+    if seg_ref.get("leaf_lesion_seg"):
+        c7 = seg_ref["leaf_lesion_seg"]
+        b7 = c7["baseline_full224"]
+        r7 = c7["refined_crop288"]
+        roi7 = c7["pdi_leaf_crop_stats"]["test"]
+        seg7_rows.append([
+            "PdI Clássico (Base)", "224px (Inteira)", _fmt_pct(b7["PdI_Classic"]["iou_fg"]),
+            _fmt_pct(b7["PdI_Classic"]["dice_fg"]), "—", "—", "—", "—", "—",
+        ])
+        seg7_rows.append([
+            "U-Net (MobileNetV2) — Base", "224px (Inteira)", _fmt_pct(b7["UNet_MobileNetV2"]["iou_fg"]),
+            _fmt_pct(b7["UNet_MobileNetV2"]["dice_fg"]), "—", "—", "—", "—", "—",
+        ])
+        for lbl, mk in [
+            ("PdI Clássico — Pré-Crop (S7)", "PdI_Classic_LeafCrop288"),
+            ("U-Net (MNv2) — Pré-Crop (S7)", "UNet_MobileNetV2_Crop288"),
+            ("U-Net++ (MNv2) — Pré-Crop (S7)", "UNetPlusPlus_MobileNetV2_Crop288"),
+            ("Ensemble U-Net+U-Net++ (S7)", "Ensemble_UNet_UNetPP_288"),
+        ]:
+            if mk in r7:
+                mv = r7[mk]
+                sv = mv["severity_test"]
+                seg7_rows.append([
+                    lbl, "288px (Pré-Crop)",
+                    _fmt_pct(mv["iou_fg"]), _fmt_pct(mv["dice_fg"]),
+                    f"{sv['r2']:.3f}", f"{sv['pearson_r']:.3f}", f"{sv['spearman_rho']:.3f}",
+                    f"{sv['mae_leaf_pct']:.2f} p.p.", _fmt_pct(sv["grade_acc_tol1"]),
+                ])
+        bk7 = c7["best_model_key"]
+        bm7 = r7[bk7]
+        sv7 = bm7["severity_test"]
+        seg7_note = (
+            f"Na segmentação de lesões foliares e quantificação de severidade (**Sessão 7 — 288×288 px + Pré-Recorte Automático "
+            f"da Folha por PdI + Focal/DiceLoss + U-Net++**), o diagnóstico inicial revelou que a folha ocupava apenas "
+            f"**{roi7['mean_leaf_area_frac']*100:.1f}%** da imagem original. O pré-recorte automático por PdI (CIELAB + HSV + "
+            f"maior componente conexo) reteve **{roi7['lesion_pixel_retention_pct']:.2f}%** dos pixels de lesão e elevou a "
+            f"resolução efetiva sobre a folha em **{roi7['effective_zoom_factor']:.1f}×**. Reprojetando as máscaras previstas "
+            f"de volta para o espaço completo da imagem (avaliação 100% pareada com o baseline no teste agrupado por `leaf_id`), "
+            f"**{bk7.replace('_', ' ')}** elevou o IoU de **{_fmt_pct(b7['UNet_MobileNetV2']['iou_fg'])}** para **{_fmt_pct(bm7['iou_fg'])}** "
+            f"(**{(bm7['iou_fg'] - b7['UNet_MobileNetV2']['iou_fg'])*100:+.1f} p.p.**) e o Dice de **{_fmt_pct(b7['UNet_MobileNetV2']['dice_fg'])}** "
+            f"para **{_fmt_pct(bm7['dice_fg'])}** (**{(bm7['dice_fg'] - b7['UNet_MobileNetV2']['dice_fg'])*100:+.1f} p.p.**). "
+            f"Na regressão de **Severidade Foliar Real vs. Estimada** (% da área da folha afetada), o modelo atingiu "
+            f"**R² = {sv7['r2']:.3f}**, **Pearson r = {sv7['pearson_r']:.3f}** (p={sv7['pearson_p']:.4g}), "
+            f"**Spearman ρ = {sv7['spearman_rho']:.3f}**, **MAE = {sv7['mae_leaf_pct']:.2f} p.p.** e concordância de "
+            f"**{_fmt_pct(sv7['grade_acc_tol1'])}** (±1 nível) na escala diagramática agronômica."
+        )
+
     # Dados dinâmicos da Sessão 4: Generalização Cross-Dataset
     cross_path = RESULTS_DIR / "cross_dataset_results.json"
     cross_res = json.loads(cross_path.read_text(encoding="utf-8")) if cross_path.exists() else {}
@@ -809,7 +902,11 @@ Os resultados evidenciam três achados centrais:
 
 ![Segmentação Real — Cerejas de Café](../results/figures/fig10_segmentacao_cerejas_visuais.png)
 
+{f"#### Refinamento de Cerejas em 224px: DeepLabV3+, Descongelamento Parcial e Resgate das Classes Raras (Sessão 6)\n\n{seg6_note}\n\n{md_table(seg6_headers, seg6_rows)}\n\n![Segmentação Avançada de Cerejas 224px e DeepLabV3+](../results/figures/fig10b_segmentacao_cerejas_224_deeplab.png)" if seg6_rows else ""}
+
 ![Segmentação Real — Lesões Foliares](../results/figures/fig11_segmentacao_lesoes_visuais.png)
+
+{f"#### Refinamento de Lesões Foliares (288px + Pré-Recorte PdI + U-Net++) e Curva de Severidade Real vs. Estimada (Sessão 7)\n\n{seg7_note}\n\n{md_table(seg7_headers, seg7_rows)}\n\n![Regressão de Severidade Foliar Real vs. Estimada e U-Net++ 288px](../results/figures/fig14_severidade_regressao.png)" if seg7_rows else ""}
 {cross_md_block}{interp_md_block}
 ---
 
@@ -817,7 +914,7 @@ Os resultados evidenciam três achados centrais:
 
 - **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
 - **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
-- **Interpretabilidade e implantação em campo:** A Seção 4.6 (Sessão 5) validou a explicabilidade visual (Grad-CAM/Grad-CAM++ com auditoria Deletion/Insertion e foco em lesões) e a importância dos 118 atributos de PdI. Como próximas etapas do plano contínuo, destacam-se o refinamento em alta resolução da segmentação (Sessões 6–7), a ampliação da lavoura brasileira com curvas Precision-Recall (Sessão 8) e a exportação para ONNX/TFLite com quantização INT8 para execução offline em smartphones (Sessão 9).
+- **Interpretabilidade e implantação em campo:** A Seção 4.6 (Sessão 5) validou a explicabilidade visual (Grad-CAM/Grad-CAM++ com auditoria Deletion/Insertion e foco em lesões) e a importância dos 118 atributos de PdI, enquanto as Sessões 6–7 (Seção 4.4) elevaram a segmentação semântica para 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar). Como próximas etapas do plano contínuo, destacam-se a ampliação da lavoura brasileira com curvas Precision-Recall (Sessão 8), a exportação para ONNX com benchmark Edge/Mobile (Sessão 9) e a publicação na GitHub Page interativa (Sessão 10).
 
 ---
 
@@ -840,6 +937,8 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
 9. JOCHER, G. et al. *Ultralytics YOLOv8 / YOLO11*. GitHub / Ultralytics Docs, 2023–2025.
 10. JOSHI, A. et al. *AgML: An Open-Source Framework for Agricultural Machine Learning*. UC Davis / Hugging Face Hub, 2023–2026.
 11. INRIA / AGRISCIENCE FM. *Curated Coffee Vision Datasets on Hugging Face Hub* (DeCafIA, RoCoLe, JMuBEN, Cherry Maturity Segmentation, Rust & Leaf Miner). Hugging Face Hub, 2025–2026.
+12. CHEN, L.-C. et al. *Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation* (DeepLabV3+). ECCV, 2018.
+13. ZHOU, Z. et al. *UNet++: A Nested U-Net Architecture for Medical Image Segmentation*. DLMIA/MICCAI, 2018.
 """
 
     md_path = DELIVERABLES_DIR / "Artigo_Visao_Computacional_Cafe_PdI.md"
@@ -999,8 +1098,16 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
     )
     _add_styled_table(doc, seg_headers, seg_rows)
     _add_figure(doc, FIGURES_DIR / "fig09_segmentacao_comparativo.png", "Figura 9 — Comparativo de segmentação semântica (IoU, Dice, mIoU 6 classes e MAE de severidade foliar).")
-    _add_figure(doc, FIGURES_DIR / "fig10_segmentacao_cerejas_visuais.png", "Figura 10 — Segmentação visual lado a lado em cerejas de café (Original, Real, PdI Clássico, U-Net e FPN).")
-    _add_figure(doc, FIGURES_DIR / "fig11_segmentacao_lesoes_visuais.png", "Figura 11 — Segmentação visual de lesões foliares (ferrugem e olho-de-galo) para estimativa automática de severidade.")
+    _add_figure(doc, FIGURES_DIR / "fig10_segmentacao_cerejas_visuais.png", "Figura 10 — Segmentação visual lado a lado em cerejas de café (Original, Real, PdI Clássico, U-Net, DeepLabV3+ e Ensemble).")
+    if seg6_rows:
+        add_body(seg6_note.replace("**", "").replace("`", ""))
+        _add_styled_table(doc, seg6_headers, seg6_rows)
+        _add_figure(doc, FIGURES_DIR / "fig10b_segmentacao_cerejas_224_deeplab.png", "Figura 10b — Refinamento da segmentação de cerejas (6 classes, 224×224): evolução de mIoU, resgate das classes raras (Verde/Cana) e convergência de U-Net, FPN e DeepLabV3+.")
+    _add_figure(doc, FIGURES_DIR / "fig11_segmentacao_lesoes_visuais.png", "Figura 11 — Segmentação visual de lesões foliares (ferrugem e olho-de-galo) com pré-recorte automático da folha por PdI e estimativa de severidade.")
+    if seg7_rows:
+        add_body(seg7_note.replace("**", "").replace("`", ""))
+        _add_styled_table(doc, seg7_headers, seg7_rows)
+        _add_figure(doc, FIGURES_DIR / "fig14_severidade_regressao.png", "Figura 14 — Segmentação de lesões foliares (288×288 + Pré-Crop PdI + U-Net++) e curva de regressão Severidade Real vs. Estimada (% da área foliar, R², Pearson r e escala diagramática).")
 
     if cross_rows:
         add_heading_styled("4.5 Generalização Cross-Dataset (Zero-Shot, Multi-Source LODO e Few-Shot)", 2)
@@ -1025,7 +1132,7 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         "subamostragem estratificada nos conjuntos muito volumosos. O experimento Cross-Dataset (Seção 4.5) "
         "quantificou o impacto do domain shift entre bases públicas e a Seção 4.6 validou a interpretabilidade "
         "via Grad-CAM/Grad-CAM++ e Permutation Importance nos 118 atributos de PdI. Como trabalhos futuros imediatos, "
-        "destacam-se segmentação em maior resolução (224–288px), curvas Precision-Recall ampliadas e quantização INT8/ONNX para execução offline em smartphones."
+        "destacam-se a ampliação da lavoura brasileira com curvas Precision-Recall, exportação ONNX/Edge com benchmark de latência e publicação da GitHub Page interativa."
     )
 
     add_heading_styled("6. Conclusão", 1)
@@ -1052,6 +1159,8 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         "INRIA / AGRISCIENCE FM. Coffee Vision Datasets Collection on Hugging Face Hub, 2025–2026.",
         "SELVARAJU, R. R. et al. Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization. IEEE ICCV, 2017.",
         "CHATTOPADHAY, A. et al. Grad-CAM++: Generalized Gradient-based Visual Explanations for Deep Convolutional Networks. IEEE WACV, 2018.",
+        "CHEN, L.-C. et al. Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation (DeepLabV3+). ECCV, 2018.",
+        "ZHOU, Z. et al. UNet++: A Nested U-Net Architecture for Medical Image Segmentation. DLMIA/MICCAI, 2018.",
     ]
     for r in refs:
         p = doc.add_paragraph(style="List Bullet")

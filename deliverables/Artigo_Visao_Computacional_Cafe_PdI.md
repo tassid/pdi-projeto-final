@@ -168,7 +168,37 @@ Os resultados evidenciam três achados centrais:
 
 ![Segmentação Real — Cerejas de Café](../results/figures/fig10_segmentacao_cerejas_visuais.png)
 
+#### Refinamento de Cerejas em 224px: DeepLabV3+, Descongelamento Parcial e Resgate das Classes Raras (Sessão 6)
+
+No refinamento de segmentação multiclasse de cerejas (**Sessão 6 — 224×224 px**, descongelamento parcial do último estágio do encoder, amostragem balanceada `WeightedRandomSampler` priorizando as classes raras `Verde` [0,60% dos pixels] e `Cana` [0,76%], perda `Weighted CE + Multiclass Dice` e TTA 3-vistas), o melhor mIoU de 6 classes evoluiu de **47.1%** (baseline 160px congelado) para **58.3%** (Ensemble Seg 224, **+11.2 p.p.**), com mIoU nos 5 estágios de fruto atingindo **51.0%** e Dice binário de fruto em **87.4%**. O destaque agronômico foi o resgate das classes minoritárias de pré-colheita: `Cana` saltou de 0,04% (U-Net 160px) / 18,8% (FPN 160px) para **33.1%**, e `Verde` avançou de 19,4% / 26,3% para **46.0%**; a nova arquitetura **DeepLabV3+ (ResNet18)** atingiu **56.2%** de mIoU isoladamente.
+
+| Modelo (Cerejas 6 Classes) | Res. | mIoU 6-cls | mIoU FG (5 cls) | Bin. Dice | Verde | Cana | Cereja | Passa | Seco |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U-Net (MobileNetV2) — Base | 160px | 46.0% | 36.1% | 87.5% | 19.4% | 0.0% | 50.9% | 40.8% | 69.7% |
+| FPN (ResNet18) — Base | 160px | 47.1% | 37.8% | 83.2% | 26.2% | 18.8% | 46.3% | 37.3% | 60.5% |
+| U-Net (MobileNetV2) — S6 | 224px | 48.9% | 39.9% | 84.9% | 27.0% | 6.3% | 52.8% | 46.2% | 67.2% |
+| FPN (ResNet18) — S6 | 224px | 55.5% | 47.6% | 86.9% | 48.0% | 26.2% | 46.4% | 49.3% | 68.3% |
+| DeepLabV3+ (ResNet18) — S6 | 224px | 56.2% | 48.6% | 86.3% | 44.9% | 32.9% | 52.3% | 45.7% | 67.3% |
+| Ensemble Soft-Voting — S6 | 224px | 58.3% | 51.0% | 87.4% | 46.0% | 33.1% | 54.8% | 51.6% | 69.5% |
+
+![Segmentação Avançada de Cerejas 224px e DeepLabV3+](../results/figures/fig10b_segmentacao_cerejas_224_deeplab.png)
+
 ![Segmentação Real — Lesões Foliares](../results/figures/fig11_segmentacao_lesoes_visuais.png)
+
+#### Refinamento de Lesões Foliares (288px + Pré-Recorte PdI + U-Net++) e Curva de Severidade Real vs. Estimada (Sessão 7)
+
+Na segmentação de lesões foliares e quantificação de severidade (**Sessão 7 — 288×288 px + Pré-Recorte Automático da Folha por PdI + Focal/DiceLoss + U-Net++**), o diagnóstico inicial revelou que a folha ocupava apenas **9.3%** da imagem original. O pré-recorte automático por PdI (CIELAB + HSV + maior componente conexo) reteve **99.29%** dos pixels de lesão e elevou a resolução efetiva sobre a folha em **8.2×**. Reprojetando as máscaras previstas de volta para o espaço completo da imagem (avaliação 100% pareada com o baseline no teste agrupado por `leaf_id`), **UNetPlusPlus MobileNetV2 Crop288** elevou o IoU de **36.6%** para **49.8%** (**+13.2 p.p.**) e o Dice de **53.6%** para **66.5%** (**+12.9 p.p.**). Na regressão de **Severidade Foliar Real vs. Estimada** (% da área da folha afetada), o modelo atingiu **R² = 0.161**, **Pearson r = 0.545** (p=0.02907), **Spearman ρ = 0.815**, **MAE = 2.47 p.p.** e concordância de **87.5%** (±1 nível) na escala diagramática agronômica.
+
+| Modelo (Lesões Foliares) | Res. / Crop | IoU Lesão | Dice Lesão | R² Sev. | Pearson r | Spearman ρ | MAE Foliar | Escala ±1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PdI Clássico (Base) | 224px (Inteira) | 32.1% | 48.6% | — | — | — | — | — |
+| U-Net (MobileNetV2) — Base | 224px (Inteira) | 36.6% | 53.6% | — | — | — | — | — |
+| PdI Clássico — Pré-Crop (S7) | 288px (Pré-Crop) | 41.9% | 59.0% | 0.031 | 0.425 | 0.643 | 3.12 p.p. | 81.2% |
+| U-Net (MNv2) — Pré-Crop (S7) | 288px (Pré-Crop) | 49.0% | 65.8% | 0.148 | 0.529 | 0.815 | 2.43 p.p. | 87.5% |
+| U-Net++ (MNv2) — Pré-Crop (S7) | 288px (Pré-Crop) | 49.8% | 66.5% | 0.161 | 0.545 | 0.815 | 2.47 p.p. | 87.5% |
+| Ensemble U-Net+U-Net++ (S7) | 288px (Pré-Crop) | 49.3% | 66.1% | 0.147 | 0.538 | 0.815 | 2.53 p.p. | 87.5% |
+
+![Regressão de Severidade Foliar Real vs. Estimada e U-Net++ 288px](../results/figures/fig14_severidade_regressao.png)
 
 ### 4.5 Generalização Cross-Dataset: Zero-Shot, Multi-Source (LODO) e Adaptação Few-Shot (Sessão 4)
 
@@ -225,7 +255,7 @@ Na auditoria de fidelidade média sobre as 5 suítes, o Grad-CAM da ResNet18-192
 
 - **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
 - **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
-- **Interpretabilidade e implantação em campo:** A Seção 4.6 (Sessão 5) validou a explicabilidade visual (Grad-CAM/Grad-CAM++ com auditoria Deletion/Insertion e foco em lesões) e a importância dos 118 atributos de PdI. Como próximas etapas do plano contínuo, destacam-se o refinamento em alta resolução da segmentação (Sessões 6–7), a ampliação da lavoura brasileira com curvas Precision-Recall (Sessão 8) e a exportação para ONNX/TFLite com quantização INT8 para execução offline em smartphones (Sessão 9).
+- **Interpretabilidade e implantação em campo:** A Seção 4.6 (Sessão 5) validou a explicabilidade visual (Grad-CAM/Grad-CAM++ com auditoria Deletion/Insertion e foco em lesões) e a importância dos 118 atributos de PdI, enquanto as Sessões 6–7 (Seção 4.4) elevaram a segmentação semântica para 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar). Como próximas etapas do plano contínuo, destacam-se a ampliação da lavoura brasileira com curvas Precision-Recall (Sessão 8), a exportação para ONNX com benchmark Edge/Mobile (Sessão 9) e a publicação na GitHub Page interativa (Sessão 10).
 
 ---
 
@@ -248,3 +278,5 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
 9. JOCHER, G. et al. *Ultralytics YOLOv8 / YOLO11*. GitHub / Ultralytics Docs, 2023–2025.
 10. JOSHI, A. et al. *AgML: An Open-Source Framework for Agricultural Machine Learning*. UC Davis / Hugging Face Hub, 2023–2026.
 11. INRIA / AGRISCIENCE FM. *Curated Coffee Vision Datasets on Hugging Face Hub* (DeCafIA, RoCoLe, JMuBEN, Cherry Maturity Segmentation, Rust & Leaf Miner). Hugging Face Hub, 2025–2026.
+12. CHEN, L.-C. et al. *Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation* (DeepLabV3+). ECCV, 2018.
+13. ZHOU, Z. et al. *UNet++: A Nested U-Net Architecture for Medical Image Segmentation*. DLMIA/MICCAI, 2018.
