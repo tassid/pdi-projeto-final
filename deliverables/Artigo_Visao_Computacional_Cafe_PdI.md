@@ -91,10 +91,24 @@ A Tabela abaixo consolida o **F1-Macro no conjunto de teste** para todos os 7 da
 
 ![Comparativo de Classificação nos 8 Datasets](../results/figures/fig03_classificacao_comparativo_geral.png)
 
+#### Refinamento em Alta Resolução (192px, 12 Épocas): EfficientNet-B0, ResNet18 Estendido e Ensemble PdI+CNN (Sessão 3)
+
+No refinamento de classificação em alta resolução (**Sessão 3 — 192×192 px, 12 épocas em RoCoLe e Doenças Foliares; 5–7 épocas *fast-tail* em Ferrugem Multiespectral e Qualidade/Peneira, com label smoothing 0,05 e TTA 4 vistas selecionado em validação**), avaliado em **4 bases prioritárias de campo e qualidade**, a média de F1-Macro nas 4 bases alvo (`RoCoLe`, `Doenças Foliares 5 cls`, `Ferrugem Multiespectral` e `Qualidade/Peneira Grão`) evoluiu de **77.0%** (ResNet18 128px) e **81.1%** (melhor baseline por base) para **80.2%** (ResNet18 192px), **84.5%** (EfficientNet-B0 192px) e **87.5%** no **Ensemble Híbrido (PdI + CNNs)** com pesos calibrados exclusivamente no conjunto de validação (zero vazamento do teste).
+
+| Dataset | PdI-SVM (Base) | ResNet18 (128px) | ResNet18 (192px) | EfficientNet-B0 (192px) | Ensemble PdI+CNN | Δ vs. RN18-128 |
+| --- | --- | --- | --- | --- | --- | --- |
+| RoCoLe (Folha Robusta) | 58.9% | 69.0% | 72.5% | 79.0% | 82.3% | +13.2 p.p. |
+| Doenças Foliares (5 cls) | 79.5% | 77.6% | 89.3% | 88.3% | 89.0% | +11.7 p.p. |
+| Ferrugem Multiespectral | 77.2% | 77.8% | 73.0% | 80.3% | 80.2% | +2.5 p.p. |
+| Qualidade/Peneira Grão | 97.0% | 83.4% | 85.8% | 90.2% | 98.5% | +15.1 p.p. |
+| Média (4 bases alvo) | 78.1% | 77.0% | 80.2% | 84.5% | 87.5% | +10.6 p.p. |
+
+![Classificação Avançada 192px e Ensemble PdI+CNN](../results/figures/fig03b_classificacao_192px_efficientnet_ensemble.png)
+
 Os experimentos revelam padrões claros e cientificamente instrutivos para Processamento de Imagens:
 - **Força da engenharia de atributos de PdI em problemas cromáticos e de baixa amostra:** Na média global dos 7 datasets sob orçamento realista de CPU, o vetor de 118 atributos de PdI (HSV, CIELAB, LBP, Sobel/Laplaciano e índices agronômicos ExG/ExR/NGRDI/VARI) acoplado a **SVM-RBF (86.5%)** e **Random Forest (85.3%)** foi altamente competitivo frente à **ResNet18 (85.3%)** e à **MobileNetV3-Small (82.2%)**, vencendo ou empatando em tarefas dominadas por cor e textura em ambiente controlado ou de pequena amostra — como Torra de Grãos (100,0%), Qualidade/Peneira (97,0% vs. 83,4% da ResNet18), Maturação de Cerejas (95,7% vs. 93,7%) e JMuBEN (98,8% vs. 95,9%) — com tempo de treinamento ordens de grandeza menor e latência média de apenas **5.1 ms/img** (contra **1.8 ms/img** do MobileNetV3 e **6.3 ms/img** do ResNet18).
-- **Vantagem do Deep Learning em folhas sob condições reais de campo:** No dataset **RoCoLe** (folhas de café Robusta com fundo natural e iluminação não controlada), a **ResNet18** atingiu **69,0%** de F1-Macro frente a **58,9%** do PdI-SVM (**+10,1 p.p.**) e **51,6%** do PdI-RF, confirmando que representações convolucionais hierárquicas lidam melhor com ruído de fundo e variações geométricas severas.
-- **Análise de dificuldade por dataset:** O maior desempenho ocorreu em **Torra de Grãos (Robusta)**, enquanto **RoCoLe (Folha Robusta)** representou o maior desafio (iluminação natural heterogênea e sintomas sutis de ácaro vs. ferrugem inicial, evidenciados nas matrizes de confusão).
+- **Vantagem do Deep Learning em folhas sob condições reais de campo:** No dataset **RoCoLe** (folhas de café Robusta com fundo natural e iluminação não controlada), a **ResNet18 (128px)** atingiu **69,0%** de F1-Macro frente a **58,9%** do PdI-SVM (**+10,1 p.p.**) e **51,6%** do PdI-RF; no refinamento em **192px (Sessão 3)**, a combinação **EfficientNet-B0 + ResNet18-192 + PdI** ampliou ainda mais essa margem em campo (ver Tabela e Figura 3b acima), confirmando que representações convolucionais hierárquicas lidam melhor com ruído de fundo e variações geométricas severas.
+- **Análise de dificuldade por dataset:** O maior desempenho ocorreu em **Torra de Grãos (Robusta)**, enquanto **Ferrugem Multiespectral** representou o maior desafio (iluminação natural heterogênea e sintomas sutis de ácaro vs. ferrugem inicial, evidenciados nas matrizes de confusão).
 
 ![Matrizes de Confusão Reais](../results/figures/fig05_matrizes_confusao_classificacao.png)
 

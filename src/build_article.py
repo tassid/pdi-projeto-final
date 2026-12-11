@@ -131,6 +131,67 @@ def build_article() -> tuple[Path, Path]:
     best_cls_key = max(cls_ds.keys(), key=lambda k: max(m["f1_macro"] for m in cls_ds[k]["models"].values()))
     worst_cls_key = min(cls_ds.keys(), key=lambda k: max(m["f1_macro"] for m in cls_ds[k]["models"].values()))
 
+    cls_ref_path = RESULTS_DIR / "classification_refined.json"
+    cls_ref = json.loads(cls_ref_path.read_text(encoding="utf-8")) if cls_ref_path.exists() else {}
+    cls_ref_headers = [
+        "Dataset",
+        "PdI-SVM (Base)",
+        "ResNet18 (128px)",
+        "ResNet18 (192px)",
+        "EfficientNet-B0 (192px)",
+        "Ensemble PdI+CNN",
+        "Δ vs. RN18-128",
+    ]
+    cls_ref_rows: List[List[str]] = []
+    cls_ref_note = ""
+    if cls_ref and cls_ref.get("datasets"):
+        for k, entry in cls_ref["datasets"].items():
+            b = entry["baseline_128px"]
+            r = entry["refined_192px"]
+            best_r = max(
+                r["ResNet18_192"]["f1_macro"],
+                r["EfficientNet_B0_192"]["f1_macro"],
+                r["Ensemble_PdI_CNN"]["f1_macro"],
+            )
+            delta_pp = (best_r - b["ResNet18"]["f1_macro"]) * 100.0
+            cls_ref_rows.append([
+                entry["short_title"],
+                _fmt_pct(b["PdI_SVM_RBF"]["f1_macro"]),
+                _fmt_pct(b["ResNet18"]["f1_macro"]),
+                _fmt_pct(r["ResNet18_192"]["f1_macro"]),
+                _fmt_pct(r["EfficientNet_B0_192"]["f1_macro"]),
+                _fmt_pct(r["Ensemble_PdI_CNN"]["f1_macro"]),
+                f"{delta_pp:+.1f} p.p.",
+            ])
+        s_all = cls_ref.get("summary", {}).get("mean_f1_core4", {})
+        if s_all:
+            d_mean = (
+                max(s_all["Refined_ResNet18_192"], s_all["Refined_EfficientNet_B0_192"], s_all["Refined_Ensemble_PdI_CNN"])
+                - s_all["Baseline_ResNet18_128"]
+            ) * 100.0
+            cls_ref_rows.append([
+                f"Média ({len(cls_ref['summary'].get('core_4_datasets', []))} bases alvo)",
+                _fmt_pct(s_all["Baseline_PdI_SVM_128"]),
+                _fmt_pct(s_all["Baseline_ResNet18_128"]),
+                _fmt_pct(s_all["Refined_ResNet18_192"]),
+                _fmt_pct(s_all["Refined_EfficientNet_B0_192"]),
+                _fmt_pct(s_all["Refined_Ensemble_PdI_CNN"]),
+                f"{d_mean:+.1f} p.p.",
+            ])
+            n_ref_ds = len(cls_ref["datasets"])
+            cls_ref_note = (
+                f"No refinamento de classificação em alta resolução (**Sessão 3 — 192×192 px, 12 épocas em RoCoLe e Doenças Foliares; "
+                f"5–7 épocas *fast-tail* em Ferrugem Multiespectral e Qualidade/Peneira, com label smoothing 0,05 e TTA 4 vistas selecionado em validação**), "
+                f"avaliado em **{n_ref_ds} bases prioritárias de campo e qualidade**, a média de F1-Macro nas "
+                f"4 bases alvo (`RoCoLe`, `Doenças Foliares 5 cls`, `Ferrugem Multiespectral` e `Qualidade/Peneira Grão`) "
+                f"evoluiu de **{_fmt_pct(s_all['Baseline_ResNet18_128'])}** (ResNet18 128px) e "
+                f"**{_fmt_pct(s_all['Baseline_Best_Per_Dataset'])}** (melhor baseline por base) para "
+                f"**{_fmt_pct(s_all['Refined_ResNet18_192'])}** (ResNet18 192px), "
+                f"**{_fmt_pct(s_all['Refined_EfficientNet_B0_192'])}** (EfficientNet-B0 192px) e "
+                f"**{_fmt_pct(s_all['Refined_Ensemble_PdI_CNN'])}** no **Ensemble Híbrido (PdI + CNNs)** "
+                f"com pesos calibrados exclusivamente no conjunto de validação (zero vazamento do teste)."
+            )
+
     ms_abl = cls_res.get("ablations", {}).get("multispectral_rust", {})
     clahe_abl = cls_res.get("ablations", {}).get("clahe_preprocessing", {})
 
@@ -448,9 +509,11 @@ A Tabela abaixo consolida o **F1-Macro no conjunto de teste** para todos os {len
 
 ![Comparativo de Classificação nos 8 Datasets](../results/figures/fig03_classificacao_comparativo_geral.png)
 
+{f"#### Refinamento em Alta Resolução (192px, 12 Épocas): EfficientNet-B0, ResNet18 Estendido e Ensemble PdI+CNN (Sessão 3)\n\n{cls_ref_note}\n\n{md_table(cls_ref_headers, cls_ref_rows)}\n\n![Classificação Avançada 192px e Ensemble PdI+CNN](../results/figures/fig03b_classificacao_192px_efficientnet_ensemble.png)" if cls_ref_rows else ""}
+
 Os experimentos revelam padrões claros e cientificamente instrutivos para Processamento de Imagens:
 - **Força da engenharia de atributos de PdI em problemas cromáticos e de baixa amostra:** Na média global dos {len(cls_ds)} datasets sob orçamento realista de CPU, o vetor de 118 atributos de PdI (HSV, CIELAB, LBP, Sobel/Laplaciano e índices agronômicos ExG/ExR/NGRDI/VARI) acoplado a **SVM-RBF ({_fmt_pct(mean_cls['PdI_SVM_RBF'])})** e **Random Forest ({_fmt_pct(mean_cls['PdI_RandomForest'])})** foi altamente competitivo frente à **ResNet18 ({_fmt_pct(mean_cls['ResNet18'])})** e à **MobileNetV3-Small ({_fmt_pct(mean_cls['MobileNetV3_Small'])})**, vencendo ou empatando em tarefas dominadas por cor e textura em ambiente controlado ou de pequena amostra — como Torra de Grãos (100,0%), Qualidade/Peneira (97,0% vs. 83,4% da ResNet18), Maturação de Cerejas (95,7% vs. 93,7%) e JMuBEN (98,8% vs. 95,9%) — com tempo de treinamento ordens de grandeza menor e latência média de apenas **{mean_cls_ms['PdI_SVM_RBF']:.1f} ms/img** (contra **{mean_cls_ms['MobileNetV3_Small']:.1f} ms/img** do MobileNetV3 e **{mean_cls_ms['ResNet18']:.1f} ms/img** do ResNet18).
-- **Vantagem do Deep Learning em folhas sob condições reais de campo:** No dataset **RoCoLe** (folhas de café Robusta com fundo natural e iluminação não controlada), a **ResNet18** atingiu **69,0%** de F1-Macro frente a **58,9%** do PdI-SVM (**+10,1 p.p.**) e **51,6%** do PdI-RF, confirmando que representações convolucionais hierárquicas lidam melhor com ruído de fundo e variações geométricas severas.
+- **Vantagem do Deep Learning em folhas sob condições reais de campo:** No dataset **RoCoLe** (folhas de café Robusta com fundo natural e iluminação não controlada), a **ResNet18 (128px)** atingiu **69,0%** de F1-Macro frente a **58,9%** do PdI-SVM (**+10,1 p.p.**) e **51,6%** do PdI-RF; no refinamento em **192px (Sessão 3)**, a combinação **EfficientNet-B0 + ResNet18-192 + PdI** ampliou ainda mais essa margem em campo (ver Tabela e Figura 3b acima), confirmando que representações convolucionais hierárquicas lidam melhor com ruído de fundo e variações geométricas severas.
 - **Análise de dificuldade por dataset:** O maior desempenho ocorreu em **{cls_ds[best_cls_key]['short_title']}**, enquanto **{cls_ds[worst_cls_key]['short_title']}** representou o maior desafio (iluminação natural heterogênea e sintomas sutis de ácaro vs. ferrugem inicial, evidenciados nas matrizes de confusão).
 
 ![Matrizes de Confusão Reais](../results/figures/fig05_matrizes_confusao_classificacao.png)
@@ -649,6 +712,10 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
     )
     _add_styled_table(doc, cls_headers, cls_rows)
     _add_figure(doc, FIGURES_DIR / "fig03_classificacao_comparativo_geral.png", f"Figura 3 — Comparativo de F1-Macro (%) nos {len(cls_ds)} datasets de classificação de café (PdI Clássico vs. Deep Learning).")
+    if cls_ref_rows:
+        add_body(cls_ref_note.replace("**", "").replace("`", ""))
+        _add_styled_table(doc, cls_ref_headers, cls_ref_rows)
+        _add_figure(doc, FIGURES_DIR / "fig03b_classificacao_192px_efficientnet_ensemble.png", "Figura 3b — Refinamento de classificação em 192px (12 épocas): comparação pareada entre baseline 128px, ResNet18 estendido, EfficientNet-B0 e Ensemble Híbrido (PdI + CNNs).")
     _add_figure(doc, FIGURES_DIR / "fig05_matrizes_confusao_classificacao.png", "Figura 4 — Matrizes de confusão reais nos conjuntos de teste de quatro estágios da cadeia produtiva do café.", width_in=5.8)
     _add_figure(doc, FIGURES_DIR / "fig06_classificacao_tradeoff_latencia.png", "Figura 5 — Trade-off entre desempenho médio (F1-Macro), latência de inferência (ms/imagem) e tempo de treinamento em CPU.")
 

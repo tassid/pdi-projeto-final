@@ -1,0 +1,2753 @@
+{
+  "session": 3,
+  "protocol": {
+    "img_size": 192,
+    "epochs": 12,
+    "seed": 42,
+    "loss": "CrossEntropyLoss(class_weight, label_smoothing=0.05)",
+    "optimizer": "AdamW(discriminative LR, weight_decay=2e-4) + Warmup(1 ep) + CosineAnnealing",
+    "tta": "4-view flip TTA (selected strictly on validation F1-Macro)",
+    "ensemble": "Convex probability fusion (PdI-192 + EfficientNet-B0 + ResNet18-192), weights tuned strictly on validation",
+    "cpu_threads": 16
+  },
+  "datasets": {
+    "rocole_leaf": {
+      "hf_id": "InriaXagriscienceFM/rocole_robusta_coffee_leaf_kaggle_classification",
+      "short_title": "RoCoLe (Folha Robusta)",
+      "stage": "Folha / Fitossanidade",
+      "n_train": 630,
+      "n_val": 135,
+      "n_test": 135,
+      "class_names": [
+        "healthy",
+        "red_spider_mite",
+        "rust"
+      ],
+      "img_size": 192,
+      "epochs": 12,
+      "baseline_128px": {
+        "PdI_RandomForest": {
+          "accuracy": 0.6444,
+          "f1_macro": 0.5158,
+          "infer_ms_per_img": 5.78,
+          "per_class_f1": {
+            "healthy": 0.732,
+            "red_spider_mite": 0.2353,
+            "rust": 0.58
+          }
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.6444,
+          "f1_macro": 0.5885,
+          "infer_ms_per_img": 5.61,
+          "per_class_f1": {
+            "healthy": 0.7259,
+            "red_spider_mite": 0.4375,
+            "rust": 0.6019
+          }
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.6667,
+          "f1_macro": 0.6131,
+          "infer_ms_per_img": 1.36,
+          "per_class_f1": {
+            "healthy": 0.7626,
+            "red_spider_mite": 0.4848,
+            "rust": 0.5918
+          }
+        },
+        "ResNet18": {
+          "accuracy": 0.7704,
+          "f1_macro": 0.6902,
+          "infer_ms_per_img": 5.47,
+          "per_class_f1": {
+            "healthy": 0.8531,
+            "red_spider_mite": 0.4828,
+            "rust": 0.7347
+          }
+        }
+      },
+      "refined_192px": {
+        "PdI_SVM_192": {
+          "accuracy": 0.6444,
+          "f1_macro": 0.4857,
+          "f1_weighted": 0.6198,
+          "precision_macro": 0.5906,
+          "recall_macro": 0.4898,
+          "per_class_f1": {
+            "healthy": 0.7448,
+            "red_spider_mite": 0.125,
+            "rust": 0.5872
+          },
+          "confusion_matrix": [
+            [
+              54,
+              0,
+              15
+            ],
+            [
+              3,
+              1,
+              10
+            ],
+            [
+              19,
+              1,
+              32
+            ]
+          ],
+          "val_f1_macro": 0.4108,
+          "train_time_s": 7.85,
+          "infer_ms_per_img": 8.39,
+          "resize_to": 192
+        },
+        "PdI_RF_192": {
+          "accuracy": 0.6222,
+          "f1_macro": 0.4971,
+          "f1_weighted": 0.6025,
+          "precision_macro": 0.5756,
+          "recall_macro": 0.488,
+          "per_class_f1": {
+            "healthy": 0.72,
+            "red_spider_mite": 0.2222,
+            "rust": 0.549
+          },
+          "confusion_matrix": [
+            [
+              54,
+              1,
+              14
+            ],
+            [
+              4,
+              2,
+              8
+            ],
+            [
+              23,
+              1,
+              28
+            ]
+          ],
+          "val_f1_macro": 0.5229,
+          "train_time_s": 8.34,
+          "infer_ms_per_img": 8.63,
+          "resize_to": 192
+        },
+        "EfficientNet_B0_192": {
+          "accuracy": 0.8444,
+          "f1_macro": 0.7896,
+          "f1_weighted": 0.8474,
+          "precision_macro": 0.7923,
+          "recall_macro": 0.8511,
+          "per_class_f1": {
+            "healthy": 0.9371,
+            "red_spider_mite": 0.65,
+            "rust": 0.7816
+          },
+          "confusion_matrix": [
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              0,
+              13,
+              1
+            ],
+            [
+              7,
+              11,
+              34
+            ]
+          ],
+          "img_size": 192,
+          "epochs": 12,
+          "best_epoch": 6,
+          "best_val_f1": 0.7598,
+          "best_val_logloss": 0.5765,
+          "val_f1_1view": 0.7598,
+          "val_f1_tta4": 0.7469,
+          "tta4_selected_on_val": false,
+          "test_single_view": {
+            "accuracy": 0.8444,
+            "f1_macro": 0.7896
+          },
+          "test_tta4": {
+            "accuracy": 0.8741,
+            "f1_macro": 0.8253
+          },
+          "train_time_s": 241.45,
+          "infer_ms_per_img": 13.29,
+          "infer_ms_tta4": 50.07,
+          "checkpoint": "rocole_leaf_efficientnet_b0.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 1.1008,
+              "val_acc": 0.6519,
+              "val_f1": 0.5232,
+              "val_logloss": 0.8554
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.8857,
+              "val_acc": 0.6889,
+              "val_f1": 0.6125,
+              "val_logloss": 0.7033
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.6977,
+              "val_acc": 0.7704,
+              "val_f1": 0.68,
+              "val_logloss": 0.6039
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.6105,
+              "val_acc": 0.8148,
+              "val_f1": 0.7396,
+              "val_logloss": 0.4947
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.5823,
+              "val_acc": 0.8074,
+              "val_f1": 0.7252,
+              "val_logloss": 0.5205
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.5445,
+              "val_acc": 0.8296,
+              "val_f1": 0.7598,
+              "val_logloss": 0.5765
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.4499,
+              "val_acc": 0.8074,
+              "val_f1": 0.6983,
+              "val_logloss": 0.5385
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.4369,
+              "val_acc": 0.8222,
+              "val_f1": 0.7305,
+              "val_logloss": 0.5743
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.4349,
+              "val_acc": 0.8296,
+              "val_f1": 0.7416,
+              "val_logloss": 0.5369
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.413,
+              "val_acc": 0.8296,
+              "val_f1": 0.7399,
+              "val_logloss": 0.5462
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.4006,
+              "val_acc": 0.8148,
+              "val_f1": 0.7198,
+              "val_logloss": 0.5437
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.3849,
+              "val_acc": 0.8148,
+              "val_f1": 0.7198,
+              "val_logloss": 0.5346
+            }
+          ]
+        },
+        "ResNet18_192": {
+          "accuracy": 0.7852,
+          "f1_macro": 0.7253,
+          "f1_weighted": 0.7904,
+          "precision_macro": 0.7298,
+          "recall_macro": 0.735,
+          "per_class_f1": {
+            "healthy": 0.8548,
+            "red_spider_mite": 0.5517,
+            "rust": 0.7692
+          },
+          "confusion_matrix": [
+            [
+              53,
+              2,
+              14
+            ],
+            [
+              0,
+              8,
+              6
+            ],
+            [
+              2,
+              5,
+              45
+            ]
+          ],
+          "img_size": 192,
+          "epochs": 12,
+          "best_epoch": 2,
+          "best_val_f1": 0.7401,
+          "best_val_logloss": 0.4283,
+          "val_f1_1view": 0.7401,
+          "val_f1_tta4": 0.7269,
+          "tta4_selected_on_val": false,
+          "test_single_view": {
+            "accuracy": 0.7852,
+            "f1_macro": 0.7253
+          },
+          "test_tta4": {
+            "accuracy": 0.8222,
+            "f1_macro": 0.7942
+          },
+          "train_time_s": 172.07,
+          "infer_ms_per_img": 9.26,
+          "infer_ms_tta4": 36.87,
+          "checkpoint": "rocole_leaf_resnet18_192.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 1.1044,
+              "val_acc": 0.6815,
+              "val_f1": 0.5716,
+              "val_logloss": 0.6972
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.9482,
+              "val_acc": 0.8,
+              "val_f1": 0.7401,
+              "val_logloss": 0.4283
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.758,
+              "val_acc": 0.7704,
+              "val_f1": 0.6775,
+              "val_logloss": 0.7376
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.7282,
+              "val_acc": 0.7778,
+              "val_f1": 0.7016,
+              "val_logloss": 0.5544
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.6674,
+              "val_acc": 0.6963,
+              "val_f1": 0.6242,
+              "val_logloss": 0.8933
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.5649,
+              "val_acc": 0.6296,
+              "val_f1": 0.5755,
+              "val_logloss": 0.9745
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.5707,
+              "val_acc": 0.7852,
+              "val_f1": 0.7016,
+              "val_logloss": 0.5884
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.5122,
+              "val_acc": 0.8,
+              "val_f1": 0.7277,
+              "val_logloss": 0.6
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.4942,
+              "val_acc": 0.7704,
+              "val_f1": 0.6831,
+              "val_logloss": 0.6415
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.4284,
+              "val_acc": 0.8148,
+              "val_f1": 0.7216,
+              "val_logloss": 0.5309
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.4087,
+              "val_acc": 0.8074,
+              "val_f1": 0.734,
+              "val_logloss": 0.567
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.4231,
+              "val_acc": 0.8148,
+              "val_f1": 0.7297,
+              "val_logloss": 0.5721
+            }
+          ]
+        },
+        "Ensemble_PdI_EffNet": {
+          "accuracy": 0.8444,
+          "f1_macro": 0.7896,
+          "f1_weighted": 0.8474,
+          "precision_macro": 0.7923,
+          "recall_macro": 0.8511,
+          "per_class_f1": {
+            "healthy": 0.9371,
+            "red_spider_mite": 0.65,
+            "rust": 0.7816
+          },
+          "confusion_matrix": [
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              0,
+              13,
+              1
+            ],
+            [
+              7,
+              11,
+              34
+            ]
+          ],
+          "name": "Ensemble_PdI_EffNet",
+          "weights": {
+            "PdI": 0.15,
+            "EfficientNet_B0": 0.85,
+            "ResNet18_192": 0.0
+          },
+          "val_f1_macro": 0.7633,
+          "val_logloss": 0.5337,
+          "infer_ms_per_img": 21.92
+        },
+        "Ensemble_PdI_ResNet18": {
+          "accuracy": 0.7926,
+          "f1_macro": 0.7186,
+          "f1_weighted": 0.7914,
+          "precision_macro": 0.7651,
+          "recall_macro": 0.705,
+          "per_class_f1": {
+            "healthy": 0.8571,
+            "red_spider_mite": 0.5217,
+            "rust": 0.7769
+          },
+          "confusion_matrix": [
+            [
+              54,
+              1,
+              14
+            ],
+            [
+              0,
+              6,
+              8
+            ],
+            [
+              3,
+              2,
+              47
+            ]
+          ],
+          "name": "Ensemble_PdI_ResNet18",
+          "weights": {
+            "PdI": 0.5,
+            "EfficientNet_B0": 0.0,
+            "ResNet18_192": 0.5
+          },
+          "val_f1_macro": 0.8201,
+          "val_logloss": 0.5506,
+          "infer_ms_per_img": 17.89
+        },
+        "Ensemble_PdI_CNN": {
+          "accuracy": 0.8815,
+          "f1_macro": 0.8226,
+          "f1_weighted": 0.8814,
+          "precision_macro": 0.828,
+          "recall_macro": 0.8183,
+          "per_class_f1": {
+            "healthy": 0.9412,
+            "red_spider_mite": 0.6667,
+            "rust": 0.8598
+          },
+          "confusion_matrix": [
+            [
+              64,
+              1,
+              4
+            ],
+            [
+              0,
+              9,
+              5
+            ],
+            [
+              3,
+              3,
+              46
+            ]
+          ],
+          "name": "Ensemble_Hibrido_PdI_CNNs",
+          "weights": {
+            "PdI": 0.3,
+            "EfficientNet_B0": 0.25,
+            "ResNet18_192": 0.45
+          },
+          "val_f1_macro": 0.8691,
+          "val_logloss": 0.4741,
+          "infer_ms_per_img": 31.18,
+          "pdi_component": "PdI_RF_192",
+          "train_time_s": 421.37
+        }
+      },
+      "complementarity": {
+        "n_test": 135,
+        "both_correct": 76,
+        "only_pdi_correct": 8,
+        "only_cnn_correct": 41,
+        "both_wrong": 10,
+        "ensemble_correct": 119,
+        "cnn_blend_f1_macro": 0.8189,
+        "eff_vs_rn_disagreement_pct": 25.2
+      },
+      "gains_pp": {
+        "efficientnet_vs_resnet128": 9.94,
+        "resnet192_vs_resnet128": 3.51,
+        "ensemble_vs_resnet128": 13.24,
+        "ensemble_vs_best_baseline": 13.24
+      },
+      "elapsed_s": 471.5
+    },
+    "coffee_leaf_multi": {
+      "hf_id": "brainer-fp66/coffee-leaf-diseases",
+      "short_title": "Doenças Foliares (5 cls)",
+      "stage": "Folha / Fitossanidade",
+      "n_train": 700,
+      "n_val": 200,
+      "n_test": 220,
+      "class_names": [
+        "Healthy",
+        "Miner",
+        "Phoma",
+        "Red Spider Mite",
+        "Rust"
+      ],
+      "img_size": 192,
+      "epochs": 12,
+      "baseline_128px": {
+        "PdI_RandomForest": {
+          "accuracy": 0.8364,
+          "f1_macro": 0.7671,
+          "infer_ms_per_img": 5.27,
+          "per_class_f1": {
+            "Healthy": 0.8246,
+            "Miner": 0.9485,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.3226,
+            "Rust": 0.74
+          }
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.8364,
+          "f1_macro": 0.7954,
+          "infer_ms_per_img": 5.14,
+          "per_class_f1": {
+            "Healthy": 0.8182,
+            "Miner": 0.9263,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.5,
+            "Rust": 0.7327
+          }
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.8273,
+          "f1_macro": 0.7954,
+          "infer_ms_per_img": 1.49,
+          "per_class_f1": {
+            "Healthy": 0.8468,
+            "Miner": 0.898,
+            "Phoma": 0.9796,
+            "Red Spider Mite": 0.5714,
+            "Rust": 0.6813
+          }
+        },
+        "ResNet18": {
+          "accuracy": 0.8091,
+          "f1_macro": 0.7757,
+          "infer_ms_per_img": 5.64,
+          "per_class_f1": {
+            "Healthy": 0.8269,
+            "Miner": 0.9184,
+            "Phoma": 0.9684,
+            "Red Spider Mite": 0.4615,
+            "Rust": 0.7033
+          }
+        }
+      },
+      "refined_192px": {
+        "PdI_SVM_192": {
+          "accuracy": 0.8227,
+          "f1_macro": 0.7763,
+          "f1_weighted": 0.821,
+          "precision_macro": 0.7877,
+          "recall_macro": 0.7697,
+          "per_class_f1": {
+            "Healthy": 0.8108,
+            "Miner": 0.8936,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.4667,
+            "Rust": 0.7103
+          },
+          "confusion_matrix": [
+            [
+              45,
+              0,
+              0,
+              3,
+              5
+            ],
+            [
+              1,
+              42,
+              0,
+              0,
+              6
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              7,
+              6
+            ],
+            [
+              8,
+              3,
+              0,
+              3,
+              38
+            ]
+          ],
+          "val_f1_macro": 0.6948,
+          "train_time_s": 9.27,
+          "infer_ms_per_img": 8.05,
+          "resize_to": 192
+        },
+        "PdI_RF_192": {
+          "accuracy": 0.8409,
+          "f1_macro": 0.779,
+          "f1_weighted": 0.84,
+          "precision_macro": 0.7803,
+          "recall_macro": 0.7782,
+          "per_class_f1": {
+            "Healthy": 0.8257,
+            "Miner": 0.9485,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.3636,
+            "Rust": 0.7573
+          },
+          "confusion_matrix": [
+            [
+              45,
+              0,
+              0,
+              4,
+              4
+            ],
+            [
+              0,
+              46,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              6,
+              5
+            ],
+            [
+              5,
+              2,
+              0,
+              6,
+              39
+            ]
+          ],
+          "val_f1_macro": 0.736,
+          "train_time_s": 9.86,
+          "infer_ms_per_img": 8.23,
+          "resize_to": 192
+        },
+        "EfficientNet_B0_192": {
+          "accuracy": 0.9091,
+          "f1_macro": 0.8833,
+          "f1_weighted": 0.9089,
+          "precision_macro": 0.8855,
+          "recall_macro": 0.8829,
+          "per_class_f1": {
+            "Healthy": 0.9107,
+            "Miner": 0.9684,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.7059,
+            "Rust": 0.8317
+          },
+          "confusion_matrix": [
+            [
+              51,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              46,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              12,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              3,
+              42
+            ]
+          ],
+          "img_size": 192,
+          "epochs": 12,
+          "best_epoch": 5,
+          "best_val_f1": 0.8549,
+          "best_val_logloss": 0.3383,
+          "val_f1_1view": 0.8549,
+          "val_f1_tta4": 0.8532,
+          "tta4_selected_on_val": false,
+          "test_single_view": {
+            "accuracy": 0.9091,
+            "f1_macro": 0.8833
+          },
+          "test_tta4": {
+            "accuracy": 0.9045,
+            "f1_macro": 0.8712
+          },
+          "train_time_s": 279.16,
+          "infer_ms_per_img": 13.4,
+          "infer_ms_tta4": 52.28,
+          "checkpoint": "coffee_leaf_multi_efficientnet_b0.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 1.1585,
+              "val_acc": 0.745,
+              "val_f1": 0.7117,
+              "val_logloss": 0.6498
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.6895,
+              "val_acc": 0.845,
+              "val_f1": 0.8079,
+              "val_logloss": 0.4017
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.5691,
+              "val_acc": 0.855,
+              "val_f1": 0.8116,
+              "val_logloss": 0.4315
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.5202,
+              "val_acc": 0.81,
+              "val_f1": 0.7823,
+              "val_logloss": 0.5175
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.496,
+              "val_acc": 0.9,
+              "val_f1": 0.8549,
+              "val_logloss": 0.3383
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.4578,
+              "val_acc": 0.89,
+              "val_f1": 0.8274,
+              "val_logloss": 0.3604
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.4311,
+              "val_acc": 0.86,
+              "val_f1": 0.8091,
+              "val_logloss": 0.3942
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.393,
+              "val_acc": 0.88,
+              "val_f1": 0.8337,
+              "val_logloss": 0.3842
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.3844,
+              "val_acc": 0.855,
+              "val_f1": 0.8184,
+              "val_logloss": 0.4065
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.3794,
+              "val_acc": 0.89,
+              "val_f1": 0.841,
+              "val_logloss": 0.3402
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.3513,
+              "val_acc": 0.88,
+              "val_f1": 0.8328,
+              "val_logloss": 0.3383
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.3324,
+              "val_acc": 0.88,
+              "val_f1": 0.8322,
+              "val_logloss": 0.3448
+            }
+          ]
+        },
+        "ResNet18_192": {
+          "accuracy": 0.9136,
+          "f1_macro": 0.8927,
+          "f1_weighted": 0.9146,
+          "precision_macro": 0.8929,
+          "recall_macro": 0.8942,
+          "per_class_f1": {
+            "Healthy": 0.9444,
+            "Miner": 0.9462,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.7429,
+            "Rust": 0.8302
+          },
+          "confusion_matrix": [
+            [
+              51,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              44,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              13,
+              4
+            ],
+            [
+              4,
+              0,
+              0,
+              4,
+              44
+            ]
+          ],
+          "img_size": 192,
+          "epochs": 12,
+          "best_epoch": 6,
+          "best_val_f1": 0.8703,
+          "best_val_logloss": 0.2911,
+          "val_f1_1view": 0.8703,
+          "val_f1_tta4": 0.9069,
+          "tta4_selected_on_val": true,
+          "test_single_view": {
+            "accuracy": 0.8864,
+            "f1_macro": 0.8528
+          },
+          "test_tta4": {
+            "accuracy": 0.9136,
+            "f1_macro": 0.8927
+          },
+          "train_time_s": 200.23,
+          "infer_ms_per_img": 10.09,
+          "infer_ms_tta4": 35.15,
+          "checkpoint": "coffee_leaf_multi_resnet18_192.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.956,
+              "val_acc": 0.835,
+              "val_f1": 0.8008,
+              "val_logloss": 0.4688
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.7217,
+              "val_acc": 0.665,
+              "val_f1": 0.6339,
+              "val_logloss": 0.9392
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.6343,
+              "val_acc": 0.815,
+              "val_f1": 0.7934,
+              "val_logloss": 0.5866
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.5594,
+              "val_acc": 0.85,
+              "val_f1": 0.81,
+              "val_logloss": 0.464
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.5509,
+              "val_acc": 0.875,
+              "val_f1": 0.8219,
+              "val_logloss": 0.3123
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.4626,
+              "val_acc": 0.905,
+              "val_f1": 0.8703,
+              "val_logloss": 0.2911
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.4483,
+              "val_acc": 0.89,
+              "val_f1": 0.8542,
+              "val_logloss": 0.341
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.3849,
+              "val_acc": 0.87,
+              "val_f1": 0.8356,
+              "val_logloss": 0.4397
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.3968,
+              "val_acc": 0.855,
+              "val_f1": 0.8111,
+              "val_logloss": 0.4205
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.3406,
+              "val_acc": 0.91,
+              "val_f1": 0.87,
+              "val_logloss": 0.2823
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.3516,
+              "val_acc": 0.895,
+              "val_f1": 0.8567,
+              "val_logloss": 0.3137
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.3178,
+              "val_acc": 0.895,
+              "val_f1": 0.8563,
+              "val_logloss": 0.2985
+            }
+          ]
+        },
+        "Ensemble_PdI_EffNet": {
+          "accuracy": 0.9091,
+          "f1_macro": 0.8833,
+          "f1_weighted": 0.9089,
+          "precision_macro": 0.8855,
+          "recall_macro": 0.8829,
+          "per_class_f1": {
+            "Healthy": 0.9107,
+            "Miner": 0.9684,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.7059,
+            "Rust": 0.8317
+          },
+          "confusion_matrix": [
+            [
+              51,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              46,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              12,
+              4
+            ],
+            [
+              7,
+              0,
+              0,
+              3,
+              42
+            ]
+          ],
+          "name": "Ensemble_PdI_EffNet",
+          "weights": {
+            "PdI": 0.1,
+            "EfficientNet_B0": 0.9,
+            "ResNet18_192": 0.0
+          },
+          "val_f1_macro": 0.8549,
+          "val_logloss": 0.3318,
+          "infer_ms_per_img": 21.63
+        },
+        "Ensemble_PdI_ResNet18": {
+          "accuracy": 0.9136,
+          "f1_macro": 0.8927,
+          "f1_weighted": 0.9146,
+          "precision_macro": 0.8929,
+          "recall_macro": 0.8942,
+          "per_class_f1": {
+            "Healthy": 0.9444,
+            "Miner": 0.9462,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.7429,
+            "Rust": 0.8302
+          },
+          "confusion_matrix": [
+            [
+              51,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              44,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              13,
+              4
+            ],
+            [
+              4,
+              0,
+              0,
+              4,
+              44
+            ]
+          ],
+          "name": "Ensemble_PdI_ResNet18",
+          "weights": {
+            "PdI": 0.1,
+            "EfficientNet_B0": 0.0,
+            "ResNet18_192": 0.9
+          },
+          "val_f1_macro": 0.9156,
+          "val_logloss": 0.2555,
+          "infer_ms_per_img": 18.32
+        },
+        "Ensemble_PdI_CNN": {
+          "accuracy": 0.9136,
+          "f1_macro": 0.8902,
+          "f1_weighted": 0.9148,
+          "precision_macro": 0.8877,
+          "recall_macro": 0.8945,
+          "per_class_f1": {
+            "Healthy": 0.9444,
+            "Miner": 0.9574,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.7222,
+            "Rust": 0.8269
+          },
+          "confusion_matrix": [
+            [
+              51,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              45,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              13,
+              4
+            ],
+            [
+              4,
+              0,
+              0,
+              5,
+              43
+            ]
+          ],
+          "name": "Ensemble_Hibrido_PdI_CNNs",
+          "weights": {
+            "PdI": 0.35,
+            "EfficientNet_B0": 0.15,
+            "ResNet18_192": 0.5
+          },
+          "val_f1_macro": 0.9304,
+          "val_logloss": 0.3026,
+          "infer_ms_per_img": 31.72,
+          "pdi_component": "PdI_RF_192",
+          "train_time_s": 488.66
+        }
+      },
+      "complementarity": {
+        "n_test": 220,
+        "both_correct": 176,
+        "only_pdi_correct": 9,
+        "only_cnn_correct": 24,
+        "both_wrong": 11,
+        "ensemble_correct": 201,
+        "cnn_blend_f1_macro": 0.8861,
+        "eff_vs_rn_disagreement_pct": 7.7
+      },
+      "gains_pp": {
+        "efficientnet_vs_resnet128": 10.76,
+        "resnet192_vs_resnet128": 11.7,
+        "ensemble_vs_resnet128": 11.45,
+        "ensemble_vs_best_baseline": 9.48
+      },
+      "elapsed_s": 587.4
+    },
+    "rust_multispec": {
+      "hf_id": "Project-AgML/coffee_rust_multispec_classification",
+      "short_title": "Ferrugem Multiespectral",
+      "stage": "Folha / Multiespectral",
+      "n_train": 630,
+      "n_val": 135,
+      "n_test": 135,
+      "class_names": [
+        "NoRust",
+        "Rust"
+      ],
+      "img_size": 192,
+      "epochs": 5,
+      "baseline_128px": {
+        "PdI_RandomForest": {
+          "accuracy": 0.875,
+          "f1_macro": 0.7897,
+          "infer_ms_per_img": 5.16,
+          "per_class_f1": {
+            "NoRust": 0.6557,
+            "Rust": 0.9236
+          }
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.8274,
+          "f1_macro": 0.7716,
+          "infer_ms_per_img": 5.01,
+          "per_class_f1": {
+            "NoRust": 0.6588,
+            "Rust": 0.8845
+          }
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.7798,
+          "f1_macro": 0.7172,
+          "infer_ms_per_img": 3.67,
+          "per_class_f1": {
+            "NoRust": 0.5843,
+            "Rust": 0.8502
+          }
+        },
+        "ResNet18": {
+          "accuracy": 0.8214,
+          "f1_macro": 0.7784,
+          "infer_ms_per_img": 10.18,
+          "per_class_f1": {
+            "NoRust": 0.6809,
+            "Rust": 0.876
+          }
+        }
+      },
+      "refined_192px": {
+        "PdI_SVM_192": {
+          "accuracy": 0.8222,
+          "f1_macro": 0.7365,
+          "f1_weighted": 0.8133,
+          "precision_macro": 0.7673,
+          "recall_macro": 0.7184,
+          "per_class_f1": {
+            "NoRust": 0.5862,
+            "Rust": 0.8868
+          },
+          "confusion_matrix": [
+            [
+              17,
+              16
+            ],
+            [
+              8,
+              94
+            ]
+          ],
+          "val_f1_macro": 0.7265,
+          "train_time_s": 6.84,
+          "infer_ms_per_img": 7.44,
+          "resize_to": 192
+        },
+        "PdI_RF_192": {
+          "accuracy": 0.837,
+          "f1_macro": 0.73,
+          "f1_weighted": 0.8169,
+          "precision_macro": 0.8313,
+          "recall_macro": 0.6974,
+          "per_class_f1": {
+            "NoRust": 0.56,
+            "Rust": 0.9
+          },
+          "confusion_matrix": [
+            [
+              14,
+              19
+            ],
+            [
+              3,
+              99
+            ]
+          ],
+          "val_f1_macro": 0.7945,
+          "train_time_s": 7.47,
+          "infer_ms_per_img": 7.7,
+          "resize_to": 192
+        },
+        "EfficientNet_B0_192": {
+          "accuracy": 0.8519,
+          "f1_macro": 0.8034,
+          "f1_weighted": 0.8533,
+          "precision_macro": 0.7979,
+          "recall_macro": 0.8097,
+          "per_class_f1": {
+            "NoRust": 0.7059,
+            "Rust": 0.901
+          },
+          "confusion_matrix": [
+            [
+              24,
+              9
+            ],
+            [
+              11,
+              91
+            ]
+          ],
+          "img_size": 192,
+          "epochs": 5,
+          "best_epoch": 2,
+          "best_val_f1": 0.7717,
+          "best_val_logloss": 0.3831,
+          "val_f1_1view": 0.7717,
+          "val_f1_tta4": 0.8511,
+          "tta4_selected_on_val": true,
+          "test_single_view": {
+            "accuracy": 0.8074,
+            "f1_macro": 0.7493
+          },
+          "test_tta4": {
+            "accuracy": 0.8519,
+            "f1_macro": 0.8034
+          },
+          "train_time_s": 66.39,
+          "infer_ms_per_img": 13.3,
+          "infer_ms_tta4": 49.93,
+          "checkpoint": "rust_multispec_efficientnet_b0.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.6096,
+              "val_acc": 0.5926,
+              "val_f1": 0.5743,
+              "val_logloss": 0.6006
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.5434,
+              "val_acc": 0.8296,
+              "val_f1": 0.7717,
+              "val_logloss": 0.3831
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.5538,
+              "val_acc": 0.7926,
+              "val_f1": 0.7348,
+              "val_logloss": 0.4109
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.5204,
+              "val_acc": 0.7926,
+              "val_f1": 0.7476,
+              "val_logloss": 0.4048
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.4979,
+              "val_acc": 0.7333,
+              "val_f1": 0.6966,
+              "val_logloss": 0.4325
+            }
+          ]
+        },
+        "ResNet18_192": {
+          "accuracy": 0.8444,
+          "f1_macro": 0.7295,
+          "f1_weighted": 0.8196,
+          "precision_macro": 0.8816,
+          "recall_macro": 0.6921,
+          "per_class_f1": {
+            "NoRust": 0.5532,
+            "Rust": 0.9058
+          },
+          "confusion_matrix": [
+            [
+              13,
+              20
+            ],
+            [
+              1,
+              101
+            ]
+          ],
+          "img_size": 192,
+          "epochs": 5,
+          "best_epoch": 1,
+          "best_val_f1": 0.772,
+          "best_val_logloss": 0.3697,
+          "val_f1_1view": 0.772,
+          "val_f1_tta4": 0.7881,
+          "tta4_selected_on_val": true,
+          "test_single_view": {
+            "accuracy": 0.8444,
+            "f1_macro": 0.7295
+          },
+          "test_tta4": {
+            "accuracy": 0.8444,
+            "f1_macro": 0.7295
+          },
+          "train_time_s": 57.73,
+          "infer_ms_per_img": 9.79,
+          "infer_ms_tta4": 35.63,
+          "checkpoint": "rust_multispec_resnet18_192.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.6966,
+              "val_acc": 0.8667,
+              "val_f1": 0.772,
+              "val_logloss": 0.3697
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.6981,
+              "val_acc": 0.7481,
+              "val_f1": 0.428,
+              "val_logloss": 0.8782
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.643,
+              "val_acc": 0.837,
+              "val_f1": 0.7585,
+              "val_logloss": 0.295
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.5465,
+              "val_acc": 0.5778,
+              "val_f1": 0.5732,
+              "val_logloss": 0.7278
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.4755,
+              "val_acc": 0.7926,
+              "val_f1": 0.7692,
+              "val_logloss": 0.4103
+            }
+          ]
+        },
+        "Ensemble_PdI_EffNet": {
+          "accuracy": 0.8444,
+          "f1_macro": 0.7872,
+          "f1_weighted": 0.8436,
+          "precision_macro": 0.7904,
+          "recall_macro": 0.7843,
+          "per_class_f1": {
+            "NoRust": 0.6769,
+            "Rust": 0.8976
+          },
+          "confusion_matrix": [
+            [
+              22,
+              11
+            ],
+            [
+              10,
+              92
+            ]
+          ],
+          "name": "Ensemble_PdI_EffNet",
+          "weights": {
+            "PdI": 0.1,
+            "EfficientNet_B0": 0.9,
+            "ResNet18_192": 0.0
+          },
+          "val_f1_macro": 0.8447,
+          "val_logloss": 0.3673,
+          "infer_ms_per_img": 21.0
+        },
+        "Ensemble_PdI_ResNet18": {
+          "accuracy": 0.8593,
+          "f1_macro": 0.7553,
+          "f1_weighted": 0.8368,
+          "precision_macro": 0.9215,
+          "recall_macro": 0.7121,
+          "per_class_f1": {
+            "NoRust": 0.5957,
+            "Rust": 0.9148
+          },
+          "confusion_matrix": [
+            [
+              14,
+              19
+            ],
+            [
+              0,
+              102
+            ]
+          ],
+          "name": "Ensemble_PdI_ResNet18",
+          "weights": {
+            "PdI": 0.65,
+            "EfficientNet_B0": 0.0,
+            "ResNet18_192": 0.35
+          },
+          "val_f1_macro": 0.7881,
+          "val_logloss": 0.3143,
+          "infer_ms_per_img": 17.49
+        },
+        "Ensemble_PdI_CNN": {
+          "accuracy": 0.8667,
+          "f1_macro": 0.8024,
+          "f1_weighted": 0.86,
+          "precision_macro": 0.8409,
+          "recall_macro": 0.7785,
+          "per_class_f1": {
+            "NoRust": 0.6897,
+            "Rust": 0.9151
+          },
+          "confusion_matrix": [
+            [
+              20,
+              13
+            ],
+            [
+              5,
+              97
+            ]
+          ],
+          "name": "Ensemble_Hibrido_PdI_CNNs",
+          "weights": {
+            "PdI": 0.1,
+            "EfficientNet_B0": 0.8,
+            "ResNet18_192": 0.1
+          },
+          "val_f1_macro": 0.859,
+          "val_logloss": 0.3486,
+          "infer_ms_per_img": 30.79,
+          "pdi_component": "PdI_RF_192",
+          "train_time_s": 130.96
+        }
+      },
+      "complementarity": {
+        "n_test": 135,
+        "both_correct": 112,
+        "only_pdi_correct": 1,
+        "only_cnn_correct": 3,
+        "both_wrong": 19,
+        "ensemble_correct": 117,
+        "cnn_blend_f1_macro": 0.7466,
+        "eff_vs_rn_disagreement_pct": 17.0
+      },
+      "gains_pp": {
+        "efficientnet_vs_resnet128": 2.5,
+        "resnet192_vs_resnet128": -4.89,
+        "ensemble_vs_resnet128": 2.4,
+        "ensemble_vs_best_baseline": 1.27
+      },
+      "elapsed_s": 170.5
+    },
+    "bean_quality": {
+      "hf_id": "Project-AgML/coffee_bean_quality_classification",
+      "short_title": "Qualidade/Peneira Grão",
+      "stage": "Grão Cru / Qualidade",
+      "n_train": 324,
+      "n_val": 70,
+      "n_test": 70,
+      "class_names": [
+        "A",
+        "AA",
+        "AAA",
+        "AB",
+        "Bits",
+        "Bulk",
+        "C",
+        "PB-I",
+        "PB-II"
+      ],
+      "img_size": 192,
+      "epochs": 7,
+      "baseline_128px": {
+        "PdI_RandomForest": {
+          "accuracy": 0.9571,
+          "f1_macro": 0.9569,
+          "infer_ms_per_img": 5.66,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 0.9474,
+            "AAA": 1.0,
+            "AB": 0.9333,
+            "Bits": 1.0,
+            "Bulk": 0.9333,
+            "C": 1.0,
+            "PB-I": 0.9412,
+            "PB-II": 0.8571
+          }
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.9714,
+          "f1_macro": 0.9702,
+          "infer_ms_per_img": 5.12,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 1.0,
+            "AAA": 1.0,
+            "AB": 0.875,
+            "Bits": 1.0,
+            "Bulk": 1.0,
+            "C": 1.0,
+            "PB-I": 1.0,
+            "PB-II": 0.8571
+          }
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.7429,
+          "f1_macro": 0.738,
+          "infer_ms_per_img": 1.65,
+          "per_class_f1": {
+            "A": 0.9333,
+            "AA": 0.875,
+            "AAA": 0.7143,
+            "AB": 0.7273,
+            "Bits": 0.9333,
+            "Bulk": 0.625,
+            "C": 0.6667,
+            "PB-I": 0.5,
+            "PB-II": 0.6667
+          }
+        },
+        "ResNet18": {
+          "accuracy": 0.8429,
+          "f1_macro": 0.834,
+          "infer_ms_per_img": 5.69,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 0.9474,
+            "AAA": 0.9333,
+            "AB": 0.8235,
+            "Bits": 1.0,
+            "Bulk": 0.5455,
+            "C": 0.7692,
+            "PB-I": 0.7368,
+            "PB-II": 0.75
+          }
+        }
+      },
+      "refined_192px": {
+        "PdI_SVM_192": {
+          "accuracy": 0.9714,
+          "f1_macro": 0.9708,
+          "f1_weighted": 0.9713,
+          "precision_macro": 0.975,
+          "recall_macro": 0.9702,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 0.9474,
+            "AAA": 1.0,
+            "AB": 0.9333,
+            "Bits": 1.0,
+            "Bulk": 1.0,
+            "C": 0.9231,
+            "PB-I": 1.0,
+            "PB-II": 0.9333
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7
+            ]
+          ],
+          "val_f1_macro": 0.945,
+          "train_time_s": 4.21,
+          "infer_ms_per_img": 8.96,
+          "resize_to": 192
+        },
+        "PdI_RF_192": {
+          "accuracy": 0.9429,
+          "f1_macro": 0.9407,
+          "f1_weighted": 0.9415,
+          "precision_macro": 0.9441,
+          "recall_macro": 0.9405,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 0.9474,
+            "AAA": 1.0,
+            "AB": 0.875,
+            "Bits": 1.0,
+            "Bulk": 0.9333,
+            "C": 1.0,
+            "PB-I": 0.9412,
+            "PB-II": 0.7692
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ],
+          "val_f1_macro": 0.959,
+          "train_time_s": 4.85,
+          "infer_ms_per_img": 9.66,
+          "resize_to": 192
+        },
+        "EfficientNet_B0_192": {
+          "accuracy": 0.9,
+          "f1_macro": 0.9017,
+          "f1_weighted": 0.8986,
+          "precision_macro": 0.9228,
+          "recall_macro": 0.9028,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 0.8571,
+            "AAA": 0.7692,
+            "AB": 0.9333,
+            "Bits": 1.0,
+            "Bulk": 0.8571,
+            "C": 1.0,
+            "PB-I": 0.8235,
+            "PB-II": 0.875
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              5,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              6,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7
+            ]
+          ],
+          "img_size": 192,
+          "epochs": 7,
+          "best_epoch": 7,
+          "best_val_f1": 0.8335,
+          "best_val_logloss": 0.4739,
+          "val_f1_1view": 0.8335,
+          "val_f1_tta4": 0.9146,
+          "tta4_selected_on_val": true,
+          "test_single_view": {
+            "accuracy": 0.8714,
+            "f1_macro": 0.8743
+          },
+          "test_tta4": {
+            "accuracy": 0.9,
+            "f1_macro": 0.9017
+          },
+          "train_time_s": 47.6,
+          "infer_ms_per_img": 13.94,
+          "infer_ms_tta4": 50.3,
+          "checkpoint": "bean_quality_efficientnet_b0.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 2.0106,
+              "val_acc": 0.4143,
+              "val_f1": 0.3945,
+              "val_logloss": 1.8099
+            },
+            {
+              "epoch": 2,
+              "train_loss": 1.3648,
+              "val_acc": 0.8,
+              "val_f1": 0.7912,
+              "val_logloss": 0.7087
+            },
+            {
+              "epoch": 3,
+              "train_loss": 1.057,
+              "val_acc": 0.7714,
+              "val_f1": 0.7712,
+              "val_logloss": 0.5854
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.9494,
+              "val_acc": 0.6714,
+              "val_f1": 0.6276,
+              "val_logloss": 0.7969
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.9315,
+              "val_acc": 0.7571,
+              "val_f1": 0.7467,
+              "val_logloss": 0.5939
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.7925,
+              "val_acc": 0.8286,
+              "val_f1": 0.8228,
+              "val_logloss": 0.5354
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.7708,
+              "val_acc": 0.8429,
+              "val_f1": 0.8335,
+              "val_logloss": 0.4739
+            }
+          ]
+        },
+        "ResNet18_192": {
+          "accuracy": 0.8571,
+          "f1_macro": 0.8584,
+          "f1_weighted": 0.8561,
+          "precision_macro": 0.9023,
+          "recall_macro": 0.8582,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 0.875,
+            "AAA": 0.8235,
+            "AB": 0.7619,
+            "Bits": 1.0,
+            "Bulk": 0.6667,
+            "C": 0.9231,
+            "PB-I": 0.8421,
+            "PB-II": 0.8333
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              7,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              7,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              4,
+              0,
+              3,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ],
+          "img_size": 192,
+          "epochs": 7,
+          "best_epoch": 7,
+          "best_val_f1": 0.9022,
+          "best_val_logloss": 0.5255,
+          "val_f1_1view": 0.9022,
+          "val_f1_tta4": 0.8728,
+          "tta4_selected_on_val": false,
+          "test_single_view": {
+            "accuracy": 0.8571,
+            "f1_macro": 0.8584
+          },
+          "test_tta4": {
+            "accuracy": 0.8571,
+            "f1_macro": 0.8596
+          },
+          "train_time_s": 44.27,
+          "infer_ms_per_img": 9.71,
+          "infer_ms_tta4": 41.02,
+          "checkpoint": "bean_quality_resnet18_192.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 1.7854,
+              "val_acc": 0.4,
+              "val_f1": 0.3133,
+              "val_logloss": 1.5848
+            },
+            {
+              "epoch": 2,
+              "train_loss": 1.4004,
+              "val_acc": 0.5286,
+              "val_f1": 0.5384,
+              "val_logloss": 1.5067
+            },
+            {
+              "epoch": 3,
+              "train_loss": 1.1299,
+              "val_acc": 0.7429,
+              "val_f1": 0.7303,
+              "val_logloss": 0.7832
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.9748,
+              "val_acc": 0.6857,
+              "val_f1": 0.663,
+              "val_logloss": 0.808
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.8481,
+              "val_acc": 0.6429,
+              "val_f1": 0.6113,
+              "val_logloss": 1.0849
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.826,
+              "val_acc": 0.8714,
+              "val_f1": 0.8696,
+              "val_logloss": 0.637
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.6873,
+              "val_acc": 0.9,
+              "val_f1": 0.9022,
+              "val_logloss": 0.5255
+            }
+          ]
+        },
+        "Ensemble_PdI_EffNet": {
+          "accuracy": 0.9857,
+          "f1_macro": 0.9852,
+          "f1_weighted": 0.9857,
+          "precision_macro": 0.9861,
+          "recall_macro": 0.9861,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 1.0,
+            "AAA": 1.0,
+            "AB": 0.9333,
+            "Bits": 1.0,
+            "Bulk": 1.0,
+            "C": 1.0,
+            "PB-I": 1.0,
+            "PB-II": 0.9333
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7
+            ]
+          ],
+          "name": "Ensemble_PdI_EffNet",
+          "weights": {
+            "PdI": 0.75,
+            "EfficientNet_B0": 0.25,
+            "ResNet18_192": 0.0
+          },
+          "val_f1_macro": 0.9862,
+          "val_logloss": 0.3172,
+          "infer_ms_per_img": 22.9
+        },
+        "Ensemble_PdI_ResNet18": {
+          "accuracy": 0.9857,
+          "f1_macro": 0.9852,
+          "f1_weighted": 0.9857,
+          "precision_macro": 0.9861,
+          "recall_macro": 0.9861,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 1.0,
+            "AAA": 1.0,
+            "AB": 0.9333,
+            "Bits": 1.0,
+            "Bulk": 1.0,
+            "C": 1.0,
+            "PB-I": 1.0,
+            "PB-II": 0.9333
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7
+            ]
+          ],
+          "name": "Ensemble_PdI_ResNet18",
+          "weights": {
+            "PdI": 0.8,
+            "EfficientNet_B0": 0.0,
+            "ResNet18_192": 0.2
+          },
+          "val_f1_macro": 0.9876,
+          "val_logloss": 0.3144,
+          "infer_ms_per_img": 18.67
+        },
+        "Ensemble_PdI_CNN": {
+          "accuracy": 0.9857,
+          "f1_macro": 0.9852,
+          "f1_weighted": 0.9857,
+          "precision_macro": 0.9861,
+          "recall_macro": 0.9861,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 1.0,
+            "AAA": 1.0,
+            "AB": 0.9333,
+            "Bits": 1.0,
+            "Bulk": 1.0,
+            "C": 1.0,
+            "PB-I": 1.0,
+            "PB-II": 0.9333
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7
+            ]
+          ],
+          "name": "Ensemble_Hibrido_PdI_CNNs",
+          "weights": {
+            "PdI": 0.55,
+            "EfficientNet_B0": 0.35,
+            "ResNet18_192": 0.1
+          },
+          "val_f1_macro": 1.0,
+          "val_logloss": 0.3261,
+          "infer_ms_per_img": 32.61,
+          "pdi_component": "PdI_SVM_192",
+          "train_time_s": 96.08
+        }
+      },
+      "complementarity": {
+        "n_test": 70,
+        "both_correct": 61,
+        "only_pdi_correct": 7,
+        "only_cnn_correct": 2,
+        "both_wrong": 0,
+        "ensemble_correct": 69,
+        "cnn_blend_f1_macro": 0.9003,
+        "eff_vs_rn_disagreement_pct": 18.6
+      },
+      "gains_pp": {
+        "efficientnet_vs_resnet128": 6.77,
+        "resnet192_vs_resnet128": 2.44,
+        "ensemble_vs_resnet128": 15.12,
+        "ensemble_vs_best_baseline": 1.5
+      },
+      "elapsed_s": 163.2
+    }
+  },
+  "summary": {
+    "core_4_datasets": [
+      "rocole_leaf",
+      "coffee_leaf_multi",
+      "rust_multispec",
+      "bean_quality"
+    ],
+    "all_refined_datasets": [
+      "rocole_leaf",
+      "coffee_leaf_multi",
+      "rust_multispec",
+      "bean_quality"
+    ],
+    "mean_f1_core4": {
+      "Baseline_PdI_SVM_128": 0.7814,
+      "Baseline_MobileNetV3_128": 0.7159,
+      "Baseline_ResNet18_128": 0.7696,
+      "Baseline_Best_Per_Dataset": 0.8114,
+      "Refined_ResNet18_192": 0.8015,
+      "Refined_EfficientNet_B0_192": 0.8445,
+      "Refined_Ensemble_PdI_CNN": 0.8751
+    },
+    "mean_f1_all": {
+      "Baseline_ResNet18_128": 0.7696,
+      "Baseline_Best_Per_Dataset": 0.8114,
+      "Refined_ResNet18_192": 0.8015,
+      "Refined_EfficientNet_B0_192": 0.8445,
+      "Refined_Ensemble_PdI_CNN": 0.8751
+    },
+    "total_duration_min": 23.21
+  }
+}
