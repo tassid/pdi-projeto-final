@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PdI &amp; Visão Computacional na Cadeia Produtiva do Café — Resultados Finais</title>
+  <meta name="description" content="Benchmark multi-tarefa de Processamento de Imagens e Deep Learning em 12 datasets públicos de café do Hugging Face Hub: Classificação, Detecção, Segmentação, Cross-Dataset, Grad-CAM e ONNX Edge." />
+  <style>
+    :root {
+      --espresso: #2D180D; --roast: #6F4E37; --caramel: #B67332;
+      --cream: #FAF6F0; --cream-deep: #F1E8DD; --leaf: #2E7D32;
+      --cherry: #B91C1C; --gold: #B45309; --slate: #1E293B;
+      --muted: #5B677A; --border: #E5DCD0; --card: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; background: var(--cream); color: var(--slate); line-height: 1.58; }
+    .topnav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(45, 24, 13, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .topnav-in { max-width: 1220px; margin: 0 auto; padding: 0.6rem 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .brand { color: #fff; font-weight: 800; font-size: 0.98rem; text-decoration: none; letter-spacing: 0.01em; display: inline-flex; align-items: center; gap: 0.45rem; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; align-items: center; }
+    .nav-links a { color: #EFE5D8; text-decoration: none; font-size: 0.86rem; font-weight: 600; transition: color .15s; }
+    .nav-links a:hover { color: #F9AB00; }
+    .nav-colab { background: #F9AB00; color: #1E293B !important; padding: 0.32rem 0.72rem; border-radius: 6px; font-weight: 700 !important; }
+    header {
+      background: radial-gradient(circle at 85% 20%, rgba(182,115,50,0.32), transparent 55%), linear-gradient(135deg, var(--espresso) 0%, var(--roast) 100%);
+      color: #fff; padding: 3.1rem 1.2rem 3.2rem; border-bottom: 5px solid var(--caramel);
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 1.2rem; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; }
+    .tag { display: inline-block; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2); padding: 0.26rem 0.75rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; }
+    .tag-green { background: rgba(46,125,50,0.35); border-color: rgba(134,239,172,0.45); color: #DCFCE7; }
+    h1 { font-size: clamp(1.75rem, 3.2vw, 2.65rem); line-height: 1.18; margin-bottom: 0.75rem; letter-spacing: -0.01em; }
+    header p { max-width: 880px; color: #F1E8DD; font-size: 1.03rem; margin-bottom: 1.45rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+    .btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.05rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.89rem; transition: transform .15s ease, filter .15s ease; border: none; cursor: pointer; }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-primary { background: var(--caramel); color: #fff; }
+    .btn-colab { background: #F9AB00; color: #1E293B; }
+    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.32); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; margin: -1.8rem auto 1.8rem; position: relative; z-index: 2; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--roast); border-radius: 12px; padding: 1.05rem 1.1rem; box-shadow: 0 8px 22px rgba(45,24,13,0.07); }
+    .kpi.leaf { border-top-color: var(--leaf); }
+    .kpi.cherry { border-top-color: var(--cherry); }
+    .kpi.caramel { border-top-color: var(--caramel); }
+    .kpi.gold { border-top-color: var(--gold); }
+    .kpi.slate { border-top-color: #334155; }
+    .kpi-lbl { font-size: 0.73rem; text-transform: uppercase; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; color: var(--espresso); margin: 0.18rem 0; line-height: 1.15; }
+    .kpi-sub { font-size: 0.81rem; color: var(--muted); line-height: 1.38; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.6rem; margin-bottom: 1.5rem; box-shadow: 0 3px 12px rgba(45,24,13,0.04); scroll-margin-top: 66px; }
+    h2 { color: var(--espresso); font-size: 1.36rem; margin-bottom: 0.35rem; border-bottom: 2px solid var(--cream-deep); padding-bottom: 0.45rem; }
+    .sub-h3 { margin: 1.35rem 0 0.55rem; color: var(--espresso); font-size: 1.04rem; }
+    .sec-sub, .note-p { color: var(--muted); font-size: 0.91rem; margin-bottom: 1rem; }
+    .jump-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
+    .jump-card { background: #FCF9F5; border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; }
+    .jump-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.45rem; }
+    .jump-title { font-weight: 700; font-size: 0.9rem; color: var(--espresso); }
+    .jump-sub { font-size: 0.76rem; color: var(--muted); }
+    .delta-pill { background: #DCFCE7; color: #166534; font-weight: 800; font-size: 0.76rem; padding: 0.16rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+    .delta-inline { color: #166534; font-weight: 800; }
+    .jump-nums { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .final-num { color: var(--espresso); }
+    .bar-track { height: 9px; background: #E7DFD5; border-radius: 999px; position: relative; overflow: hidden; }
+    .bar-final { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--roast); }
+    .theme-cherry .bar-final { background: var(--cherry); }
+    .theme-leaf .bar-final { background: var(--leaf); }
+    .theme-gold .bar-final { background: var(--gold); }
+    .theme-espresso .bar-final { background: var(--espresso); }
+    .bar-base { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: rgba(148,163,184,0.65); border-right: 2px solid #334155; }
+    .hero-fig { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: zoom-in; background: #fff; }
+    .hero-fig img { width: 100%; height: auto; display: block; }
+    .hero-fig figcaption { padding: 0.6rem 0.9rem; background: var(--cream); font-size: 0.85rem; font-weight: 600; color: var(--espresso); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.15rem; }
+    .tab-btn { border: 1px solid var(--border); background: var(--cream); color: var(--espresso); padding: 0.52rem 0.95rem; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.86rem; transition: all .15s; }
+    .tab-btn:hover { background: var(--cream-deep); }
+    .tab-btn.active { background: var(--espresso); color: #fff; border-color: var(--espresso); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th { background: var(--espresso); color: #fff; text-align: left; padding: 0.62rem 0.72rem; font-weight: 600; white-space: nowrap; }
+    td { padding: 0.58rem 0.72rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #FCF9F5; }
+    tr.summary-row td { background: var(--cream-deep) !important; color: var(--espresso); }
+    small { color: var(--muted); font-size: 0.76rem; }
+    code { background: #F1E8DD; color: var(--espresso); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.84em; }
+    .sim-box { margin-top: 1.25rem; background: linear-gradient(180deg, #FCF9F5 0%, #F7EFE5 100%); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; }
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.8rem 0 1rem; }
+    .sim-field label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--espresso); text-transform: uppercase; margin-bottom: 0.3rem; }
+    .sim-field select { width: 100%; padding: 0.52rem 0.65rem; border-radius: 8px; border: 1px solid #CDBEA9; background: #fff; color: var(--slate); font-size: 0.88rem; font-weight: 600; }
+    .sim-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.75rem; }
+    .sim-metric { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem; }
+    .sim-metric span { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .sim-metric strong { font-size: 1.28rem; color: var(--espresso); }
+    .sim-verdict { margin-top: 0.85rem; padding: 0.65rem 0.9rem; background: #fff; border-left: 4px solid var(--leaf); border-radius: 6px; font-size: 0.88rem; }
+    .val-box { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 0.95rem 1.1rem; margin-bottom: 1rem; }
+    .val-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; color: #14532D; }
+    .val-list { margin-left: 1.2rem; font-size: 0.8rem; color: #166534; display: grid; gap: 0.22rem; }
+    .flt-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.1rem; }
+    .flt-btn { border: 1px solid var(--border); background: var(--cream); color: var(--espresso); padding: 0.4rem 0.82rem; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 0.82rem; }
+    .flt-btn.active { background: var(--roast); color: #fff; border-color: var(--roast); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    .fig-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; display: flex; flex-direction: column; cursor: zoom-in; transition: transform .15s, box-shadow .15s; }
+    .fig-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(45,24,13,0.09); }
+    .fig-card.hidden { display: none; }
+    .fig-img-wrap { position: relative; background: #fff; }
+    .fig-card img { width: 100%; height: 210px; object-fit: contain; display: block; background: #fff; padding: 0.35rem; }
+    .fig-cat-pill { position: absolute; top: 8px; right: 8px; background: rgba(45,24,13,0.82); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 0.16rem 0.52rem; border-radius: 999px; }
+    .fig-card figcaption { padding: 0.65rem 0.85rem; font-size: 0.83rem; font-weight: 600; color: var(--espresso); background: var(--cream); border-top: 1px solid var(--border); flex: 1; }
+    .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem; margin-bottom: 1.2rem; }
+    .dl-card { border: 1px solid var(--border); border-radius: 10px; padding: 1rem; background: #FCF9F5; display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .dl-card h3 { font-size: 0.96rem; color: var(--espresso); }
+    .dl-card p { font-size: 0.82rem; color: var(--muted); }
+    .dl-card a { align-self: flex-start; color: var(--roast); font-weight: 800; font-size: 0.84rem; text-decoration: none; }
+    .dl-card a:hover { text-decoration: underline; }
+    .cite-box { background: #1E293B; color: #E2E8F0; border-radius: 10px; padding: 1rem; position: relative; }
+    .cite-box pre { overflow-x: auto; font-size: 0.8rem; line-height: 1.5; font-family: Consolas, 'Courier New', monospace; }
+    .copy-btn { position: absolute; top: 0.75rem; right: 0.75rem; background: var(--caramel); color: #fff; border: none; border-radius: 6px; padding: 0.35rem 0.7rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.71rem; font-weight: 800; }
+    .badge-done { background: #DCFCE7; color: #166534; }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+    /* Lightbox */
+    .lb-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 100; display: none; align-items: center; justify-content: center; padding: 1.2rem; }
+    .lb-overlay.open { display: flex; }
+    .lb-dialog { max-width: 1120px; width: 100%; max-height: 94vh; background: #fff; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .lb-bar { background: var(--espresso); color: #fff; padding: 0.65rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; }
+    .lb-bar-title { font-size: 0.9rem; font-weight: 700; }
+    .lb-actions { display: flex; gap: 0.45rem; align-items: center; }
+    .lb-btn { background: rgba(255,255,255,0.16); color: #fff; border: none; border-radius: 6px; padding: 0.34rem 0.68rem; font-weight: 700; cursor: pointer; text-decoration: none; font-size: 0.82rem; }
+    .lb-btn:hover { background: rgba(255,255,255,0.28); }
+    .lb-body { overflow: auto; background: #F8FAFC; text-align: center; padding: 0.75rem; }
+    .lb-body img { max-width: 100%; max-height: 78vh; height: auto; border-radius: 6px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1.2rem 1rem 2.6rem; }
+    footer a { color: var(--roast); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="topnav-in">
+      <a class="brand" href="#top">☕ PdI Café • Visão Computacional</a>
+      <div class="nav-links">
+        <a href="#evolucao">Evolução 5h</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#simulador" onclick="openTab('tab-edge', document.getElementById('btn-tab-edge'))">Simulador ONNX</a>
+        <a href="#galeria">Galeria (26)</a>
+        <a href="#entregaveis">Entregáveis</a>
+        <a class="nav-colab" href="https://colab.research.google.com/github/tassid/pdi-projeto-final/blob/main/notebooks/Cafe_PdI_Colab_Demo.ipynb" target="_blank">▶ Google Colab</a>
+      </div>
+    </div>
+  </nav>
+
+  <header id="top">
+    <div class="container">
+      <div class="tag-row">
+        <span class="tag">PROCESSAMENTO DE IMAGENS (PdI) • PROF. PEDRO</span>
+        <span class="tag">HUGGING FACE HUB (12/18 DATASETS)</span>
+        <span class="tag tag-green">✓ 10 SESSÕES CONCLUÍDAS • COLAB VALIDADO</span>
+      </div>
+      <h1>Visão Computacional e PdI na Cadeia Produtiva do Café</h1>
+      <p>Benchmark experimental multi-tarefa reproduzível cobrindo <strong>Classificação (7 bases)</strong>, <strong>Detecção de Objetos (3 bases, 1,732 imgs / 37,671 caixas)</strong> e <strong>Segmentação Semântica (2 bases)</strong>, integrando <strong>PdI Clássico</strong>, <strong>Deep Learning</strong>, <strong>Cross-Dataset Zero-Shot/Few-Shot</strong>, <strong>Grad-CAM (XAI)</strong> e <strong>Exportação Edge/Mobile ONNX</strong>.</p>
+      <div class="cta-row">
+        <a class="btn btn-colab" href="https://colab.research.google.com/github/tassid/pdi-projeto-final/blob/main/notebooks/Cafe_PdI_Colab_Demo.ipynb" target="_blank">▶ Abrir Demo no Google Colab</a>
+        <a class="btn btn-primary" href="https://github.com/tassid/pdi-projeto-final" target="_blank">GitHub (Fontes &amp; PRs)</a>
+        <a class="btn btn-outline" href="https://github.com/tassid/pdi-projeto-final/blob/main/deliverables/Artigo_Visao_Computacional_Cafe_PdI.md" target="_blank">Ler Artigo (.md)</a>
+        <a class="btn btn-outline" href="https://github.com/tassid/pdi-projeto-final/raw/main/deliverables/Artigo_Visao_Computacional_Cafe_PdI.docx" target="_blank">Baixar Artigo (.docx)</a>
+        <a class="btn btn-outline" href="https://github.com/tassid/pdi-projeto-final/raw/main/deliverables/Apresentacao_Visao_Computacional_Cafe_PdI.pptx" target="_blank">Baixar Slides (.pptx)</a>
+        <a class="btn btn-outline" href="https://github.com/tassid/pdi-projeto-final/blob/main/LISTA_DE_PROCESSOS.md" target="_blank">Lista de Processos</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="kpis">
+      <div class="kpi caramel"><div class="kpi-lbl">Bases Executadas</div><div class="kpi-val">12 / 18</div><div class="kpi-sub">Folha → Lavoura → Cereja → Grão → Torra</div></div>
+      <div class="kpi"><div class="kpi-lbl">Classificação 192px</div><div class="kpi-val">87.5%</div><div class="kpi-sub">Ensemble PdI+CNN (4 bases difíceis, +10.6 p.p.) | Base 7: 86.5%</div></div>
+      <div class="kpi cherry"><div class="kpi-lbl">Detecção 480px</div><div class="kpi-val">83.0%</div><div class="kpi-sub">mAP@50 Lavoura BR (+37,8 p.p.) | DeCafIA 79.2%</div></div>
+      <div class="kpi leaf"><div class="kpi-lbl">Segmentação 224–288px</div><div class="kpi-val">58.3% / 66.5%</div><div class="kpi-sub">mIoU Cerejas 6-cls | Dice Lesões (ρ=0.815, Escala ±1: 87.5%)</div></div>
+      <div class="kpi gold"><div class="kpi-lbl">Cross-Dataset &amp; XAI</div><div class="kpi-val">61.7% → 83.0%</div><div class="kpi-sub">Zero-Shot → Few-Shot (20/cls) | Grad-CAM Ins AUC 0.708</div></div>
+      <div class="kpi slate"><div class="kpi-lbl">Produção ONNX Edge</div><div class="kpi-val">3.36×</div><div class="kpi-sub">Speedup médio (até 9.41×) | Bundle 3 pilares: 45.4 MB</div></div>
+    </div>
+
+    <section id="evolucao">
+      <h2>Evolução Quantitativa — 10 Sessões de Melhoria Contínua (5h)</h2>
+      <p class="sec-sub">Todos os saltos abaixo foram medidos nos conjuntos de teste intocados ao longo dos 9 ciclos experimentais + auditoria final da Sessão 10.</p>
+      <div class="jump-grid">
+        <div class='jump-card theme-cherry'><div class='jump-top'><div><div class='jump-title'>Lavoura BR 100% (542 imgs, 480px)</div><div class='jump-sub'>mAP@50 • Sessão 8</div></div><span class='delta-pill'>+37.8 p.p.</span></div><div class='jump-nums'><span>Base: <strong>45.2%</strong></span><span>Final: <strong class='final-num'>83.0%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:83.0%'></div><div class='bar-base' style='width:45.2%'></div></div></div><div class='jump-card theme-gold'><div class='jump-top'><div><div class='jump-title'>Generalização Cross-Dataset Zero-Shot</div><div class='jump-sub'>F1-Macro 3×3 • Sessão 4</div></div><span class='delta-pill'>+23.5 p.p.</span></div><div class='jump-nums'><span>Base: <strong>38.2%</strong></span><span>Final: <strong class='final-num'>61.7%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:61.7%'></div><div class='bar-base' style='width:38.2%'></div></div></div><div class='jump-card theme-cherry'><div class='jump-top'><div><div class='jump-title'>DeCafIA Doenças em Campo (480px)</div><div class='jump-sub'>mAP@50 • Sessão 2</div></div><span class='delta-pill'>+18.5 p.p.</span></div><div class='jump-nums'><span>Base: <strong>60.7%</strong></span><span>Final: <strong class='final-num'>79.2%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:79.2%'></div><div class='bar-base' style='width:60.7%'></div></div></div><div class='jump-card theme-roast'><div class='jump-top'><div><div class='jump-title'>RoCoLe Folhas em Campo (192px)</div><div class='jump-sub'>F1-Macro Ensemble • Sessão 3</div></div><span class='delta-pill'>+13.3 p.p.</span></div><div class='jump-nums'><span>Base: <strong>69.0%</strong></span><span>Final: <strong class='final-num'>82.3%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:82.3%'></div><div class='bar-base' style='width:69.0%'></div></div></div><div class='jump-card theme-leaf'><div class='jump-top'><div><div class='jump-title'>Lesões Foliares (Pré-Crop + U-Net++)</div><div class='jump-sub'>Dice Lesão 288px • Sessão 7</div></div><span class='delta-pill'>+12.9 p.p.</span></div><div class='jump-nums'><span>Base: <strong>53.6%</strong></span><span>Final: <strong class='final-num'>66.5%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:66.5%'></div><div class='bar-base' style='width:53.6%'></div></div></div><div class='jump-card theme-roast'><div class='jump-top'><div><div class='jump-title'>Doenças Foliares 5 Classes (192px)</div><div class='jump-sub'>F1-Macro ResNet18 • Sessão 3</div></div><span class='delta-pill'>+11.7 p.p.</span></div><div class='jump-nums'><span>Base: <strong>77.6%</strong></span><span>Final: <strong class='final-num'>89.3%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:89.3%'></div><div class='bar-base' style='width:77.6%'></div></div></div><div class='jump-card theme-leaf'><div class='jump-top'><div><div class='jump-title'>Cerejas 6 Classes (DeepLabV3+ / Ens.)</div><div class='jump-sub'>mIoU 224px • Sessão 6</div></div><span class='delta-pill'>+11.2 p.p.</span></div><div class='jump-nums'><span>Base: <strong>47.1%</strong></span><span>Final: <strong class='final-num'>58.3%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:58.3%'></div><div class='bar-base' style='width:47.1%'></div></div></div><div class='jump-card theme-espresso'><div class='jump-top'><div><div class='jump-title'>Média das 4 Bases Difíceis (192px)</div><div class='jump-sub'>F1-Macro Ensemble • Sessão 3</div></div><span class='delta-pill'>+10.5 p.p.</span></div><div class='jump-nums'><span>Base: <strong>77.0%</strong></span><span>Final: <strong class='final-num'>87.5%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:87.5%'></div><div class='bar-base' style='width:77.0%'></div></div></div><div class='jump-card theme-cherry'><div class='jump-top'><div><div class='jump-title'>AgML Frutos em Campo (640 imgs)</div><div class='jump-sub'>mAP@50 480px • Sessão 1</div></div><span class='delta-pill'>+4.4 p.p.</span></div><div class='jump-nums'><span>Base: <strong>23.5%</strong></span><span>Final: <strong class='final-num'>27.9%</strong></span></div><div class='bar-track'><div class='bar-final' style='width:27.9%'></div><div class='bar-base' style='width:23.5%'></div></div></div>
+      </div>
+      <figure class="hero-fig" onclick="openLightbox(0)">
+        <img src="figures/thumbs/fig17_evolucao_5h_sintese_final.webp" data-full="figures/fig17_evolucao_5h_sintese_final.png" alt="Síntese Executiva Final das 10 Sessões" loading="eager">
+        <figcaption>
+          <span><strong>Figura 17 — Síntese Executiva Final (Sessões 1–10):</strong> Antes→Depois, 12 datasets, prontidão Mobile ONNX e linha do tempo.</span>
+          <small>Clique para ampliar (240 DPI)</small>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="resultados">
+      <h2>Resultados Quantitativos Detalhados por Pilar</h2>
+      <p class="sec-sub">Todos os números são gerados diretamente a partir dos artefatos JSON auditados em <code>results/</code>.</p>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('tab-cls', this)">Pilar 1: Classificação (7)</button>
+        <button class="tab-btn" onclick="openTab('tab-det', this)">Pilar 2: Detecção (3)</button>
+        <button class="tab-btn" onclick="openTab('tab-seg', this)">Pilar 3: Segmentação (2)</button>
+        <button class="tab-btn" onclick="openTab('tab-xai', this)">Cross-Dataset &amp; XAI</button>
+        <button class="tab-btn" id="btn-tab-edge" onclick="openTab('tab-edge', this)">ONNX Edge &amp; Simulador</button>
+        <button class="tab-btn" onclick="openTab('tab-loop', this)">10 Sessões &amp; Colab</button>
+      </div>
+
+      <div id="tab-cls" class="tab-panel active">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Dataset (Hugging Face)</th><th>Classes</th><th>PdI-RF (F1)</th><th>PdI-SVM (F1)</th><th>MobileNetV3 (F1)</th><th>ResNet18 (F1)</th></tr></thead>
+          <tbody><tr><td><strong>Ferrugem Multiespectral</strong><br><small>Project-AgML/coffee_rust_multispec_classification</small></td><td>2</td><td>79.0%</td><td>77.2%</td><td>71.7%</td><td>77.8%</td></tr><tr><td><strong>Torra de Grãos (Robusta)</strong><br><small>InriaXagriscienceFM/robusta_coffee_coffee_bean_resized_classification</small></td><td>4</td><td>100.0%</td><td>100.0%</td><td>99.5%</td><td>99.8%</td></tr><tr><td><strong>Qualidade/Peneira Grão</strong><br><small>Project-AgML/coffee_bean_quality_classification</small></td><td>9</td><td>95.7%</td><td>97.0%</td><td>73.8%</td><td>83.4%</td></tr><tr><td><strong>RoCoLe (Folha Robusta)</strong><br><small>InriaXagriscienceFM/rocole_robusta_coffee_leaf_kaggle_classification</small></td><td>3</td><td>51.6%</td><td>58.9%</td><td>61.3%</td><td>69.0%</td></tr><tr><td><strong>Maturação de Cerejas</strong><br><small>InriaXagriscienceFM/arabica_coffee_cherry_coffee_bean_ripening_vid_classificatio</small></td><td>5</td><td>95.7%</td><td>94.9%</td><td>93.1%</td><td>93.7%</td></tr><tr><td><strong>Doenças Foliares (5 cls)</strong><br><small>brainer-fp66/coffee-leaf-diseases</small></td><td>5</td><td>76.7%</td><td>79.5%</td><td>79.5%</td><td>77.6%</td></tr><tr><td><strong>JMuBEN (Folha Arábica)</strong><br><small>InriaXagriscienceFM/arabica_coffee_jmuben_coffee_kaggle_classification</small></td><td>5</td><td>98.8%</td><td>97.9%</td><td>96.6%</td><td>95.9%</td></tr><tr class='summary-row'><td><strong>Média Geral (7 datasets — 128px)</strong></td><td>—</td><td><strong>85.3%</strong></td><td><strong>86.5%</strong></td><td><strong>82.2%</strong></td><td><strong>85.3%</strong></td></tr></tbody>
+        </table></div>
+        <h3 class='sub-h3'>Refinamento 192px (12 Épocas): EfficientNet-B0, ResNet18 Estendido e Ensemble PdI+CNN (Sessão 3)</h3><div class='table-wrap'><table><thead><tr><th>Dataset</th><th>PdI-SVM (Base)</th><th>ResNet18 (128px)</th><th>ResNet18 (192px)</th><th>EfficientNet-B0 (192px)</th><th>Ensemble PdI+CNN</th><th>Δ vs. RN18-128</th></tr></thead><tbody><tr><td><strong>RoCoLe (Folha Robusta)</strong></td><td>58.9%</td><td>69.0%</td><td>72.5%</td><td>79.0%</td><td><strong>82.3%</strong></td><td><span class='delta-inline'>+13.2 p.p.</span></td></tr><tr><td><strong>Doenças Foliares (5 cls)</strong></td><td>79.5%</td><td>77.6%</td><td>89.3%</td><td>88.3%</td><td><strong>89.0%</strong></td><td><span class='delta-inline'>+11.7 p.p.</span></td></tr><tr><td><strong>Ferrugem Multiespectral</strong></td><td>77.2%</td><td>77.8%</td><td>73.0%</td><td>80.3%</td><td><strong>80.2%</strong></td><td><span class='delta-inline'>+2.5 p.p.</span></td></tr><tr><td><strong>Qualidade/Peneira Grão</strong></td><td>97.0%</td><td>83.4%</td><td>85.8%</td><td>90.2%</td><td><strong>98.5%</strong></td><td><span class='delta-inline'>+15.1 p.p.</span></td></tr><tr class='summary-row'><td><strong>Média (4 bases alvo)</strong></td><td><strong>78.1%</strong></td><td><strong>77.0%</strong></td><td><strong>80.2%</strong></td><td><strong>84.5%</strong></td><td><strong>87.5%</strong></td><td><strong>+10.6 p.p.</strong></td></tr></tbody></table></div>
+      </div>
+
+      <div id="tab-det" class="tab-panel">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Dataset (Hugging Face)</th><th>Imgs (Caixas)</th><th>YOLOv8n (mAP50 / 50-95)</th><th>YOLO11n (mAP50 / 50-95)</th><th>Latência v8 / v11</th></tr></thead>
+          <tbody><tr><td><strong>DeCafIA (Doenças em Campo)</strong><br><small>InriaXagriscienceFM/arabica_coffee_decafia_coffeeleaf_co_field_coffee_leaf_detec</small></td><td>550 (5.761)</td><td><strong>79.2%</strong> / 57.9%</td><td><strong>79.0%</strong> / 57.0%</td><td>36.8 / 38.3 ms</td></tr><tr><td><strong>AgML Frutos por Maturação</strong><br><small>Project-AgML/coffee_detection</small></td><td>640 (28.423)</td><td><strong>27.9%</strong> / 20.1%</td><td><strong>27.8%</strong> / 20.0%</td><td>37.1 / 37.8 ms</td></tr><tr><td><strong>Lavoura BR (Ferrugem/Mineiro)</strong><br><small>InriaXagriscienceFM/arabica_coffee_rust_and_leaf_miner_in_coffee_crop_coffe_dete</small></td><td>542 (3.487)</td><td><strong>83.0%</strong> / 53.1%</td><td><strong>82.5%</strong> / 52.5%</td><td>24.0 / 24.6 ms</td></tr></tbody>
+        </table></div>
+        <h3 class='sub-h3'>Calibração Operacional via Curvas Precision-Recall e F1 × Confiança (Sessão 8 — 480px)</h3><div class='table-wrap'><table><thead><tr><th>Dataset</th><th>Modelo</th><th>mAP@50</th><th>mAP@50-95</th><th>F1 Ótimo</th><th>conf* Ótimo</th><th>P / R @ conf*</th></tr></thead><tbody><tr><td><strong>DeCafIA (480px, 182 imgs teste)</strong></td><td>YOLOv8n</td><td><strong>79.2%</strong></td><td>57.9%</td><td><strong>74.7%</strong></td><td><code>0.18</code></td><td>80.6% / 70.4%</td></tr><tr><td><strong>DeCafIA (480px, 182 imgs teste)</strong></td><td>YOLO11n</td><td><strong>79.0%</strong></td><td>57.0%</td><td><strong>73.0%</strong></td><td><code>0.25</code></td><td>79.0% / 69.5%</td></tr><tr><td><strong>DeCafIA (480px, 182 imgs teste)</strong></td><td>YOLOv8n+CLAHE</td><td><strong>78.8%</strong></td><td>57.1%</td><td><strong>73.6%</strong></td><td><code>0.10</code></td><td>75.3% / 73.9%</td></tr><tr><td><strong>AgML Frutos (480px, 96 imgs teste)</strong></td><td>YOLOv8n</td><td><strong>27.9%</strong></td><td>20.1%</td><td><strong>25.8%</strong></td><td><code>0.20</code></td><td>80.3% / 27.3%</td></tr><tr><td><strong>AgML Frutos (480px, 96 imgs teste)</strong></td><td>YOLO11n</td><td><strong>27.8%</strong></td><td>20.0%</td><td><strong>25.4%</strong></td><td><code>0.17</code></td><td>81.0% / 26.4%</td></tr><tr><td><strong>Lavoura BR 100% (480px, 82 imgs teste)</strong></td><td>YOLOv8n</td><td><strong>83.0%</strong></td><td>53.1%</td><td><strong>75.8%</strong></td><td><code>0.21</code></td><td>75.3% / 77.4%</td></tr><tr><td><strong>Lavoura BR 100% (480px, 82 imgs teste)</strong></td><td>YOLO11n</td><td><strong>82.5%</strong></td><td>52.5%</td><td><strong>77.6%</strong></td><td><code>0.19</code></td><td>75.2% / 80.7%</td></tr></tbody></table></div>
+      </div>
+
+      <div id="tab-seg" class="tab-panel">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Dataset</th><th>Métrica</th><th>PdI Clássico (Otsu/Lab)</th><th>U-Net (MobileNetV2)</th><th>FPN (ResNet18)</th></tr></thead>
+          <tbody>
+      <tr><td><strong>Cerejas — Maturação (859 pares, 160px base)</strong></td><td>IoU / Dice Binário (Fruto)</td>
+          <td>22.5% / 36.8%</td>
+          <td>77.8% / 87.5%</td>
+          <td>71.2% / 83.2%</td></tr>
+      <tr><td><strong>Cerejas — Maturação (6 classes, 160px base)</strong></td><td>mIoU / Macro-Dice</td>
+          <td>—</td>
+          <td>46.0% / 56.3%</td>
+          <td>47.1% / 60.5%</td></tr>
+      <tr><td><strong>Lesões Foliares (100 folhas, 160px base)</strong></td><td>IoU / Dice Lesão</td>
+          <td>32.1% / 48.6%</td>
+          <td>36.6% / 53.6%</td>
+          <td>8.1% / 14.9%</td></tr>
+      <tr><td><strong>Severidade Foliar (160px base)</strong></td><td>MAE (% imagem)</td>
+          <td>0.26 p.p.</td>
+          <td><strong>0.22 p.p.</strong></td>
+          <td>1.42 p.p.</td></tr>
+    </tbody>
+        </table></div>
+        <h3 class='sub-h3'>Refinamento Cerejas 6 Classes (224px, DeepLabV3+, Descongelamento Parcial — Sessão 6)</h3><div class='table-wrap'><table><thead><tr><th>Modelo (224px)</th><th>mIoU 6-cls</th><th>mIoU FG</th><th>Bin. Dice</th><th>Verde</th><th>Cana</th><th>Cereja</th><th>Passa</th><th>Seco</th></tr></thead><tbody><tr><td><strong>U-Net (MobileNetV2) 224px</strong></td><td><strong>48.9%</strong></td><td>39.9%</td><td>84.9%</td><td>27.0%</td><td>6.3%</td><td>52.8%</td><td>46.2%</td><td>67.2%</td></tr><tr><td><strong>FPN (ResNet18) 224px</strong></td><td><strong>55.5%</strong></td><td>47.6%</td><td>86.9%</td><td>48.0%</td><td>26.2%</td><td>46.4%</td><td>49.3%</td><td>68.3%</td></tr><tr><td><strong>DeepLabV3+ (ResNet18) 224px</strong></td><td><strong>56.2%</strong></td><td>48.6%</td><td>86.3%</td><td>44.9%</td><td>32.9%</td><td>52.3%</td><td>45.7%</td><td>67.3%</td></tr><tr><td><strong>Ensemble Soft-Voting 224px</strong></td><td><strong>58.3%</strong></td><td>51.0%</td><td>87.4%</td><td>46.0%</td><td>33.1%</td><td>54.8%</td><td>51.6%</td><td>69.5%</td></tr></tbody></table></div><h3 class='sub-h3'>Lesões Foliares (288px + Pré-Crop PdI + U-Net++) e Regressão de Severidade (Sessão 7)</h3><div class='table-wrap'><table><thead><tr><th>Modelo (288px Pré-Crop)</th><th>IoU Lesão</th><th>Dice Lesão</th><th>R² Sev.</th><th>Pearson r</th><th>Spearman ρ</th><th>MAE Foliar</th><th>Escala ±1</th></tr></thead><tbody><tr><td><strong>PdI Clássico (Pré-Crop 288px)</strong></td><td>41.9%</td><td><strong>59.0%</strong></td><td><strong>0.031</strong></td><td>0.425</td><td><strong>0.643</strong></td><td>3.12 p.p.</td><td><strong>81.2%</strong></td></tr><tr><td><strong>U-Net (MNv2, Pré-Crop 288px)</strong></td><td>49.0%</td><td><strong>65.8%</strong></td><td><strong>0.148</strong></td><td>0.529</td><td><strong>0.815</strong></td><td>2.43 p.p.</td><td><strong>87.5%</strong></td></tr><tr><td><strong>U-Net++ (MNv2, Pré-Crop 288px)</strong></td><td>49.8%</td><td><strong>66.5%</strong></td><td><strong>0.161</strong></td><td>0.545</td><td><strong>0.815</strong></td><td>2.47 p.p.</td><td><strong>87.5%</strong></td></tr><tr><td><strong>Ensemble U-Net+U-Net++ (288px)</strong></td><td>49.3%</td><td><strong>66.1%</strong></td><td><strong>0.147</strong></td><td>0.538</td><td><strong>0.815</strong></td><td>2.53 p.p.</td><td><strong>87.5%</strong></td></tr></tbody></table></div>
+      </div>
+
+      <div id="tab-xai" class="tab-panel">
+        <h3 class='sub-h3' style='margin-top:0'>Generalização Cross-Dataset: Zero-Shot (3×3), Multi-Source (LODO) e Few-Shot (Sessão 4)</h3><p class='note-p'>Avaliação cruzada sem vazamento entre 3 domínios independentes (Doenças Arábica, JMuBEN Arábica e RoCoLe Robusta). Sobre embeddings <code>ResNet18+DomainAug</code>, adaptação <strong>Few-Shot</strong> eleva o F1 médio de <strong>61,7% (0-shot)</strong> para <strong>73,9% (5 fotos/cls)</strong>, <strong>80,8% (10 fotos/cls)</strong> e <strong>83,0% (20 fotos/cls)</strong>.</p><div class='table-wrap'><table><thead><tr><th>Modelo</th><th>In-Domain 2-cls</th><th>Zero-Shot 2-cls</th><th>Queda (Retenção)</th><th>Multi-Source LODO</th><th>Zero-Shot 4-cls (Aráb↔Aráb)</th><th>Zero-Shot 3-cls (Aráb↔Rob)</th></tr></thead><tbody><tr><td><strong>PdI RF</strong></td><td>84.9%</td><td><strong>51.6%</strong></td><td>-33.3 p.p. (61%)</td><td><strong>—</strong></td><td>23.4%</td><td>37.1%</td></tr><tr><td><strong>PdI SVM</strong></td><td>84.8%</td><td><strong>38.2%</strong></td><td>-46.6 p.p. (45%)</td><td><strong>45.1%</strong></td><td>13.1%</td><td>31.0%</td></tr><tr><td><strong>PdI SVM CLAHE GW</strong></td><td>85.6%</td><td><strong>42.3%</strong></td><td>-43.2 p.p. (50%)</td><td><strong>42.4%</strong></td><td>17.8%</td><td>30.6%</td></tr><tr><td><strong>MobileNetV3 Small</strong></td><td>74.2%</td><td><strong>47.1%</strong></td><td>-27.2 p.p. (63%)</td><td><strong>58.8%</strong></td><td>27.8%</td><td>47.6%</td></tr><tr><td><strong>ResNet18</strong></td><td>90.8%</td><td><strong>49.8%</strong></td><td>-41.0 p.p. (55%)</td><td><strong>—</strong></td><td>—</td><td>—</td></tr><tr><td><strong>ResNet18 DomainAug</strong></td><td>89.6%</td><td><strong>61.7%</strong></td><td>-27.9 p.p. (69%)</td><td><strong>58.7%</strong></td><td>19.7%</td><td>55.4%</td></tr></tbody></table></div>
+        <h3 class='sub-h3'>Interpretabilidade Visual (Grad-CAM) e Ablação de Famílias de PdI (Sessão 5)</h3><p class='note-p'>Fidelidade Grad-CAM média (5 suítes 192px): <strong>ResNet18-192</strong> Insertion AUC <strong>0.708</strong> / Deletion AUC <strong>0.468</strong> vs. <strong>Acaso</strong> (0.593 / 0.592). Em Zero-Shot JMuBEN, a ResNet18 concentra 1,45× mais ativação nas lesões do que o fundo.</p><div class='table-wrap'><table><thead><tr><th>Família de Atributos PdI</th><th>Nº Atributos</th><th>F1 Isolado Médio</th><th>Group Perm. ΔF1</th><th>LOFO Retreino ΔF1</th></tr></thead><tbody><tr><td><strong>Cor RGB</strong></td><td>12</td><td><strong>75.8%</strong></td><td>+2.7 p.p.</td><td>+0.4 p.p.</td></tr><tr><td><strong>Cor HSV</strong></td><td>32</td><td><strong>82.8%</strong></td><td>+11.5 p.p.</td><td>+0.1 p.p.</td></tr><tr><td><strong>Cor CIELAB</strong></td><td>30</td><td><strong>80.4%</strong></td><td>+5.1 p.p.</td><td>-0.1 p.p.</td></tr><tr><td><strong>Textura (LBP+Bordas)</strong></td><td>20</td><td><strong>76.0%</strong></td><td>+10.2 p.p.</td><td>+1.4 p.p.</td></tr><tr><td><strong>Índices Agronômicos</strong></td><td>24</td><td><strong>78.0%</strong></td><td>+15.5 p.p.</td><td>-1.6 p.p.</td></tr></tbody></table></div>
+      </div>
+
+      <div id="tab-edge" class="tab-panel">
+        <p class='note-p'>Exportação verificada (<code>onnx.checker</code> + paridade numérica com <code>cos_sim=1,000000</code>) de <strong>8 modelos reais</strong> dos 3 pilares: speedup médio de <strong>3.36×</strong> em CPU Edge e <strong>2.35×</strong> em Mobile 1-Core; todos os 8 modelos operam <strong>≥ 15 FPS em 1 núcleo</strong>. Pacote offline recomendado (EfficientNet-B0 + YOLOv8n + U-Net++): <strong>45.4 MB</strong> (FP32).</p><div class='table-wrap'><table><thead><tr><th>Modelo</th><th>Pilar</th><th>ONNX FP32</th><th>ONNX INT8</th><th>PyTorch Edge</th><th>ONNX Edge (ms / FPS)</th><th>ONNX 1-Core Mobile</th><th>Speedup</th><th>Perfil de Deploy</th></tr></thead><tbody><tr><td><strong>MobileNetV3-Small (128px)</strong></td><td>Classificação</td><td>6.1 MB</td><td>1.7 MB (-72%)</td><td>6.4 ms</td><td><strong>0.7 ms (1470.6 FPS)</strong></td><td>0.8 ms (1260.5 FPS)</td><td><strong>9.41×</strong></td><td>Smartphone Tempo Real (CPU 1-core)</td></tr><tr><td><strong>ResNet18 (192px)</strong></td><td>Classificação</td><td>44.7 MB</td><td>11.2 MB (-75%)</td><td>17.5 ms</td><td><strong>8.6 ms (115.8 FPS)</strong></td><td>29.9 ms (33.4 FPS)</td><td><strong>2.03×</strong></td><td>Smartphone Interativo / Tablet</td></tr><tr><td><strong>EfficientNet-B0 (192px)</strong></td><td>Classificação</td><td>16.1 MB</td><td>4.4 MB (-73%)</td><td>20.1 ms</td><td><strong>4.7 ms (214.6 FPS)</strong></td><td>10.2 ms (98.0 FPS)</td><td><strong>4.31×</strong></td><td>Smartphone Tempo Real (CPU 1-core)</td></tr><tr><td><strong>YOLOv8n (480px)</strong></td><td>Detecção</td><td>12.2 MB</td><td>3.3 MB (-73%)</td><td>36.2 ms</td><td><strong>18.3 ms (54.7 FPS)</strong></td><td>47.0 ms (21.3 FPS)</td><td><strong>1.98×</strong></td><td>Smartphone Tempo Real (CPU 1-core)</td></tr><tr><td><strong>YOLO11n (480px)</strong></td><td>Detecção</td><td>10.5 MB</td><td>2.9 MB (-72%)</td><td>37.5 ms</td><td><strong>16.1 ms (61.9 FPS)</strong></td><td>43.8 ms (22.8 FPS)</td><td><strong>2.32×</strong></td><td>Smartphone Tempo Real (CPU 1-core)</td></tr><tr><td><strong>U-Net MNv2 (224px, 6-cls)</strong></td><td>Segmentação</td><td>26.5 MB</td><td>6.8 MB (-74%)</td><td>36.5 ms</td><td><strong>16.8 ms (59.4 FPS)</strong></td><td>54.0 ms (18.5 FPS)</td><td><strong>2.17×</strong></td><td>Smartphone Interativo / Tablet</td></tr><tr><td><strong>DeepLabV3+ RN18 (224px)</strong></td><td>Segmentação</td><td>49.3 MB</td><td>12.4 MB (-75%)</td><td>36.8 ms</td><td><strong>18.4 ms (54.3 FPS)</strong></td><td>60.5 ms (16.5 FPS)</td><td><strong>2.00×</strong></td><td>Smartphone Interativo / Tablet</td></tr><tr><td><strong>U-Net++ MNv2 (288px)</strong></td><td>Segmentação</td><td>17.1 MB</td><td>4.5 MB (-74%)</td><td>54.3 ms</td><td><strong>20.7 ms (48.4 FPS)</strong></td><td>63.5 ms (15.7 FPS)</td><td><strong>2.63×</strong></td><td>Smartphone Tempo Real (CPU 1-core)</td></tr></tbody></table></div><h3 class='sub-h3'>Ablação PTQ Estática QDQ INT8 vs. Dinâmica INT8 no Teste Intocado (Sessão 10)</h3><p class='note-p'>Calibração estática QDQ per-channel (MinMax sobre imagens reais de validação, zero vazamento do teste) comprova que <strong>4 de 6 redes</strong> (<code>ResNet18</code> +1,1 p.p., <code>U-Net++</code> 0,0 p.p. / 100% concordância, <code>U-Net</code> -0,8 p.p. e <code>DeepLabV3+</code> -0,9 p.p.) preservam fidelidade com <strong>72–75% menos espaço</strong> e ganho adicional de velocidade em CPU (reduzindo o stack híbrido 3 pilares para <strong>28,2 MB</strong>), enquanto blocos Squeeze-and-Excitation + Swish/Hardswish (<code>MobileNetV3</code> e <code>EfficientNet-B0</code>) devem usar ONNX FP32/FP16 ou QAT.</p><div class='table-wrap'><table><thead><tr><th>Modelo (Métrica de Teste)</th><th>ONNX FP32</th><th>INT8 Dinâmica (S9)</th><th>PTQ Estática QDQ (S10)</th><th>Tamanho PTQ</th><th>Edge MT PTQ</th><th>Mobile 1-Core PTQ</th></tr></thead><tbody><tr><td><strong>MobileNetV3 (128px)</strong><br><small>F1-Macro (Doenças 5-cls)</small></td><td>68.9% (6.1 MB)</td><td>25.2% (-43.7 p.p.)</td><td><strong>17.9%</strong> (-51.0 p.p.)</td><td><strong>1.9 MB (-69%)</strong></td><td>1.0 ms (995 FPS)</td><td>1.0 ms (982 FPS)</td></tr><tr><td><strong>EfficientNet-B0 (192px)</strong><br><small>F1-Macro (Doenças 5-cls)</small></td><td>89.2% (16.1 MB)</td><td>25.5% (-63.7 p.p.)</td><td><strong>62.8%</strong> (-26.4 p.p.)</td><td><strong>4.9 MB (-70%)</strong></td><td>4.3 ms (230 FPS)</td><td>7.5 ms (134 FPS)</td></tr><tr><td><strong>ResNet18 (192px)</strong><br><small>F1-Macro (Doenças 5-cls)</small></td><td>84.6% (44.7 MB)</td><td>85.8% (+1.1 p.p.)</td><td><strong>85.8%</strong> (+1.1 p.p.)</td><td><strong>11.3 MB (-75%)</strong></td><td>3.6 ms (279 FPS)</td><td>13.2 ms (75 FPS)</td></tr><tr><td><strong>U-Net MNv2 (224px 6-cls)</strong><br><small>mIoU 6-cls (Cerejas)</small></td><td>47.8% (26.5 MB)</td><td>44.6% (-3.2 p.p.)</td><td><strong>46.9%</strong> (-0.8 p.p.)</td><td><strong>7.1 MB (-73%)</strong></td><td>13.1 ms (76 FPS)</td><td>31.9 ms (31 FPS)</td></tr><tr><td><strong>DeepLabV3+ (224px 6-cls)</strong><br><small>mIoU 6-cls (Cerejas)</small></td><td>53.2% (49.3 MB)</td><td>52.9% (-0.2 p.p.)</td><td><strong>52.3%</strong> (-0.9 p.p.)</td><td><strong>12.5 MB (-75%)</strong></td><td>8.6 ms (116 FPS)</td><td>33.2 ms (30 FPS)</td></tr><tr><td><strong>U-Net++ MNv2 (288px Lesão)</strong><br><small>Dice Lesão (Pré-Crop)</small></td><td>67.3% (17.1 MB)</td><td>64.2% (-3.1 p.p.)</td><td><strong>67.3%</strong> (-0.1 p.p.)</td><td><strong>4.7 MB (-72%)</strong></td><td>20.1 ms (50 FPS)</td><td>50.9 ms (20 FPS)</td></tr></tbody></table></div>
+        <div id="simulador" class="sim-box">
+          <h3 class="sub-h3" style="margin-top:0;">Simulador Interativo de Arquitetura Mobile Offline (3 Pilares ONNX)</h3>
+          <p class="note-p" style="margin-bottom:0.5rem;">Combine 1 classificador, 1 detector e 1 segmentador exportados na Sessão 9 para estimar o tamanho total do app offline e a latência sequencial real em CPU Edge e Mobile 1-Core:</p>
+          <div class="sim-grid">
+            <div class="sim-field"><label for="sel-cls">Pilar 1 — Classificador</label><select id="sel-cls" onchange="updateSim()"></select></div>
+            <div class="sim-field"><label for="sel-det">Pilar 2 — Detector (480px)</label><select id="sel-det" onchange="updateSim()"></select></div>
+            <div class="sim-field"><label for="sel-seg">Pilar 3 — Segmentador</label><select id="sel-seg" onchange="updateSim()"></select></div>
+          </div>
+          <div class="sim-out">
+            <div class="sim-metric"><span>Bundle FP32 (ONNX)</span><strong id="sim-fp32">—</strong></div>
+            <div class="sim-metric"><span>Bundle INT8 (Ref.*)</span><strong id="sim-int8">—</strong></div>
+            <div class="sim-metric"><span>Latência Edge MT</span><strong id="sim-edge">—</strong></div>
+            <div class="sim-metric"><span>Latência Mobile 1-Core</span><strong id="sim-mob">—</strong></div>
+          </div>
+          <div class="sim-verdict" id="sim-verdict">Selecione os modelos acima para simular o pacote mobile.</div>
+        </div>
+      </div>
+
+      <div id="tab-loop" class="tab-panel">
+        <div class='val-box'><div class='val-head'><strong>Validação Executável dos Notebooks (Sessão 10 — nbclient)</strong><span class='badge badge-done'>100% VALIDADO (0 ERROS)</span></div><p class='note-p' style='margin:0.45rem 0 0.6rem;'><strong>Cafe_PdI_Colab_Demo.ipynb:</strong> 8 células de código executadas em <strong>120.5s</strong> (8 gráficos e 9 tabelas renderizadas, <strong>0 erros</strong>). <strong>cafe_pdi_pipeline_completo.ipynb:</strong> 9 células, 26 figuras renderizadas em 2.6s (<strong>0 erros</strong>).</p><ul class='val-list'><li><code>PyTorch 2.8.0+cpu | Dispositivo: cpu (CPU)</code></li><li><code>Dimensão do vetor de atributos PdI extraído: 118</code></li><li><code>[AO VIVO] PdI Clássico (118 feat.) + SVM-RBF -&gt; Acc: 92.5% | F1-Macro: 92.8%</code></li><li><code>Época 1/4 concluída | loss=0.4359</code></li><li><code>Época 2/4 concluída | loss=0.5243</code></li><li><code>Época 3/4 concluída | loss=0.6082</code></li></ul></div>
+        <p class="note-p">Linha do tempo completa das 10 sessões executadas na janela de 5h (<strong>200.0 min</strong> de execução experimental e validação registradas):</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Sessão</th><th>Status</th><th>Escopo do Refinamento</th><th>Métricas e Resultados Verificados</th></tr></thead>
+          <tbody><tr><td><strong>Sessão 1</strong><br><small>27.6 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Detecção AgML Frutos em alta resolução (480px, 10 épocas, 640 imgs) — YOLOv8n vs. YOLO11n + análise de recall por classe</strong></td><td>640 imgs (28.423 caixas) em 480px x 10 épocas: YOLOv8n mAP@50 23,5% -&gt; 27,9% (+4,4 p.p.) e Recall 22,5% -&gt; 28,6% (+6,1 p.p.); YOLO11n mAP@50 23,4% -&gt; 27,8% (+4,4 p.p.) e mAP50-95 17,9% -&gt; 20,0% (+2,1 p.p.). Nova figura fig07b_agml_resolucao_320_vs_480.png e slide dedicado.</td></tr>
+<tr><td><strong>Sessão 2</strong><br><small>25.3 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Detecção DeCafIA em alta resolução (480px, progressivo 320→480px, 550 imgs / 100% teste oficial) + CLAHE 480px + AP50 por classe</strong></td><td>550 imgs anotadas (5.761 caixas; 100% do teste oficial = 182 imgs) em 320px→480px (7+4 ép. pareadas): YOLOv8n mAP@50 60,7% -&gt; 79,2% (+18,5 p.p.; +16,3 p.p. pareado), mAP@50-95 42,3% -&gt; 57,9% (+15,6 p.p.), Recall 52,8% -&gt; 70,9%; YOLO11n mAP@50 56,1% -&gt; 79,0% (+22,9 p.p.); YOLOv8n+CLAHE 62,3% -&gt; 78,8% com melhor AP@50 em roya (ferrugem: 34,6% -&gt; 63,1%, +28,5 p.p.). Nova figura fig07c_decafia_480_clahe_por_classe.png, mosaico fig08 atualizado em 480px e slide dedicado.</td></tr>
+<tr><td><strong>Sessão 3</strong><br><small>30.5 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Classificação Deep Learning avançada (192px, EfficientNet-B0 + ResNet18 estendido + Ensemble PdI+CNN) nas bases de campo</strong></td><td>4 bases prioritárias em 192px (12 ép. completas em RoCoLe e Doenças Foliares; 5-7 ép. fast-tail em Ferrugem Multiespectral e Qualidade/Peneira): média F1-Macro saltou de 77,0% (ResNet18-128) e 81,1% (melhor baseline por base) para 80,2% (ResNet18-192), 84,5% (EfficientNet-B0) e 87,5% (Ensemble Híbrido PdI+CNN, +10,5 p.p. vs. RN18-128 / +6,4 p.p. vs. melhor baseline). Destaques: RoCoLe 69,0% -&gt; 82,3% (+13,2 p.p., ácaro 48,3% -&gt; 66,7%); Doenças Foliares 5 cls 79,5% -&gt; 89,3% (ResNet18-192) / 89,0% (Ensemble, +11,7 p.p. vs. RN18-128); Ferrugem Multiespectral 79,0% -&gt; 80,3% (EfficientNet-B0, split estratificado 900 imgs); Qualidade/Peneira 97,0% -&gt; 98,5% (Ensemble 69/70 acertos, EfficientNet-B0 90,2% vs. 83,4% RN18-128). Nova figura fig03b_classificacao_192px_efficientnet_ensemble.png, classification_refined.json e slide/seção dedicados.</td></tr>
+<tr><td><strong>Sessão 4</strong><br><small>28.7 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Experimento Cross-Dataset Generalization (Zero-Shot entre bases de folhas: coffee_leaf_multi &lt;-&gt; jmuben_leaf &lt;-&gt; rocole_leaf)</strong></td><td>Avaliação Zero-Shot completa entre 3 domínios foliares independentes (Doenças Foliares Arábica, JMuBEN Arábica e RoCoLe Robusta): na matriz 3x3 (Sadia vs. Ferrugem), ResNet18+DomainAug liderou o Zero-Shot com 61,7% de F1-Macro médio (retenção 68,8%, +11,9 p.p. sobre ResNet18 puro 49,8% e +23,5 p.p. sobre PdI-SVM 38,2%); CLAHE+GrayWorld elevou PdI-SVM de 38,2% para 42,3% (+26,1 p.p. em Doenças-&gt;JMuBEN). Em LODO Multi-Source (2 origens -&gt; 3º domínio), MobileNetV3 (58,8%, +11,7 p.p. vs. 1 origem) e ResNet18+DomainAug (58,7%; 76,0% em RoCoLe) lideraram. Na transferência interespécies 3-cls (Arábica&lt;-&gt;Robusta), ResNet18+DomainAug atingiu 55,4% (retenção 87,6%, vs. 31,0% PdI-SVM). Nos checkpoints 192px da Sessão 3, ResNet18-192 generalizou drasticamente melhor que EfficientNet-B0-192 (52,1% vs. 16,1% em 4-cls Doenças-&gt;JMuBEN; 89,6% vs. 23,8% em 2-cls). Com adaptação Few-Shot sobre embeddings ResNet18+DomainAug, F1 médio saltou de 61,7% (0-shot) para 73,9% (5 fotos/cls), 80,8% (10 fotos/cls) e 83,0% (20 fotos/cls, vs. 74,8% PdI-118). Novas figuras fig12_cross_dataset.png e fig12b_domain_shift_diagnostico.png, JSON e seções/slides dedicados.</td></tr>
+<tr><td><strong>Sessão 5</strong><br><small>24.8 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Interpretabilidade Visual (Grad-CAM na ResNet18) + Importância de Atributos de PdI (Permutation Importance)</strong></td><td>Auditoria XAI completa em 5 suítes 192px (ResNet18 vs. EfficientNet-B0 em Doenças 5-cls, RoCoLe Campo, Zero-Shot JMuBEN, Cerejas e Grão/Peneira) + Permutation Importance (118 atributos PdI), Group Importance e Ablação LOFO nos 5 estágios do café. Na maturação de cerejas, treino 192px elevou ResNet18 de 93,7% para 96,8% F1-Macro (+3,1 p.p.; EfficientNet-B0 95,3%). Na fidelidade média (5 suítes), Grad-CAM da ResNet18-192 atingiu Deletion AUC 0,468 e Insertion AUC 0,708 (Grad-CAM++ 0,698) vs. acaso 0,592 / 0,593 (Doenças 5-cls: Del 0,418 / Ins 0,764, foco na folha 75,6% vs. 59,5% área; Zero-Shot JMuBEN: enriquecimento em lesão 1,45x na ResNet18, enquanto EfficientNet-B0 desloca foco para bordas). No PdI clássico (118 attrs), Top-3 globais foram LBP_b03 (+0,31 p.p.), HSV_H_b10 (+0,31 p.p.) e HSV_H_b09 (+0,24 p.p.); por família, Cor HSV (82,8% solo) e CIELAB (80,4% solo) lideram poder isolado, Índices Agronômicos dominam Cerejas (Δ 31,1 p.p., solo 93%) e Textura LBP+Bordas lidera contribuição não-redundante na ablação LOFO (+1,4 p.p. geral; Δ 23,0 p.p. / 92% solo em Grão/Peneira). Novas figuras fig13_gradcam_e_importancia_pdi.png e fig13b_gradcam_fidelidade_e_arquiteturas.png, results/interpretability_results.json e integração em artigo, slides, notebooks e lista de processos.</td></tr>
+<tr><td><strong>Sessão 6</strong><br><small>14.3 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Segmentação avançada de Cerejas 6 classes (224px, 14 épocas, encoder parcialmente descongelado + DeepLabV3+)</strong></td><td>Refinamento 224×224 em cherry_maturity_seg (600/174/85, 6 classes) com descongelamento parcial do encoder, WeightedRandomSampler (resgatando Verde 0,60% e Cana 0,76% dos pixels), Weighted CE + Multiclass DiceLoss e TTA 3-vistas (8 épocas × 288 amostras balanceadas/ép.): mIoU 6-cls saltou de 46,0% (U-Net 160px) / 47,1% (FPN 160px) para 48,9% (U-Net-224), 55,5% (FPN-224, +8,4 p.p.), 56,2% (DeepLabV3+-RN18-224, +9,1 p.p., 34,5 ms/img) e 58,3% no Ensemble Soft-Voting calibrado em validação (+11,2 p.p. vs. melhor baseline; mIoU 5 frutos FG 37,8% -&gt; 51,0% [+13,2 p.p.], BinDice 87,4%). Resgate expressivo das classes raras: Cana 0,04% (U-Net) / 18,8% (FPN) -&gt; 33,1% e Verde 19,4% / 26,3% -&gt; 46,0% (48,0% na FPN-224). Checkpoints salvos para ONNX (S9), nova figura fig10b_segmentacao_cerejas_224_deeplab.png e fig10 atualizada.</td></tr>
+<tr><td><strong>Sessão 7</strong><br><small>5.6 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Segmentação avançada de Lesões Foliares (288px, crop focado na folha, U-Net++ + curva Severidade Real vs. Estimada)</strong></td><td>Pré-recorte automático da folha por PdI (CIELAB+HSV+maior componente conexo) em leaf_lesion_seg (folha ocupa apenas 9,3% da imagem -&gt; zoom efetivo 8,2× em 288×288 retendo 99,3% dos pixels de lesão) + Focal/DiceLoss + encoder parcialmente descongelado (14 ép.) + TTA 4-vistas com desprojeção exata para imagem completa (split agrupado por leaf_id, zero vazamento): PdI Clássico saltou de 32,1%/48,6% para 41,9% IoU / 59,0% Dice (+9,8/+10,4 p.p.); U-Net-288 para 49,0% IoU / 65,8% Dice (+12,4/+12,2 p.p.); U-Net++-MNv2-288 liderou com 49,8% IoU (50,0% 1x) e 66,5% Dice (66,7% 1x, +12,9 p.p. vs. baseline U-Net 53,6% e +51,6 p.p. vs. FPN 14,9%; Precisão 92,2%, Recall 52,0%). Na regressão de Severidade Foliar Real vs. Estimada (% área da folha): Spearman ρ=0,815, Pearson r=0,545, R²=0,161, MAE=2,47 p.p., acurácia na escala diagramática 75,0% exata / 87,5% (±1 nível), com 0,0% FP em folhas sadias (4/4), Dice 90,1% / MAE 0,78 p.p. em olho-de-galo (6/6) e subestimação restrita às 2 faces adaxiais de ferrugem (clorose sutil no lado superior). Nova fig14_severidade_regressao.png, fig11 atualizada e checkpoints salvos para ONNX.</td></tr>
+<tr><td><strong>Sessão 8</strong><br><small>17.9 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Lavoura Brasileira (br_rust_miner_det) ampliada (542 imgs = 100%, 480px, 14 épocas) + Curvas Precision-Recall e F1-Confiança</strong></td><td>Auditoria dos 3 Parquets de br_rust_miner_det revelou ordenação por classe no Hugging Face (baseline 260 imgs em streaming continha quase só bicho_mineiro, deixando ferrugem com AP@50 0,26% no teste completo). Expansão para 100% da base (542 imgs / 3.487 caixas: 1.245 bicho_mineiro + 2.242 ferrugem), limpeza real de 37 rótulos tipográficos &#x27;ferrugemw&#x27; -&gt; &#x27;ferrugem&#x27; em 29 imgs e split estratificado 70/15/15 (379/81/82): no teste completo pareado (82 imgs, 516 caixas), YOLOv8n saltou de 45,2% para 83,0% mAP@50 (+37,8 p.p.; mAP@50-95 33,4% -&gt; 53,1%; bicho_mineiro 90,1% -&gt; 96,4%, ferrugem 0,26% -&gt; 69,6%, 10+4=14 ép.) e YOLO11n saltou de 46,1% para 82,5% mAP@50 (+36,4 p.p.; F1 ótimo 77,6% @ conf=0,19, Recall 80,7%). Curvas Precision-Recall e F1×Confiança (1.000 limiares) extraídas nos 3 datasets em 480px (DeCafIA F1 74,7% @ conf=0,18; AgML F1 25,8% @ conf=0,20; Lavoura BR F1 77,6% @ conf=0,19). Nova fig15_curvas_pr_deteccao.png e fig08_deteccao_br_rust_miner_det.png atualizada com ambas as classes.</td></tr>
+<tr><td><strong>Sessão 9</strong><br><small>1.8 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Produção Edge/Mobile: Exportação ONNX + Benchmark de Tamanho, Latência e FPS (PyTorch vs. ONNX) para os 3 pilares</strong></td><td>8 checkpoints reais dos 3 pilares exportados para ONNX (opset 17) e validados com onnx.checker (100% OK, cosine_sim=1,000000, concordância 100%, max_abs_diff &lt;= 4,65e-05 em cls/seg e &lt;= 3,91e-03 em YOLO): MobileNetV3-Small (6,40 -&gt; 0,68 ms, 9,41×, 1.470,6 FPS Edge / 1.260,5 FPS 1T, 6,1 MB), EfficientNet-B0 (20,08 -&gt; 4,66 ms, 4,31×, 214,6 / 98,0 FPS, 16,1 MB), ResNet18 (17,51 -&gt; 8,63 ms, 2,03×, 115,8 / 33,4 FPS, 44,7 MB), YOLOv8n-480 (36,16 -&gt; 18,27 ms, 1,98×, 54,7 / 21,3 FPS, 12,2 MB), YOLO11n-480 (37,52 -&gt; 16,15 ms, 2,32×, 61,9 / 22,8 FPS, 10,5 MB), U-Net-224 (36,49 -&gt; 16,83 ms, 2,17×, 59,4 / 18,5 FPS, 26,5 MB), DeepLabV3+-224 (36,77 -&gt; 18,42 ms, 2,00×, 54,3 / 16,5 FPS, 49,3 MB) e U-Net++-288 (54,30 -&gt; 20,66 ms, 2,63×, 48,4 / 15,7 FPS, 17,1 MB). Speedup médio ONNX: 3,36× Edge MT / 2,35× Mobile 1-Core (todos os 8 modelos &gt;= 15 FPS em 1-core!). Quantização dinâmica INT8 (QUInt8) reduziu 73,4% em disco (preservando fidelidade em convs padrão ResNet18/DeepLabV3+/U-Net/YOLO, mas degradando redes depthwise/Swish sem PTQ estático). Bundle mobile offline 3 pilares (EffNet+YOLOv8n+U-Net++): 45,4 MB FP32. Nova fig16_producao_onnx_edge.png, results/onnx_edge_benchmark.json e seção/slide de arquitetura mobile.</td></tr>
+<tr><td><strong>Sessão 10</strong><br><small>23.5 min</small></td><td><span class='badge badge-done'>DONE</span></td><td><strong>Validação executável do Colab + PTQ Estática INT8 + Publicação da GitHub Page (docs/index.html) + Auditoria final 5h</strong></td><td>Validação executável real (nbclient) detectou e corrigiu bug crítico no Colab (json.dumps gerando &#x27;null&#x27; em Python -&gt; 3 células com erro), elevando ambos os notebooks para 0 erros (Cafe_PdI_Colab_Demo.ipynb: 8 células, 8 gráficos, 9 tabelas, demo ONNX ao vivo 7,49x speedup em 92,2s; cafe_pdi_pipeline_completo.ipynb: 9 células, 26 figuras em 2,5s). Experimento complementar de PTQ Estática QDQ INT8 (MinMax em validação) nos 6 modelos ONNX comprovou resgate total de U-Net++ (67,3% Dice, 0,0 p.p. perda, 100% concordância, 17,1-&gt;4,7 MB -72,4%), ResNet18 (85,8%, +1,1 p.p., 11,3 MB, 3,6 ms Edge), U-Net (-0,8 p.p., 7,1 MB) e DeepLabV3+ (-0,9 p.p., 12,5 MB, 8,6 ms Edge), reduzindo o stack híbrido 3 pilares para 28,2 MB, enquanto blocos SE+Swish/Hardswish (EfficientNet-B0 +37,3 p.p. vs. dinâmica mas -26,4 p.p. vs. FP32; MobileNetV3) exigem FP32/FP16 ou QAT. Novas figuras fig16b e fig17 (total 26 figs 240 DPI), GitHub Page interativa publicada em docs/index.html (https://tassid.github.io/pdi-projeto-final/) com simulador ONNX, galeria filtrável/Lightbox (miniaturas WebP 1,3 MB) e auditoria integral 100% aprovada (src/audit_project.py: 0 pendências).</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="galeria">
+      <h2>Galeria de Figuras Científicas e Inspeção Visual (26 Figuras — 240 DPI)</h2>
+      <p class="sec-sub">Filtre por pilar e clique em qualquer gráfico ou mosaico qualitativo para inspecionar em alta resolução (use as setas ← / → ou Esc no teclado).</p>
+      <div class="flt-row">
+        <button class='flt-btn active' onclick="filterGallery('all', this)">Todas (26)</button><button class='flt-btn' onclick="filterGallery('sintese', this)">Síntese &amp; PdI (3)</button><button class='flt-btn' onclick="filterGallery('cls', this)">Classificação (5)</button><button class='flt-btn' onclick="filterGallery('det', this)">Detecção (7)</button><button class='flt-btn' onclick="filterGallery('seg', this)">Segmentação (5)</button><button class='flt-btn' onclick="filterGallery('xai', this)">Cross-Dataset &amp; XAI (4)</button><button class='flt-btn' onclick="filterGallery('edge', this)">ONNX &amp; Edge (2)</button>
+      </div>
+      <div class="gallery" id="fig-gallery">
+        <figure class='fig-card' data-cat='sintese' data-idx='0' onclick='openLightbox(0)'><div class='fig-img-wrap'><img src='figures/thumbs/fig17_evolucao_5h_sintese_final.webp' data-full='figures/fig17_evolucao_5h_sintese_final.png' alt='Síntese Executiva Final (Sessões 1–10): Saltos Antes→Depois, 12 Datasets e Prontidão ONNX' loading='lazy'><span class='fig-cat-pill'>Síntese &amp; PdI</span></div><figcaption>Síntese Executiva Final (Sessões 1–10): Saltos Antes→Depois, 12 Datasets e Prontidão ONNX</figcaption></figure><figure class='fig-card' data-cat='sintese' data-idx='1' onclick='openLightbox(1)'><div class='fig-img-wrap'><img src='figures/thumbs/fig01_ecossistema_datasets_cafe.webp' data-full='figures/fig01_ecossistema_datasets_cafe.png' alt='Ecossistema dos 12 Datasets Públicos de Café Executados no Hugging Face' loading='lazy'><span class='fig-cat-pill'>Síntese &amp; PdI</span></div><figcaption>Ecossistema dos 12 Datasets Públicos de Café Executados no Hugging Face</figcaption></figure><figure class='fig-card' data-cat='sintese' data-idx='2' onclick='openLightbox(2)'><div class='fig-img-wrap'><img src='figures/thumbs/fig02_pipeline_pdi_visual.webp' data-full='figures/fig02_pipeline_pdi_visual.png' alt='Etapas Clássicas de PdI (CLAHE CIELAB, Canal a*, ExG, Sobel e Otsu)' loading='lazy'><span class='fig-cat-pill'>Síntese &amp; PdI</span></div><figcaption>Etapas Clássicas de PdI (CLAHE CIELAB, Canal a*, ExG, Sobel e Otsu)</figcaption></figure><figure class='fig-card' data-cat='cls' data-idx='3' onclick='openLightbox(3)'><div class='fig-img-wrap'><img src='figures/thumbs/fig03_classificacao_comparativo_geral.webp' data-full='figures/fig03_classificacao_comparativo_geral.png' alt='Classificação (7 Bases): PdI Clássico vs. Deep Learning' loading='lazy'><span class='fig-cat-pill'>Classificação</span></div><figcaption>Classificação (7 Bases): PdI Clássico vs. Deep Learning</figcaption></figure><figure class='fig-card' data-cat='cls' data-idx='4' onclick='openLightbox(4)'><div class='fig-img-wrap'><img src='figures/thumbs/fig03b_classificacao_192px_efficientnet_ensemble.webp' data-full='figures/fig03b_classificacao_192px_efficientnet_ensemble.png' alt='Classificação 192px (12 Ép.): EfficientNet-B0, ResNet18 e Ensemble PdI+CNN' loading='lazy'><span class='fig-cat-pill'>Classificação</span></div><figcaption>Classificação 192px (12 Ép.): EfficientNet-B0, ResNet18 e Ensemble PdI+CNN</figcaption></figure><figure class='fig-card' data-cat='cls' data-idx='5' onclick='openLightbox(5)'><div class='fig-img-wrap'><img src='figures/thumbs/fig04_classificacao_ablacoes_pdi.webp' data-full='figures/fig04_classificacao_ablacoes_pdi.png' alt='Ablações de PdI: Multiespectral (5 Bandas) e CLAHE' loading='lazy'><span class='fig-cat-pill'>Classificação</span></div><figcaption>Ablações de PdI: Multiespectral (5 Bandas) e CLAHE</figcaption></figure><figure class='fig-card' data-cat='cls' data-idx='6' onclick='openLightbox(6)'><div class='fig-img-wrap'><img src='figures/thumbs/fig05_matrizes_confusao_classificacao.webp' data-full='figures/fig05_matrizes_confusao_classificacao.png' alt='Matrizes de Confusão Reais na Cadeia Produtiva do Café' loading='lazy'><span class='fig-cat-pill'>Classificação</span></div><figcaption>Matrizes de Confusão Reais na Cadeia Produtiva do Café</figcaption></figure><figure class='fig-card' data-cat='cls' data-idx='7' onclick='openLightbox(7)'><div class='fig-img-wrap'><img src='figures/thumbs/fig06_classificacao_tradeoff_latencia.webp' data-full='figures/fig06_classificacao_tradeoff_latencia.png' alt='Trade-off Custo-Benefício: F1-Macro vs. Latência em CPU' loading='lazy'><span class='fig-cat-pill'>Classificação</span></div><figcaption>Trade-off Custo-Benefício: F1-Macro vs. Latência em CPU</figcaption></figure><figure class='fig-card' data-cat='det' data-idx='8' onclick='openLightbox(8)'><div class='fig-img-wrap'><img src='figures/thumbs/fig07_deteccao_comparativo_yolo.webp' data-full='figures/fig07_deteccao_comparativo_yolo.png' alt='Detecção de Objetos (480px): YOLOv8n vs. YOLO11n nos 3 Datasets' loading='lazy'><span class='fig-cat-pill'>Detecção</span></div><figcaption>Detecção de Objetos (480px): YOLOv8n vs. YOLO11n nos 3 Datasets</figcaption></figure><figure class='fig-card' data-cat='det' data-idx='9' onclick='openLightbox(9)'><div class='fig-img-wrap'><img src='figures/thumbs/fig07b_agml_resolucao_320_vs_480.webp' data-full='figures/fig07b_agml_resolucao_320_vs_480.png' alt='Refinamento AgML Frutos: Alta Resolução 320px vs. 480px (Sessão 1)' loading='lazy'><span class='fig-cat-pill'>Detecção</span></div><figcaption>Refinamento AgML Frutos: Alta Resolução 320px vs. 480px (Sessão 1)</figcaption></figure><figure class='fig-card' data-cat='det' data-idx='10' onclick='openLightbox(10)'><div class='fig-img-wrap'><img src='figures/thumbs/fig07c_decafia_480_clahe_por_classe.webp' data-full='figures/fig07c_decafia_480_clahe_por_classe.png' alt='Refinamento DeCafIA 480px + CLAHE e AP@50 por Doença (Sessão 2)' loading='lazy'><span class='fig-cat-pill'>Detecção</span></div><figcaption>Refinamento DeCafIA 480px + CLAHE e AP@50 por Doença (Sessão 2)</figcaption></figure><figure class='fig-card' data-cat='det' data-idx='11' onclick='openLightbox(11)'><div class='fig-img-wrap'><img src='figures/thumbs/fig15_curvas_pr_deteccao.webp' data-full='figures/fig15_curvas_pr_deteccao.png' alt='Curvas Precision-Recall e F1 × Confiança nos 3 Datasets (Sessão 8)' loading='lazy'><span class='fig-cat-pill'>Detecção</span></div><figcaption>Curvas Precision-Recall e F1 × Confiança nos 3 Datasets (Sessão 8)</figcaption></figure><figure class='fig-card' data-cat='det' data-idx='12' onclick='openLightbox(12)'><div class='fig-img-wrap'><img src='figures/thumbs/fig08_deteccao_br_rust_miner_det.webp' data-full='figures/fig08_deteccao_br_rust_miner_det.png' alt='Inspeção Qualitativa — Lavoura BR 100% (Ferrugem &amp; Bicho-Mineiro, 480px)' loading='lazy'><span class='fig-cat-pill'>Detecção</span></div><figcaption>Inspeção Qualitativa — Lavoura BR 100% (Ferrugem &amp; Bicho-Mineiro, 480px)</figcaption></figure><figure class='fig-card' data-cat='det' data-idx='13' onclick='openLightbox(13)'><div class='fig-img-wrap'><img src='figures/thumbs/fig08_deteccao_decafia_leaf_det.webp' data-full='figures/fig08_deteccao_decafia_leaf_det.png' alt='Inspeção Qualitativa — DeCafIA (Doenças Foliares em Campo, 480px)' loading='lazy'><span class='fig-cat-pill'>Detecção</span></div><figcaption>Inspeção Qualitativa — DeCafIA (Doenças Foliares em Campo, 480px)</figcaption></figure><figure class='fig-card' data-cat='det' data-idx='14' onclick='openLightbox(14)'><div class='fig-img-wrap'><img src='figures/thumbs/fig08_deteccao_agml_coffee_det.webp' data-full='figures/fig08_deteccao_agml_coffee_det.png' alt='Inspeção Qualitativa — AgML Frutos por Maturação (480px)' loading='lazy'><span class='fig-cat-pill'>Detecção</span></div><figcaption>Inspeção Qualitativa — AgML Frutos por Maturação (480px)</figcaption></figure><figure class='fig-card' data-cat='seg' data-idx='15' onclick='openLightbox(15)'><div class='fig-img-wrap'><img src='figures/thumbs/fig09_segmentacao_comparativo.webp' data-full='figures/fig09_segmentacao_comparativo.png' alt='Segmentação Semântica (Baseline): PdI Clássico vs. U-Net vs. FPN' loading='lazy'><span class='fig-cat-pill'>Segmentação</span></div><figcaption>Segmentação Semântica (Baseline): PdI Clássico vs. U-Net vs. FPN</figcaption></figure><figure class='fig-card' data-cat='seg' data-idx='16' onclick='openLightbox(16)'><div class='fig-img-wrap'><img src='figures/thumbs/fig10b_segmentacao_cerejas_224_deeplab.webp' data-full='figures/fig10b_segmentacao_cerejas_224_deeplab.png' alt='Segmentação Avançada de Cerejas 224px: DeepLabV3+, FPN, U-Net e Classes Raras (Sessão 6)' loading='lazy'><span class='fig-cat-pill'>Segmentação</span></div><figcaption>Segmentação Avançada de Cerejas 224px: DeepLabV3+, FPN, U-Net e Classes Raras (Sessão 6)</figcaption></figure><figure class='fig-card' data-cat='seg' data-idx='17' onclick='openLightbox(17)'><div class='fig-img-wrap'><img src='figures/thumbs/fig10_segmentacao_cerejas_visuais.webp' data-full='figures/fig10_segmentacao_cerejas_visuais.png' alt='Inspeção Visual — Segmentação de Cerejas (6 Classes)' loading='lazy'><span class='fig-cat-pill'>Segmentação</span></div><figcaption>Inspeção Visual — Segmentação de Cerejas (6 Classes)</figcaption></figure><figure class='fig-card' data-cat='seg' data-idx='18' onclick='openLightbox(18)'><div class='fig-img-wrap'><img src='figures/thumbs/fig14_severidade_regressao.webp' data-full='figures/fig14_severidade_regressao.png' alt='Regressão de Severidade Foliar Real vs. Estimada e U-Net++ 288px (Sessão 7)' loading='lazy'><span class='fig-cat-pill'>Segmentação</span></div><figcaption>Regressão de Severidade Foliar Real vs. Estimada e U-Net++ 288px (Sessão 7)</figcaption></figure><figure class='fig-card' data-cat='seg' data-idx='19' onclick='openLightbox(19)'><div class='fig-img-wrap'><img src='figures/thumbs/fig11_segmentacao_lesoes_visuais.webp' data-full='figures/fig11_segmentacao_lesoes_visuais.png' alt='Inspeção Visual — Segmentação de Lesões Foliares (Pré-Crop 288px)' loading='lazy'><span class='fig-cat-pill'>Segmentação</span></div><figcaption>Inspeção Visual — Segmentação de Lesões Foliares (Pré-Crop 288px)</figcaption></figure><figure class='fig-card' data-cat='xai' data-idx='20' onclick='openLightbox(20)'><div class='fig-img-wrap'><img src='figures/thumbs/fig12_cross_dataset.webp' data-full='figures/fig12_cross_dataset.png' alt='Generalização Cross-Dataset: Zero-Shot 3×3, LODO e Few-Shot (Sessão 4)' loading='lazy'><span class='fig-cat-pill'>Cross-Dataset &amp; XAI</span></div><figcaption>Generalização Cross-Dataset: Zero-Shot 3×3, LODO e Few-Shot (Sessão 4)</figcaption></figure><figure class='fig-card' data-cat='xai' data-idx='21' onclick='openLightbox(21)'><div class='fig-img-wrap'><img src='figures/thumbs/fig12b_domain_shift_diagnostico.webp' data-full='figures/fig12b_domain_shift_diagnostico.png' alt='Diagnóstico Fotométrico CIELAB e Distância Wasserstein do Domain Shift (Sessão 4)' loading='lazy'><span class='fig-cat-pill'>Cross-Dataset &amp; XAI</span></div><figcaption>Diagnóstico Fotométrico CIELAB e Distância Wasserstein do Domain Shift (Sessão 4)</figcaption></figure><figure class='fig-card' data-cat='xai' data-idx='22' onclick='openLightbox(22)'><div class='fig-img-wrap'><img src='figures/thumbs/fig13_gradcam_e_importancia_pdi.webp' data-full='figures/fig13_gradcam_e_importancia_pdi.png' alt='Interpretabilidade Visual (Grad-CAM) e Top-20 Atributos de PdI (Sessão 5)' loading='lazy'><span class='fig-cat-pill'>Cross-Dataset &amp; XAI</span></div><figcaption>Interpretabilidade Visual (Grad-CAM) e Top-20 Atributos de PdI (Sessão 5)</figcaption></figure><figure class='fig-card' data-cat='xai' data-idx='23' onclick='openLightbox(23)'><div class='fig-img-wrap'><img src='figures/thumbs/fig13b_gradcam_fidelidade_e_arquiteturas.webp' data-full='figures/fig13b_gradcam_fidelidade_e_arquiteturas.png' alt='Auditoria XAI: Fidelidade Deletion/Insertion, ResNet18 vs. EfficientNet-B0 e LOFO (Sessão 5)' loading='lazy'><span class='fig-cat-pill'>Cross-Dataset &amp; XAI</span></div><figcaption>Auditoria XAI: Fidelidade Deletion/Insertion, ResNet18 vs. EfficientNet-B0 e LOFO (Sessão 5)</figcaption></figure><figure class='fig-card' data-cat='edge' data-idx='24' onclick='openLightbox(24)'><div class='fig-img-wrap'><img src='figures/thumbs/fig16_producao_onnx_edge.webp' data-full='figures/fig16_producao_onnx_edge.png' alt='Benchmark de Produção ONNX / Edge Mobile: Latência, FPS, INT8 e Pareto (Sessão 9)' loading='lazy'><span class='fig-cat-pill'>ONNX &amp; Edge</span></div><figcaption>Benchmark de Produção ONNX / Edge Mobile: Latência, FPS, INT8 e Pareto (Sessão 9)</figcaption></figure><figure class='fig-card' data-cat='edge' data-idx='25' onclick='openLightbox(25)'><div class='fig-img-wrap'><img src='figures/thumbs/fig16b_onnx_ptq_static_vs_dynamic.webp' data-full='figures/fig16b_onnx_ptq_static_vs_dynamic.png' alt='Ablação INT8 no Teste Intocado: FP32 vs. Dinâmica vs. PTQ Estática QDQ (Sessão 10)' loading='lazy'><span class='fig-cat-pill'>ONNX &amp; Edge</span></div><figcaption>Ablação INT8 no Teste Intocado: FP32 vs. Dinâmica vs. PTQ Estática QDQ (Sessão 10)</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="entregaveis">
+      <h2>Entregáveis, Reprodutibilidade e Citação</h2>
+      <p class="sec-sub">Todo o código-fonte, notebooks executáveis, relatórios JSON e documentos acadêmicos estão versionados no GitHub com histórico auditável de Pull Requests.</p>
+      <div class="dl-grid">
+        <div class="dl-card"><div><h3>Google Colab (1-Clique)</h3><p>Notebook autocontido validado com 0 erros: PdI clássico, Classificação, Detecção, U-Net ao vivo, Grad-CAM e exportação ONNX.</p></div><a href="https://colab.research.google.com/github/tassid/pdi-projeto-final/blob/main/notebooks/Cafe_PdI_Colab_Demo.ipynb" target="_blank">▶ Executar no Colab →</a></div>
+        <div class="dl-card"><div><h3>Artigo Técnico-Acadêmico</h3><p>Texto completo estilo SBC/IEEE com metodologia P1–P10, 17 figuras científicas e todas as tabelas geradas dos JSONs.</p></div><a href="https://github.com/tassid/pdi-projeto-final/raw/main/deliverables/Artigo_Visao_Computacional_Cafe_PdI.docx" target="_blank">↓ Baixar .docx</a></div>
+        <div class="dl-card"><div><h3>Apresentação Executiva</h3><p>Slides PowerPoint com resultados dos 3 pilares, Cross-Dataset, Grad-CAM, ONNX Edge e síntese das 10 sessões.</p></div><a href="https://github.com/tassid/pdi-projeto-final/raw/main/deliverables/Apresentacao_Visao_Computacional_Cafe_PdI.pptx" target="_blank">↓ Baixar .pptx</a></div>
+        <div class="dl-card"><div><h3>Lista de Processos &amp; Auditoria</h3><p>Matriz completa P1–P10, catálogo dos 18 datasets HF, logs JSON e script <code>src/audit_project.py</code>.</p></div><a href="https://github.com/tassid/pdi-projeto-final/blob/main/LISTA_DE_PROCESSOS.md" target="_blank">Abrir documentação →</a></div>
+      </div>
+      <div class="cite-box">
+        <button class="copy-btn" onclick="copyBib(this)">Copiar BibTeX</button>
+        <pre id="bibtex-pre">@misc{pdi_cafe_visao_2026,
+  title  = {Visão Computacional e Processamento de Imagens (PdI) na Cadeia Produtiva do Café: Benchmark Multi-Tarefa, Cross-Dataset, XAI e Produção Edge ONNX},
+  author = {Projeto Final PdI — Prof. Pedro},
+  year   = {2026},
+  url    = {https://tassid.github.io/pdi-projeto-final/},
+  note   = {Repositório reproduzível: https://github.com/tassid/pdi-projeto-final (12 datasets públicos Hugging Face Hub)}
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Projeto PdI — Cadeia Produtiva do Café • Atualizado em 11/12/2026 17:43 • Portal: <a href="https://tassid.github.io/pdi-projeto-final/">tassid.github.io/pdi-projeto-final</a> • Repositório: <a href="https://github.com/tassid/pdi-projeto-final" target="_blank">tassid/pdi-projeto-final</a>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lb-overlay" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lb-dialog">
+      <div class="lb-bar">
+        <div class="lb-bar-title" id="lb-title">Figura</div>
+        <div class="lb-actions">
+          <button class="lb-btn" onclick="stepLightbox(-1)">← Anterior</button>
+          <button class="lb-btn" onclick="stepLightbox(1)">Próxima →</button>
+          <a class="lb-btn" id="lb-open" href="#" target="_blank">Abrir 240 DPI ↗</a>
+          <button class="lb-btn" onclick="closeLightbox()">✕ Fechar</button>
+        </div>
+      </div>
+      <div class="lb-body">
+        <img id="lb-img" src="" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ONNX_MODELS = [{"key": "cls_mobilenetv3_128", "label": "MobileNetV3-Small (128px)", "pillar": "Classificação", "fp32_mb": 6.1, "int8_mb": 1.7, "edge_ms": 0.68, "mob1t_ms": 0.79, "speedup": 9.41, "tier": "Smartphone Tempo Real (CPU 1-core)"}, {"key": "cls_resnet18_192", "label": "ResNet18 (192px)", "pillar": "Classificação", "fp32_mb": 44.71, "int8_mb": 11.23, "edge_ms": 8.63, "mob1t_ms": 29.94, "speedup": 2.03, "tier": "Smartphone Interativo / Tablet"}, {"key": "cls_efficientnet_b0_192", "label": "EfficientNet-B0 (192px)", "pillar": "Classificação", "fp32_mb": 16.05, "int8_mb": 4.36, "edge_ms": 4.66, "mob1t_ms": 10.21, "speedup": 4.31, "tier": "Smartphone Tempo Real (CPU 1-core)"}, {"key": "det_yolov8n_480", "label": "YOLOv8n (480px)", "pillar": "Detecção", "fp32_mb": 12.17, "int8_mb": 3.27, "edge_ms": 18.27, "mob1t_ms": 47.0, "speedup": 1.98, "tier": "Smartphone Tempo Real (CPU 1-core)"}, {"key": "det_yolo11n_480", "label": "YOLO11n (480px)", "pillar": "Detecção", "fp32_mb": 10.49, "int8_mb": 2.92, "edge_ms": 16.15, "mob1t_ms": 43.79, "speedup": 2.32, "tier": "Smartphone Tempo Real (CPU 1-core)"}, {"key": "seg_unet_mnv2_224", "label": "U-Net MNv2 (224px, 6-cls)", "pillar": "Segmentação", "fp32_mb": 26.5, "int8_mb": 6.85, "edge_ms": 16.83, "mob1t_ms": 54.03, "speedup": 2.17, "tier": "Smartphone Interativo / Tablet"}, {"key": "seg_deeplabv3p_rn18_224", "label": "DeepLabV3+ RN18 (224px)", "pillar": "Segmentação", "fp32_mb": 49.32, "int8_mb": 12.43, "edge_ms": 18.42, "mob1t_ms": 60.5, "speedup": 2.0, "tier": "Smartphone Interativo / Tablet"}, {"key": "seg_unetpp_mnv2_288", "label": "U-Net++ MNv2 (288px)", "pillar": "Segmentação", "fp32_mb": 17.14, "int8_mb": 4.53, "edge_ms": 20.66, "mob1t_ms": 63.52, "speedup": 2.63, "tier": "Smartphone Tempo Real (CPU 1-core)"}];
+    const GALLERY_ITEMS = [{"src": "figures/fig17_evolucao_5h_sintese_final.png", "caption": "Síntese Executiva Final (Sessões 1–10): Saltos Antes→Depois, 12 Datasets e Prontidão ONNX", "cat": "Síntese & PdI", "name": "fig17_evolucao_5h_sintese_final.png"}, {"src": "figures/fig01_ecossistema_datasets_cafe.png", "caption": "Ecossistema dos 12 Datasets Públicos de Café Executados no Hugging Face", "cat": "Síntese & PdI", "name": "fig01_ecossistema_datasets_cafe.png"}, {"src": "figures/fig02_pipeline_pdi_visual.png", "caption": "Etapas Clássicas de PdI (CLAHE CIELAB, Canal a*, ExG, Sobel e Otsu)", "cat": "Síntese & PdI", "name": "fig02_pipeline_pdi_visual.png"}, {"src": "figures/fig03_classificacao_comparativo_geral.png", "caption": "Classificação (7 Bases): PdI Clássico vs. Deep Learning", "cat": "Classificação", "name": "fig03_classificacao_comparativo_geral.png"}, {"src": "figures/fig03b_classificacao_192px_efficientnet_ensemble.png", "caption": "Classificação 192px (12 Ép.): EfficientNet-B0, ResNet18 e Ensemble PdI+CNN", "cat": "Classificação", "name": "fig03b_classificacao_192px_efficientnet_ensemble.png"}, {"src": "figures/fig04_classificacao_ablacoes_pdi.png", "caption": "Ablações de PdI: Multiespectral (5 Bandas) e CLAHE", "cat": "Classificação", "name": "fig04_classificacao_ablacoes_pdi.png"}, {"src": "figures/fig05_matrizes_confusao_classificacao.png", "caption": "Matrizes de Confusão Reais na Cadeia Produtiva do Café", "cat": "Classificação", "name": "fig05_matrizes_confusao_classificacao.png"}, {"src": "figures/fig06_classificacao_tradeoff_latencia.png", "caption": "Trade-off Custo-Benefício: F1-Macro vs. Latência em CPU", "cat": "Classificação", "name": "fig06_classificacao_tradeoff_latencia.png"}, {"src": "figures/fig07_deteccao_comparativo_yolo.png", "caption": "Detecção de Objetos (480px): YOLOv8n vs. YOLO11n nos 3 Datasets", "cat": "Detecção", "name": "fig07_deteccao_comparativo_yolo.png"}, {"src": "figures/fig07b_agml_resolucao_320_vs_480.png", "caption": "Refinamento AgML Frutos: Alta Resolução 320px vs. 480px (Sessão 1)", "cat": "Detecção", "name": "fig07b_agml_resolucao_320_vs_480.png"}, {"src": "figures/fig07c_decafia_480_clahe_por_classe.png", "caption": "Refinamento DeCafIA 480px + CLAHE e AP@50 por Doença (Sessão 2)", "cat": "Detecção", "name": "fig07c_decafia_480_clahe_por_classe.png"}, {"src": "figures/fig15_curvas_pr_deteccao.png", "caption": "Curvas Precision-Recall e F1 × Confiança nos 3 Datasets (Sessão 8)", "cat": "Detecção", "name": "fig15_curvas_pr_deteccao.png"}, {"src": "figures/fig08_deteccao_br_rust_miner_det.png", "caption": "Inspeção Qualitativa — Lavoura BR 100% (Ferrugem & Bicho-Mineiro, 480px)", "cat": "Detecção", "name": "fig08_deteccao_br_rust_miner_det.png"}, {"src": "figures/fig08_deteccao_decafia_leaf_det.png", "caption": "Inspeção Qualitativa — DeCafIA (Doenças Foliares em Campo, 480px)", "cat": "Detecção", "name": "fig08_deteccao_decafia_leaf_det.png"}, {"src": "figures/fig08_deteccao_agml_coffee_det.png", "caption": "Inspeção Qualitativa — AgML Frutos por Maturação (480px)", "cat": "Detecção", "name": "fig08_deteccao_agml_coffee_det.png"}, {"src": "figures/fig09_segmentacao_comparativo.png", "caption": "Segmentação Semântica (Baseline): PdI Clássico vs. U-Net vs. FPN", "cat": "Segmentação", "name": "fig09_segmentacao_comparativo.png"}, {"src": "figures/fig10b_segmentacao_cerejas_224_deeplab.png", "caption": "Segmentação Avançada de Cerejas 224px: DeepLabV3+, FPN, U-Net e Classes Raras (Sessão 6)", "cat": "Segmentação", "name": "fig10b_segmentacao_cerejas_224_deeplab.png"}, {"src": "figures/fig10_segmentacao_cerejas_visuais.png", "caption": "Inspeção Visual — Segmentação de Cerejas (6 Classes)", "cat": "Segmentação", "name": "fig10_segmentacao_cerejas_visuais.png"}, {"src": "figures/fig14_severidade_regressao.png", "caption": "Regressão de Severidade Foliar Real vs. Estimada e U-Net++ 288px (Sessão 7)", "cat": "Segmentação", "name": "fig14_severidade_regressao.png"}, {"src": "figures/fig11_segmentacao_lesoes_visuais.png", "caption": "Inspeção Visual — Segmentação de Lesões Foliares (Pré-Crop 288px)", "cat": "Segmentação", "name": "fig11_segmentacao_lesoes_visuais.png"}, {"src": "figures/fig12_cross_dataset.png", "caption": "Generalização Cross-Dataset: Zero-Shot 3×3, LODO e Few-Shot (Sessão 4)", "cat": "Cross-Dataset & XAI", "name": "fig12_cross_dataset.png"}, {"src": "figures/fig12b_domain_shift_diagnostico.png", "caption": "Diagnóstico Fotométrico CIELAB e Distância Wasserstein do Domain Shift (Sessão 4)", "cat": "Cross-Dataset & XAI", "name": "fig12b_domain_shift_diagnostico.png"}, {"src": "figures/fig13_gradcam_e_importancia_pdi.png", "caption": "Interpretabilidade Visual (Grad-CAM) e Top-20 Atributos de PdI (Sessão 5)", "cat": "Cross-Dataset & XAI", "name": "fig13_gradcam_e_importancia_pdi.png"}, {"src": "figures/fig13b_gradcam_fidelidade_e_arquiteturas.png", "caption": "Auditoria XAI: Fidelidade Deletion/Insertion, ResNet18 vs. EfficientNet-B0 e LOFO (Sessão 5)", "cat": "Cross-Dataset & XAI", "name": "fig13b_gradcam_fidelidade_e_arquiteturas.png"}, {"src": "figures/fig16_producao_onnx_edge.png", "caption": "Benchmark de Produção ONNX / Edge Mobile: Latência, FPS, INT8 e Pareto (Sessão 9)", "cat": "ONNX & Edge", "name": "fig16_producao_onnx_edge.png"}, {"src": "figures/fig16b_onnx_ptq_static_vs_dynamic.png", "caption": "Ablação INT8 no Teste Intocado: FP32 vs. Dinâmica vs. PTQ Estática QDQ (Sessão 10)", "cat": "ONNX & Edge", "name": "fig16b_onnx_ptq_static_vs_dynamic.png"}];
+    let currentLbIdx = 0;
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById(id);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function filterGallery(cat, btn) {
+      document.querySelectorAll('.flt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#fig-gallery .fig-card').forEach(card => {
+        const show = (cat === 'all' || card.dataset.cat === cat);
+        card.classList.toggle('hidden', !show);
+      });
+    }
+
+    function openLightbox(idx) {
+      currentLbIdx = (idx + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      const item = GALLERY_ITEMS[currentLbIdx];
+      document.getElementById('lb-img').src = item.src;
+      document.getElementById('lb-img').alt = item.caption;
+      document.getElementById('lb-title').textContent = `[${currentLbIdx + 1}/${GALLERY_ITEMS.length}] ${item.cat} — ${item.caption}`;
+      document.getElementById('lb-open').href = item.src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function stepLightbox(delta) { openLightbox(currentLbIdx + delta); }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+    document.addEventListener('keydown', e => {
+      const lb = document.getElementById('lightbox');
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+
+    function initSim() {
+      const clsSel = document.getElementById('sel-cls');
+      const detSel = document.getElementById('sel-det');
+      const segSel = document.getElementById('sel-seg');
+      if (!clsSel || !ONNX_MODELS.length) return;
+      const fill = (sel, pillar, prefKey) => {
+        const items = ONNX_MODELS.filter(m => m.pillar === pillar);
+        sel.innerHTML = items.map(m =>
+          `<option value="${m.key}" ${m.key === prefKey ? 'selected' : ''}>${m.label} (${m.fp32_mb} MB • ${m.edge_ms} ms)</option>`
+        ).join('');
+      };
+      fill(clsSel, 'Classificação', 'cls_efficientnet_b0_192');
+      fill(detSel, 'Detecção', 'det_yolov8n_480');
+      fill(segSel, 'Segmentação', 'seg_unetpp_mnv2_288');
+      updateSim();
+    }
+
+    function updateSim() {
+      const byKey = k => ONNX_MODELS.find(m => m.key === k);
+      const m1 = byKey(document.getElementById('sel-cls').value);
+      const m2 = byKey(document.getElementById('sel-det').value);
+      const m3 = byKey(document.getElementById('sel-seg').value);
+      if (!m1 || !m2 || !m3) return;
+      const fp32 = m1.fp32_mb + m2.fp32_mb + m3.fp32_mb;
+      const int8 = m1.int8_mb + m2.int8_mb + m3.int8_mb;
+      const edgeMs = m1.edge_ms + m2.edge_ms + m3.edge_ms;
+      const mobMs = m1.mob1t_ms + m2.mob1t_ms + m3.mob1t_ms;
+      document.getElementById('sim-fp32').textContent = `${fp32.toFixed(1)} MB`;
+      document.getElementById('sim-int8').textContent = `${int8.toFixed(1)} MB`;
+      document.getElementById('sim-edge').textContent = `${edgeMs.toFixed(1)} ms (${(1000/edgeMs).toFixed(1)} FPS)`;
+      document.getElementById('sim-mob').textContent = `${mobMs.toFixed(1)} ms (${(1000/mobMs).toFixed(1)} FPS)`;
+      let verdict = '';
+      if (fp32 <= 40) verdict = 'Perfil Ultraleve Offline: ideal para smartphones de entrada e triagem contínua em campo sem internet.';
+      else if (fp32 <= 55) verdict = 'Perfil Equilibrado Recomendado: alta precisão diagnóstica (EfficientNet-B0/YOLO/U-Net++) cabendo em < 55 MB FP32.';
+      else verdict = 'Perfil Estação Edge / Tablet: prioriza capacidade máxima (ResNet18/DeepLabV3+) mantendo > 15 FPS em CPU multi-thread.';
+      document.getElementById('sim-verdict').innerHTML = `<strong>Veredito do Pacote:</strong> ${verdict} <small>(*INT8 em redes depthwise/Swish requer PTQ estático calibrado.)</small>`;
+    }
+
+    function copyBib(btn) {
+      const txt = document.getElementById('bibtex-pre').textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = '✓ Copiado!';
+        setTimeout(() => btn.textContent = prev, 1800);
+      });
+    }
+
+    initSim();
+  </script>
+</body>
+</html>

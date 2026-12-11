@@ -267,7 +267,7 @@ Na auditoria de fidelidade média sobre as 5 suítes, o Grad-CAM da ResNet18-192
 
 ![Auditoria Quantitativa XAI: Curvas Deletion/Insertion, ResNet18 vs EfficientNet-B0 e LOFO PdI](../results/figures/fig13b_gradcam_fidelidade_e_arquiteturas.png)
 
-### 4.7 Produção Edge/Mobile: Exportação ONNX, Compressão INT8 e Arquitetura Mobile (Sessão 9)
+### 4.7 Produção Edge/Mobile: Exportação ONNX, Compressão INT8 e Arquitetura Mobile (Sessões 9–10)
 
 Para validar a viabilidade real de implantação em campo sem dependência de nuvem (Offline-First Edge/Mobile), a Sessão 9 exportou 8 checkpoints reais treinados nos 3 pilares do projeto (Classificação, Detecção e Segmentação) para o formato padronizado ONNX (opset 17), verificando 100% dos grafos com onnx.checker e auditando a paridade numérica exata contra o PyTorch (diferença máxima global ≤ 3.91e-03 e similaridade cosseno mínima ≥ 1.000000). Os modelos foram medidos com Batch=1 em CPU Edge Multi-Thread (estação/mini-PC rural) e em modo 1-Thread (simulando smartphone Android/iOS restrito em CPU), além de compressão dinâmica INT8 (QUInt8).
 
@@ -286,19 +286,36 @@ Para validar a viabilidade real de implantação em campo sem dependência de nu
 
 ![Produção Edge/Mobile ONNX vs PyTorch nos 3 Pilares](../results/figures/fig16_producao_onnx_edge.png)
 
+#### Ablação de Quantização PTQ Estática QDQ INT8 no Conjunto de Teste (Sessão 10)
+
+Na Sessão 10, executamos calibração PTQ Estática QDQ per-channel (MinMax sobre imagens reais de validação, sem vazamento do teste) em 6 modelos ONNX, reduzindo a queda média no teste de -18.8 p.p. (INT8 dinâmica) para -13.0 p.p. com compressão média de 72.3% em disco. O experimento comprovou que 4 das 6 redes — ResNet18 (+1,1 p.p., 11,3 MB, 3,6 ms Edge), U-Net++ MobileNetV2 (-0,0 p.p., 100,0% concordância, 4,7 MB, resgate integral sobre -3,1 p.p. da INT8 dinâmica), U-Net (-0,8 p.p., 7,1 MB) e DeepLabV3+ (-0,9 p.p., 12,5 MB, 8,6 ms Edge) — são imediatamente implantáveis em INT8 estático (reduzindo o pacote híbrido dos 3 pilares para 28,2–32,9 MB), enquanto classificadores com blocos Squeeze-and-Excitation + Swish/Hardswish (EfficientNet-B0, apesar do resgate de +37,3 p.p., e MobileNetV3-Small) devem operar em ONNX FP32/FP16 ou QAT.
+
+| Modelo (Métrica de Teste) | ONNX FP32 | INT8 Dinâmica (S9) | PTQ Estática QDQ (S10) | Tamanho PTQ | Edge MT / 1-Core |
+| --- | --- | --- | --- | --- | --- |
+| MobileNetV3 (128px) (F1-Macro (Doenças 5-cls)) | 68.9% (6.1 MB) | 25.2% (-43.7 p.p.) | 17.9% (-51.0 p.p.) | 1.9 MB (-69%) | 1.0 ms / 1.0 ms |
+| EfficientNet-B0 (192px) (F1-Macro (Doenças 5-cls)) | 89.2% (16.1 MB) | 25.5% (-63.7 p.p.) | 62.8% (-26.4 p.p.) | 4.9 MB (-70%) | 4.3 ms / 7.5 ms |
+| ResNet18 (192px) (F1-Macro (Doenças 5-cls)) | 84.6% (44.7 MB) | 85.8% (+1.1 p.p.) | 85.8% (+1.1 p.p.) | 11.3 MB (-75%) | 3.6 ms / 13.2 ms |
+| U-Net MNv2 (224px 6-cls) (mIoU 6-cls (Cerejas)) | 47.8% (26.5 MB) | 44.6% (-3.2 p.p.) | 46.9% (-0.8 p.p.) | 7.1 MB (-73%) | 13.1 ms / 31.9 ms |
+| DeepLabV3+ (224px 6-cls) (mIoU 6-cls (Cerejas)) | 53.2% (49.3 MB) | 52.9% (-0.2 p.p.) | 52.3% (-0.9 p.p.) | 12.5 MB (-75%) | 8.6 ms / 33.2 ms |
+| U-Net++ MNv2 (288px Lesão) (Dice Lesão (Pré-Crop)) | 67.3% (17.1 MB) | 64.2% (-3.1 p.p.) | 67.3% (-0.1 p.p.) | 4.7 MB (-72%) | 20.1 ms / 50.9 ms |
+
+![Ablação PTQ Estática vs Dinâmica INT8 no Teste](../results/figures/fig16b_onnx_ptq_static_vs_dynamic.png)
+
 ---
 
 ## 5. Limitações, Ameaças à Validade e Trabalhos Futuros
 
 - **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 14 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
 - **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
-- **Interpretabilidade, calibração e implantação Edge/Mobile:** As Seções 4.3 a 4.7 consolidaram explicabilidade visual e tabular (Grad-CAM + Permutation/LOFO), segmentação avançada em 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar), correção integral da Lavoura BR com curvas Precision-Recall/F1×Confiança e exportação ONNX/INT8 validada para os 3 pilares. Como etapa final (Sessão 10), resta a validação executável do Google Colab e a publicação da GitHub Page interativa (`docs/index.html`).
+- **Interpretabilidade, calibração, implantação Edge/Mobile e reprodutibilidade pública (Sessões 4–10):** As Seções 4.3 a 4.7 consolidaram explicabilidade visual e tabular (Grad-CAM + Permutation/LOFO), segmentação avançada em 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar), correção integral da Lavoura BR com curvas Precision-Recall/F1×Confiança e exportação ONNX/INT8 validada para os 3 pilares. Na **Sessão 10 (encerramento do ciclo de 5h)**, os notebooks (`Cafe_PdI_Colab_Demo.ipynb` e `cafe_pdi_pipeline_completo.ipynb`) foram validados com execução integral automatizada (`nbclient`, zero erros), a consistência cruzada de todos os entregáveis foi auditada por script (`src/audit_project.py`) e a **GitHub Page interativa** foi publicada em [`https://tassid.github.io/pdi-projeto-final/`](https://tassid.github.io/pdi-projeto-final/).
 
 ---
 
 ## 6. Conclusão
 
-Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **12 datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. O comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais, enquanto modelos compactos de Deep Learning (MobileNetV3, ResNet18, YOLOv8n/11n, U-Net e FPN) oferecem o salto de precisão necessário para lidar com fundos complexos de lavoura e quantificação acurada de severidade fitossanitária.
+Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **12 datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. Ao longo de **10 sessões sistemáticas de refinamento contínuo**, o comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais (além de pré-recorte foliar e ensembles híbridos), enquanto redes profundas compactas (MobileNetV3, ResNet18, EfficientNet-B0, YOLOv8n/11n, U-Net, FPN, DeepLabV3+ e U-Net++) oferecem o salto de precisão necessário para fundos complexos de lavoura, quantificação de severidade fitossanitária e implantação mobile offline via ONNX Runtime (`≥ 15 FPS` em 1 núcleo, pacote completo de 45,4 MB). Todos os gráficos, tabelas, código-fonte, notebooks validados no Google Colab e simulador Edge estão disponíveis no portal interativo [`https://tassid.github.io/pdi-projeto-final/`](https://tassid.github.io/pdi-projeto-final/).
+
+![Síntese Executiva Final das 10 Sessões de Melhoria Contínua](../results/figures/fig17_evolucao_5h_sintese_final.png)
 
 ---
 

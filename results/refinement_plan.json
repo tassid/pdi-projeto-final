@@ -91,8 +91,11 @@
     },
     {
       "id": 10,
-      "title": "Validação executável do Colab + Publicação da GitHub Page (docs/index.html) + Auditoria final e encerramento 5h",
-      "status": "pending",
+      "title": "Validação executável do Colab + PTQ Estática INT8 + Publicação da GitHub Page (docs/index.html) + Auditoria final 5h",
+      "status": "done",
+      "completed_at": "2026-12-11T17:44:00-03:00",
+      "duration_min": 23.5,
+      "summary": "Validação executável real (nbclient) detectou e corrigiu bug crítico no Colab (json.dumps gerando 'null' em Python -> 3 células com erro), elevando ambos os notebooks para 0 erros (Cafe_PdI_Colab_Demo.ipynb: 8 células, 8 gráficos, 9 tabelas, demo ONNX ao vivo 7,49x speedup em 92,2s; cafe_pdi_pipeline_completo.ipynb: 9 células, 26 figuras em 2,5s). Experimento complementar de PTQ Estática QDQ INT8 (MinMax em validação) nos 6 modelos ONNX comprovou resgate total de U-Net++ (67,3% Dice, 0,0 p.p. perda, 100% concordância, 17,1->4,7 MB -72,4%), ResNet18 (85,8%, +1,1 p.p., 11,3 MB, 3,6 ms Edge), U-Net (-0,8 p.p., 7,1 MB) e DeepLabV3+ (-0,9 p.p., 12,5 MB, 8,6 ms Edge), reduzindo o stack híbrido 3 pilares para 28,2 MB, enquanto blocos SE+Swish/Hardswish (EfficientNet-B0 +37,3 p.p. vs. dinâmica mas -26,4 p.p. vs. FP32; MobileNetV3) exigem FP32/FP16 ou QAT. Novas figuras fig16b e fig17 (total 26 figs 240 DPI), GitHub Page interativa publicada em docs/index.html (https://tassid.github.io/pdi-projeto-final/) com simulador ONNX, galeria filtrável/Lightbox (miniaturas WebP 1,3 MB) e auditoria integral 100% aprovada (src/audit_project.py: 0 pendências).",
       "details": "Executar teste real do Cafe_PdI_Colab_Demo.ipynb, construir e publicar a GitHub Page interativa em docs/index.html (via src/build_gh_pages.py + ativação do GitHub Pages em tassid/pdi-projeto-final -> https://tassid.github.io/pdi-projeto-final/) mostrando todos os resultados finais, gráficos, tabelas, link 1-clique do Colab e downloads de artigo/slides, revisar consistência 100%, fazer PR+merge final e pausar rotina."
     }
   ]
