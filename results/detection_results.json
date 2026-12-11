@@ -1,0 +1,524 @@
+{
+  "datasets": {
+    "decafia_leaf_det": {
+      "hf_id": "InriaXagriscienceFM/arabica_coffee_decafia_coffeeleaf_co_field_coffee_leaf_detec",
+      "short_title": "DeCafIA (Doenças em Campo)",
+      "total_hf": 2315,
+      "n_used": 335,
+      "splits": {
+        "train": 221,
+        "val": 56,
+        "test": 58
+      },
+      "total_boxes": 3542,
+      "class_names": [
+        "roya",
+        "coco",
+        "minador"
+      ],
+      "data_cleaning_note": "",
+      "models": {
+        "YOLOv8n": {
+          "model": "yolov8n",
+          "eval_split": "test",
+          "precision": 0.7421,
+          "recall": 0.5283,
+          "mAP50": 0.6065,
+          "mAP50_95": 0.4233,
+          "per_class_ap50": {
+            "roya": 0.346,
+            "coco": 0.6588,
+            "minador": 0.8145
+          },
+          "train_time_s": 126.33,
+          "infer_ms_per_img": 17.81,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\decafia_leaf_det_yolov8n\\weights\\best.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "mAP50": 0.0422,
+              "mAP50_95": 0.0277,
+              "precision": 0.0151,
+              "recall": 0.4935
+            },
+            {
+              "epoch": 2,
+              "mAP50": 0.1463,
+              "mAP50_95": 0.1034,
+              "precision": 0.0189,
+              "recall": 0.6078
+            },
+            {
+              "epoch": 3,
+              "mAP50": 0.3634,
+              "mAP50_95": 0.2567,
+              "precision": 0.8274,
+              "recall": 0.2232
+            },
+            {
+              "epoch": 4,
+              "mAP50": 0.4154,
+              "mAP50_95": 0.2772,
+              "precision": 0.8781,
+              "recall": 0.1636
+            },
+            {
+              "epoch": 5,
+              "mAP50": 0.5274,
+              "mAP50_95": 0.3637,
+              "precision": 0.8114,
+              "recall": 0.3619
+            },
+            {
+              "epoch": 6,
+              "mAP50": 0.556,
+              "mAP50_95": 0.3812,
+              "precision": 0.7823,
+              "recall": 0.4282
+            },
+            {
+              "epoch": 7,
+              "mAP50": 0.5751,
+              "mAP50_95": 0.4098,
+              "precision": 0.7336,
+              "recall": 0.4679
+            },
+            {
+              "epoch": 8,
+              "mAP50": 0.6498,
+              "mAP50_95": 0.4524,
+              "precision": 0.7684,
+              "recall": 0.5595
+            }
+          ]
+        },
+        "YOLO11n": {
+          "model": "yolo11n",
+          "eval_split": "test",
+          "precision": 0.7352,
+          "recall": 0.4566,
+          "mAP50": 0.5608,
+          "mAP50_95": 0.3895,
+          "per_class_ap50": {
+            "roya": 0.3033,
+            "coco": 0.6497,
+            "minador": 0.7294
+          },
+          "train_time_s": 130.4,
+          "infer_ms_per_img": 17.75,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\decafia_leaf_det_yolo11n\\weights\\best.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "mAP50": 0.0332,
+              "mAP50_95": 0.0203,
+              "precision": 0.0153,
+              "recall": 0.4464
+            },
+            {
+              "epoch": 2,
+              "mAP50": 0.0757,
+              "mAP50_95": 0.0485,
+              "precision": 0.0169,
+              "recall": 0.5592
+            },
+            {
+              "epoch": 3,
+              "mAP50": 0.1745,
+              "mAP50_95": 0.1097,
+              "precision": 0.0195,
+              "recall": 0.5995
+            },
+            {
+              "epoch": 4,
+              "mAP50": 0.2354,
+              "mAP50_95": 0.1456,
+              "precision": 0.8577,
+              "recall": 0.0916
+            },
+            {
+              "epoch": 5,
+              "mAP50": 0.2282,
+              "mAP50_95": 0.1645,
+              "precision": 0.7968,
+              "recall": 0.1456
+            },
+            {
+              "epoch": 6,
+              "mAP50": 0.3939,
+              "mAP50_95": 0.2768,
+              "precision": 0.7503,
+              "recall": 0.1964
+            },
+            {
+              "epoch": 7,
+              "mAP50": 0.5177,
+              "mAP50_95": 0.3652,
+              "precision": 0.7442,
+              "recall": 0.3026
+            },
+            {
+              "epoch": 8,
+              "mAP50": 0.5991,
+              "mAP50_95": 0.4304,
+              "precision": 0.7291,
+              "recall": 0.4552
+            }
+          ]
+        }
+      },
+      "showcase_figure": "fig08_deteccao_decafia_leaf_det.png"
+    },
+    "agml_coffee_det": {
+      "hf_id": "Project-AgML/coffee_detection",
+      "short_title": "AgML Frutos por Maturação",
+      "total_hf": 3254,
+      "n_used": 480,
+      "splits": {
+        "train": 336,
+        "val": 72,
+        "test": 72
+      },
+      "total_boxes": 18308,
+      "class_names": [
+        "unripe",
+        "ripening",
+        "ripe",
+        "spoiled",
+        "coffee_tree"
+      ],
+      "data_cleaning_note": "",
+      "models": {
+        "YOLOv8n": {
+          "model": "yolov8n",
+          "eval_split": "test",
+          "precision": 0.9728,
+          "recall": 0.2248,
+          "mAP50": 0.2352,
+          "mAP50_95": 0.1897,
+          "per_class_ap50": {
+            "unripe": 0.013,
+            "ripening": 0.0,
+            "ripe": 0.0,
+            "coffee_tree": 0.9279
+          },
+          "train_time_s": 246.88,
+          "infer_ms_per_img": 22.29,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\agml_coffee_det_yolov8n\\weights\\best.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "mAP50": 0.1972,
+              "mAP50_95": 0.1254,
+              "precision": 0.0118,
+              "recall": 0.2329
+            },
+            {
+              "epoch": 2,
+              "mAP50": 0.104,
+              "mAP50_95": 0.0551,
+              "precision": 0.8712,
+              "recall": 0.0967
+            },
+            {
+              "epoch": 3,
+              "mAP50": 0.1776,
+              "mAP50_95": 0.1077,
+              "precision": 0.9287,
+              "recall": 0.161
+            },
+            {
+              "epoch": 4,
+              "mAP50": 0.2281,
+              "mAP50_95": 0.1646,
+              "precision": 0.9648,
+              "recall": 0.2192
+            },
+            {
+              "epoch": 5,
+              "mAP50": 0.2316,
+              "mAP50_95": 0.1697,
+              "precision": 0.9686,
+              "recall": 0.2157
+            },
+            {
+              "epoch": 6,
+              "mAP50": 0.2328,
+              "mAP50_95": 0.1717,
+              "precision": 0.9647,
+              "recall": 0.2226
+            },
+            {
+              "epoch": 7,
+              "mAP50": 0.2355,
+              "mAP50_95": 0.1811,
+              "precision": 0.9661,
+              "recall": 0.2226
+            },
+            {
+              "epoch": 8,
+              "mAP50": 0.2349,
+              "mAP50_95": 0.1893,
+              "precision": 0.9657,
+              "recall": 0.2157
+            }
+          ]
+        },
+        "YOLO11n": {
+          "model": "yolo11n",
+          "eval_split": "test",
+          "precision": 0.9826,
+          "recall": 0.2283,
+          "mAP50": 0.2342,
+          "mAP50_95": 0.1793,
+          "per_class_ap50": {
+            "unripe": 0.0162,
+            "ripening": 0.0,
+            "ripe": 0.0,
+            "coffee_tree": 0.9206
+          },
+          "train_time_s": 227.25,
+          "infer_ms_per_img": 17.63,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\agml_coffee_det_yolo11n\\weights\\best.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "mAP50": 0.1976,
+              "mAP50_95": 0.1384,
+              "precision": 0.0101,
+              "recall": 0.2329
+            },
+            {
+              "epoch": 2,
+              "mAP50": 0.1652,
+              "mAP50_95": 0.0856,
+              "precision": 0.0097,
+              "recall": 0.2432
+            },
+            {
+              "epoch": 3,
+              "mAP50": 0.1259,
+              "mAP50_95": 0.0549,
+              "precision": 0.8802,
+              "recall": 0.0548
+            },
+            {
+              "epoch": 4,
+              "mAP50": 0.2122,
+              "mAP50_95": 0.1478,
+              "precision": 0.9613,
+              "recall": 0.1849
+            },
+            {
+              "epoch": 5,
+              "mAP50": 0.2336,
+              "mAP50_95": 0.1597,
+              "precision": 0.9686,
+              "recall": 0.2123
+            },
+            {
+              "epoch": 6,
+              "mAP50": 0.2324,
+              "mAP50_95": 0.1676,
+              "precision": 0.9743,
+              "recall": 0.2123
+            },
+            {
+              "epoch": 7,
+              "mAP50": 0.2362,
+              "mAP50_95": 0.1778,
+              "precision": 0.9728,
+              "recall": 0.2248
+            },
+            {
+              "epoch": 8,
+              "mAP50": 0.2408,
+              "mAP50_95": 0.184,
+              "precision": 0.8644,
+              "recall": 0.2297
+            }
+          ]
+        }
+      },
+      "showcase_figure": "fig08_deteccao_agml_coffee_det.png"
+    },
+    "br_rust_miner_det": {
+      "hf_id": "InriaXagriscienceFM/arabica_coffee_rust_and_leaf_miner_in_coffee_crop_coffe_dete",
+      "short_title": "Lavoura BR (Ferrugem/Mineiro)",
+      "total_hf": 542,
+      "n_used": 260,
+      "splits": {
+        "train": 182,
+        "val": 39,
+        "test": 39
+      },
+      "total_boxes": 1263,
+      "class_names": [
+        "bicho_mineiro",
+        "ferrugem"
+      ],
+      "data_cleaning_note": "Unificados 0 rótulos com erro de digitação ('ferrugemw' -> 'ferrugem').",
+      "models": {
+        "YOLOv8n": {
+          "model": "yolov8n",
+          "eval_split": "test",
+          "precision": 0.8829,
+          "recall": 0.8642,
+          "mAP50": 0.9485,
+          "mAP50_95": 0.7158,
+          "per_class_ap50": {
+            "bicho_mineiro": 0.9485
+          },
+          "train_time_s": 100.37,
+          "infer_ms_per_img": 13.51,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\br_rust_miner_det_yolov8n\\weights\\best.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "mAP50": 0.2256,
+              "mAP50_95": 0.1438,
+              "precision": 0.0323,
+              "recall": 0.9043
+            },
+            {
+              "epoch": 2,
+              "mAP50": 0.773,
+              "mAP50_95": 0.5403,
+              "precision": 1.0,
+              "recall": 0.207
+            },
+            {
+              "epoch": 3,
+              "mAP50": 0.7148,
+              "mAP50_95": 0.5297,
+              "precision": 0.9247,
+              "recall": 0.3989
+            },
+            {
+              "epoch": 4,
+              "mAP50": 0.8319,
+              "mAP50_95": 0.5817,
+              "precision": 0.9624,
+              "recall": 0.544
+            },
+            {
+              "epoch": 5,
+              "mAP50": 0.8756,
+              "mAP50_95": 0.645,
+              "precision": 0.9477,
+              "recall": 0.6745
+            },
+            {
+              "epoch": 6,
+              "mAP50": 0.9173,
+              "mAP50_95": 0.6725,
+              "precision": 0.9074,
+              "recall": 0.834
+            },
+            {
+              "epoch": 7,
+              "mAP50": 0.9452,
+              "mAP50_95": 0.7056,
+              "precision": 0.9335,
+              "recall": 0.8723
+            },
+            {
+              "epoch": 8,
+              "mAP50": 0.955,
+              "mAP50_95": 0.7136,
+              "precision": 0.9273,
+              "recall": 0.883
+            }
+          ]
+        },
+        "YOLO11n": {
+          "model": "yolo11n",
+          "eval_split": "test",
+          "precision": 0.9516,
+          "recall": 0.8395,
+          "mAP50": 0.9435,
+          "mAP50_95": 0.7282,
+          "per_class_ap50": {
+            "bicho_mineiro": 0.9435
+          },
+          "train_time_s": 109.57,
+          "infer_ms_per_img": 13.46,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\br_rust_miner_det_yolo11n\\weights\\best.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "mAP50": 0.3522,
+              "mAP50_95": 0.1862,
+              "precision": 0.0324,
+              "recall": 0.9415
+            },
+            {
+              "epoch": 2,
+              "mAP50": 0.45,
+              "mAP50_95": 0.2584,
+              "precision": 0.0327,
+              "recall": 0.9521
+            },
+            {
+              "epoch": 3,
+              "mAP50": 0.4245,
+              "mAP50_95": 0.2694,
+              "precision": 0.0338,
+              "recall": 0.9575
+            },
+            {
+              "epoch": 4,
+              "mAP50": 0.6177,
+              "mAP50_95": 0.4428,
+              "precision": 0.0331,
+              "recall": 0.9628
+            },
+            {
+              "epoch": 5,
+              "mAP50": 0.7044,
+              "mAP50_95": 0.5182,
+              "precision": 0.9841,
+              "recall": 0.3286
+            },
+            {
+              "epoch": 6,
+              "mAP50": 0.8532,
+              "mAP50_95": 0.6335,
+              "precision": 0.9839,
+              "recall": 0.3247
+            },
+            {
+              "epoch": 7,
+              "mAP50": 0.9496,
+              "mAP50_95": 0.6808,
+              "precision": 0.9728,
+              "recall": 0.7601
+            },
+            {
+              "epoch": 8,
+              "mAP50": 0.9573,
+              "mAP50_95": 0.7086,
+              "precision": 0.9544,
+              "recall": 0.891
+            }
+          ]
+        }
+      },
+      "showcase_figure": "fig08_deteccao_br_rust_miner_det.png"
+    }
+  },
+  "ablation_clahe_decafia": {
+    "raw_yolov8n": {
+      "mAP50": 0.6065,
+      "mAP50_95": 0.4233,
+      "precision": 0.7421,
+      "recall": 0.5283
+    },
+    "clahe_yolov8n": {
+      "mAP50": 0.6231,
+      "mAP50_95": 0.4194,
+      "precision": 0.7126,
+      "recall": 0.562
+    }
+  }
+}

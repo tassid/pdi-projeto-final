@@ -1,0 +1,179 @@
+# Processamento de Imagens e Visão Computacional na Cadeia Produtiva do Café: Um Benchmark Multi-Tarefa em Classificação, Detecção de Objetos e Segmentação Semântica com Datasets Públicos do Hugging Face
+
+**Disciplina:** Processamento de Imagens (PdI) — Prof. Pedro  
+**Domínio:** Agricultura de Precisão / Cadeia Produtiva do Café (*Coffea arabica* e *Coffea canephora*)  
+**Plataforma de Dados:** Hugging Face Hub (18 datasets catalogados; 12 executados)
+
+---
+
+## Resumo
+
+A cafeicultura exige monitoramento contínuo da fitossanidade foliar, do ponto de maturação dos frutos e da qualidade e torra dos grãos. Este trabalho apresenta a implementação ponta a ponta, a lista estruturada de processos e a avaliação comparativa entre métodos clássicos de Processamento de Imagens (PdI) e arquiteturas de Aprendizado Profundo cobrindo os três pilares da visão computacional — classificação, detecção de objetos e segmentação semântica — a partir de um levantamento sistemático de todos os datasets públicos viáveis de café no Hugging Face Hub (18 repositórios catalogados; 12 executados experimentalmente). Na classificação (7 datasets), comparamos um vetor clássico de 118 atributos de PdI (RGB, HSV, CIELAB, LBP, gradientes e índices agronômicos ExG/ExR/NGRDI/VARI) associado a Random Forest (F1-Macro médio de 85.3%) e SVM-RBF (86.5%) contra redes pré-treinadas MobileNetV3-Small (82.2%) e ResNet18 (85.3%). Na detecção de objetos (3 datasets de campo), comparamos YOLOv8n (mAP@50 médio de 59.7%) e YOLO11n (58.0%), incluindo saneamento real de rótulos ruidosos e ablação com CLAHE em CIELAB. Na segmentação (2 datasets), contrastamos PdI clássico (CIELAB + Otsu + morfologia) com U-Net (MobileNetV2) e FPN (ResNet18) na maturação de cerejas em 6 classes (mIoU de 46.0% e 47.1%) e na segmentação de lesões foliares com cálculo de severidade (erro médio absoluto reduzido de 0.26 p.p. no PdI clássico para 0.22 p.p. com Deep Learning). Os resultados demonstram a complementaridade entre interpretabilidade e baixa latência do PdI clássico e a superioridade semântica de redes profundas em condições reais de lavoura.
+
+**Palavras-chave:** Processamento de Imagens, Visão Computacional, Cafeicultura de Precisão, Classificação, Detecção de Objetos, Segmentação Semântica, Hugging Face, Transfer Learning, YOLO, U-Net.
+
+---
+
+## 1. Introdução
+
+O Brasil lidera a produção e exportação mundial de café, cuja produtividade e qualidade na xícara são diretamente condicionadas por três gargalos visuais ao longo da cadeia produtiva: (i) diagnóstico precoce de doenças e pragas foliares — como ferrugem (*Hemileia vastatrix*), bicho-mineiro (*Leucoptera coffeella*), cercosporiose, phoma e ácaro-vermelho; (ii) monitoramento do ponto ótimo de maturação dos frutos (*verde*, *cana*, *cereja*, *passa* e *seco*) para colheita seletiva; e (iii) controle de qualidade, peneira e ponto de torra dos grãos.
+
+Historicamente, soluções de **Processamento de Imagens (PdI)** clássico basearam-se em transformações de espaço de cor (HSV, CIELAB), índices espectrais de vegetação (*Excess Green* — ExG), descritores de textura (LBP, gradientes Sobel/Laplaciano), limiarização de Otsu e morfologia matemática. Na última década, redes neurais convolucionais (CNNs), detectores de estágio único (família YOLO) e arquiteturas *encoder-decoder* (U-Net, FPN) elevaram drasticamente o desempenho em campo. Contudo, a maioria dos estudos acadêmicos avalia apenas uma tarefa isolada sobre um único conjunto de dados.
+
+Este artigo preenche essa lacuna ao propor e executar um **pipeline unificado, auditável e reproduzível** integrando **todos os datasets públicos viáveis de visão computacional de café disponíveis no Hugging Face Hub**, cobrindo simultaneamente **classificação (7 datasets)**, **detecção de objetos (3 datasets)** e **segmentação semântica (2 datasets)**, com formalização completa da **lista de processos** e comparação rigorosa entre **PdI clássico** e **Aprendizado Profundo**.
+
+---
+
+## 2. Levantamento Sistemático de Datasets de Café no Hugging Face
+
+Foram realizadas buscas sistemáticas via API do Hugging Face Hub pelos termos `coffee`, `arabica`, `coffea`, `bracol`, `jmuben`, `coffee leaf`, `coffee bean`, `coffee cherry` e `coffee rust`, filtrando repositórios públicos de visão agrícola (excluindo bases restritas, OCR de embalagens, cafeterias e robótica). O levantamento resultou em **18 repositórios**, dos quais **12 foram executados integralmente** e 4 foram catalogados como espelhos duplicados, arquivos não estruturados ou conjuntos não rotulados:
+
+| Dataset (Hugging Face) | Tarefa | Estágio | Total HF | Classes | Status |
+| --- | --- | --- | --- | --- | --- |
+| brainer-fp66/coffee-leaf-diseases | Classificacao | Folha / Fitossanidade | 2.164 | 5 | Executado |
+| InriaXagriscienceFM/rocole_robusta_coffee_leaf_kaggle_classification | Classificacao | Folha / Fitossanidade | 1.560 | 3 | Executado |
+| Project-AgML/coffee_rust_multispec_classification | Classificacao | Folha / Multiespectral | 1.120 | 2 | Executado |
+| InriaXagriscienceFM/arabica_coffee_jmuben_coffee_kaggle_classification | Classificacao | Folha / Fitossanidade | 58.549 | 5 | Executado |
+| InriaXagriscienceFM/arabica_coffee_cherry_coffee_bean_ripening_vid_classificatio | Classificacao | Fruto / Maturacao | 3.795 | 5 | Executado |
+| Project-AgML/coffee_bean_quality_classification | Classificacao | Grao Cru / Qualidade | 464 | 9 | Executado |
+| InriaXagriscienceFM/robusta_coffee_coffee_bean_resized_classification | Classificacao | Grao Torrado / Torra | 1.600 | 4 | Executado |
+| turasa22/coffee-beans-2000-raw | Classificacao | Grao Torrado / Especie+Torra | 2.000 | 16 | Catalogado |
+| InriaXagriscienceFM/arabica_coffee_decafia_coffeeleaf_co_field_coffee_leaf_detec | Deteccao | Folha / Campo | 2.315 | 3 | Executado |
+| Project-AgML/coffee_detection | Deteccao | Fruto / Lavoura | 3.254 | 5 | Executado |
+| InriaXagriscienceFM/arabica_coffee_rust_and_leaf_miner_in_coffee_crop_coffe_dete | Deteccao | Folha / Lavoura (PT-BR) | 542 | 2 | Executado |
+| InriaXagriscienceFM/arabica_coffee_coffee_fruit_maturity_cherry_segmentatio_dete | Segmentacao | Fruto / Maturacao | 859 | 6 | Executado |
+| cchery2001/pg26038-coffee-leaf-samples | Segmentacao | Folha / Lesoes e Severidade | 183 | 2 | Executado |
+| luisangelico/bracol | Classificacao | Folha / Fitossanidade | 1.747 | 5 | Catalogado |
+| Project-AgML/arabica_coffee_leaf_disease_classification | Classificacao | Folha / Fitossanidade | 58.549 | 5 | Catalogado |
+| rgautroncgiar/croppie_coffee_ug | Deteccao | Fruto / Produtividade (CGIAR) | 8.333 | 1 | Catalogado |
+| SamruddhK/coffee-bean-grading-dataset | Deteccao | Grao Cru / Defeitos | 1.300 | 4 | Catalogado |
+| InriaXagriscienceFM/arabica_coffee_arabicalens_coffee_leaf_with_spad_unlabeled | Auxiliar | Folha / Clorofila (SPAD) | 425 | 0 | Catalogado |
+
+![Ecossistema de Datasets de Café no Hugging Face](../results/figures/fig01_ecossistema_datasets_cafe.png)
+
+---
+
+## 3. Metodologia e Lista de Processos
+
+O pipeline foi estruturado em **10 macroprocessos** (detalhados integralmente em `LISTA_DE_PROCESSOS.md`):
+
+1. **P1 — Levantamento e Auditoria no Hugging Face:** descoberta, inspeção de metadados/esquemas e deduplicação.
+2. **P2 — Ingestão, Padronização e Limpeza de Dados:** conversão uniforme para RGB `uint8`; uso exclusivo de arquivos **Parquet** consolidados (incluindo `refs/convert/parquet` para evitar limites HTTP 429 em repositórios de arquivos soltos); saneamento do erro tipográfico `'ferrugemw' -> 'ferrugem'` no dataset brasileiro de lavoura; conversão COCO `[x, y, w, h]` → YOLO normalizado; decodificação binária de tensores multiespectrais de 5 bandas.
+3. **P3 — Análise Exploratória (EDA):** distribuição de classes, faixas de resolução (`224×224` a `4000×2250`) e validação dos valores inteiros das máscaras (`[0..5]` e `[0, 255]`).
+4. **P4 — Pré-processamento de PdI:** redimensionamento com interpolação `INTER_AREA` (imagens) e `INTER_NEAREST` (máscaras), normalização fotométrica **CLAHE no canal L\* do espaço CIELAB** e *data augmentation* geométrico/fotométrico restrito ao treino.
+5. **P5 — Particionamento sem Vazamento (`SEED=42`):** preservação dos splits oficiais quando existentes, estratificação 70/15/15 nos demais e **particionamento agrupado por `leaf_id`** (`GroupShuffleSplit`) na segmentação foliar (`pg26038`) para impedir que as faces adaxial e abaxial da mesma folha apareçam em treino e teste simultaneamente.
+6. **P6 — Pipeline Clássico de PdI:** extração de vetor de **118 atributos** por imagem — estatísticas RGB (12), histogramas HSV (32), histogramas e momentos CIELAB (30), Padrões Binários Locais LBP 8-vizinhos (16), magnitude de Sobel e variância Laplaciana (4) e índices agronômicos `ExG = 2g - r - b`, `ExR = 1.4r - g`, `NGRDI = (G-R)/(G+R)` e `VARI = (G-R)/(G+R-B)` mais razões cromáticas (24) — alimentando **Random Forest** (200 árvores balanceadas) e **SVM-RBF**. Na segmentação, aplicou-se limiarização automática de **Otsu** sobre canal cromático CIELAB + abertura e fechamento morfológicos.
+7. **P7 — Pipeline de Aprendizado Profundo:** *transfer learning* com fine-tuning parcial em **MobileNetV3-Small** e **ResNet18** (classificação, perda `CrossEntropyLoss` ponderada pelo inverso da frequência), **YOLOv8n** vs. **YOLO11n** (detecção, 8 épocas, `imgsz=320`) e **U-Net (MobileNetV2)** vs. **FPN (ResNet18)** (segmentação, perda composta `0.5·(B)CE + 0.5·DiceLoss`, 8 épocas, `160×160`).
+8. **P8 — Estudos de Ablação de PdI:** avaliação controlada de sensores multiespectrais (5 bandas vs. RGB) e do filtro CLAHE.
+9. **P9 — Avaliação Quantitativa, Qualitativa e Latência:** execução sem concorrência de CPU (16 núcleos, `torch 2.8.0+cpu`), mensurando Acurácia, F1-Macro, Matrizes de Confusão, mAP@50, mAP@50-95, IoU, Dice, **MAE de Severidade Foliar (em pontos percentuais)** e latência em `ms/imagem`.
+10. **P10 — Reprodutibilidade e Documentação Automática:** persistência de todos os resultados em JSON e geração automatizada de gráficos, notebook, artigo e slides.
+
+![Etapas Clássicas de PdI aplicadas ao Café](../results/figures/fig02_pipeline_pdi_visual.png)
+
+---
+
+## 4. Resultados Experimentais e Discussão
+
+### 4.1 Pilar 1 — Classificação de Imagens (7 Datasets)
+
+A Tabela abaixo consolida o **F1-Macro no conjunto de teste** para todos os 7 datasets de classificação de café, abrangendo doenças foliares, maturação da cereja, qualidade/peneira do grão cru e torra:
+
+| Dataset (Estágio) | Classes | Amostras (Tr/Va/Te) | PdI-RF (F1) | PdI-SVM (F1) | MobileNetV3 (F1) | ResNet18 (F1) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ferrugem Multiespectral (Folha) | 2 | 784/168/168 | 79.0% | 77.2% | 71.7% | 77.8% |
+| Torra de Grãos (Robusta) (Grão Torrado) | 4 | 984/216/400 | 100.0% | 100.0% | 99.5% | 99.8% |
+| Qualidade/Peneira Grão (Grão Cru) | 9 | 324/70/70 | 95.7% | 97.0% | 73.8% | 83.4% |
+| RoCoLe (Folha Robusta) (Folha) | 3 | 630/135/135 | 51.6% | 58.9% | 61.3% | 69.0% |
+| Maturação de Cerejas (Fruto) | 5 | 630/135/135 | 95.7% | 94.9% | 93.1% | 93.7% |
+| Doenças Foliares (5 cls) (Folha) | 5 | 700/200/220 | 76.7% | 79.5% | 79.5% | 77.6% |
+| JMuBEN (Folha Arábica) (Folha) | 5 | 630/135/135 | 98.8% | 97.9% | 96.6% | 95.9% |
+| Média Geral (7 datasets) | — | — | 85.3% | 86.5% | 82.2% | 85.3% |
+
+![Comparativo de Classificação nos 8 Datasets](../results/figures/fig03_classificacao_comparativo_geral.png)
+
+Os experimentos revelam padrões claros e cientificamente instrutivos para Processamento de Imagens:
+- **Força da engenharia de atributos de PdI em problemas cromáticos e de baixa amostra:** Na média global dos 7 datasets sob orçamento realista de CPU, o vetor de 118 atributos de PdI (HSV, CIELAB, LBP, Sobel/Laplaciano e índices agronômicos ExG/ExR/NGRDI/VARI) acoplado a **SVM-RBF (86.5%)** e **Random Forest (85.3%)** foi altamente competitivo frente à **ResNet18 (85.3%)** e à **MobileNetV3-Small (82.2%)**, vencendo ou empatando em tarefas dominadas por cor e textura em ambiente controlado ou de pequena amostra — como Torra de Grãos (100,0%), Qualidade/Peneira (97,0% vs. 83,4% da ResNet18), Maturação de Cerejas (95,7% vs. 93,7%) e JMuBEN (98,8% vs. 95,9%) — com tempo de treinamento ordens de grandeza menor e latência média de apenas **5.1 ms/img** (contra **1.8 ms/img** do MobileNetV3 e **6.3 ms/img** do ResNet18).
+- **Vantagem do Deep Learning em folhas sob condições reais de campo:** No dataset **RoCoLe** (folhas de café Robusta com fundo natural e iluminação não controlada), a **ResNet18** atingiu **69,0%** de F1-Macro frente a **58,9%** do PdI-SVM (**+10,1 p.p.**) e **51,6%** do PdI-RF, confirmando que representações convolucionais hierárquicas lidam melhor com ruído de fundo e variações geométricas severas.
+- **Análise de dificuldade por dataset:** O maior desempenho ocorreu em **Torra de Grãos (Robusta)**, enquanto **RoCoLe (Folha Robusta)** representou o maior desafio (iluminação natural heterogênea e sintomas sutis de ácaro vs. ferrugem inicial, evidenciados nas matrizes de confusão).
+
+![Matrizes de Confusão Reais](../results/figures/fig05_matrizes_confusao_classificacao.png)
+
+![Custo-Benefício Computacional](../results/figures/fig06_classificacao_tradeoff_latencia.png)
+
+### 4.2 Estudos de Ablação de Processamento de Imagens (PdI)
+
+Na ablação espectral do dataset de ferrugem multiespectral (`Project-AgML/coffee_rust_multispec_classification`), o classificador PdI-SVM obteve F1-Macro de 77.2% usando somente atributos RGB clássicos, 80.8% utilizando exclusivamente estatísticas e razões normalizadas das 5 bandas espectrais, e 80.3% na fusão RGB + Multiespectral. Esse experimento evidencia o impacto direto da engenharia de atributos espectrais em Processamento de Imagens aplicado à fitopatologia.
+
+Na ablação de pré-processamento com equalização adaptativa **CLAHE no canal L* (CIELAB)**, observamos os seguintes efeitos pareados sobre o conjunto de teste: Torra de Grãos (Robusta) (PdI-SVM): 100.0% → 100.0% (+0.0 p.p.); Torra de Grãos (Robusta) (MobileNetV3): 99.5% → 98.5% (-1.0 p.p.); Doenças Foliares (5 cls) (PdI-SVM): 79.5% → 78.4% (-1.1 p.p.); Doenças Foliares (5 cls) (MobileNetV3): 79.5% → 79.3% (-0.3 p.p.); Detecção DeCafIA (YOLOv8n mAP@50): 60.7% → 62.3% (+1.7 p.p.). O achado é particularmente instrutivo para PdI: enquanto a equalização local de luminância pode auxiliar em cenas com sombras severas no campo, em tarefas dependentes de luminância absoluta — como a classificação do grau de torra (Green/Light/Medium/Dark) — normalizar o canal L* reduz justamente o sinal fotométrico que separa torra clara, média e escura.
+
+![Estudos de Ablação de PdI](../results/figures/fig04_classificacao_ablacoes_pdi.png)
+
+### 4.3 Pilar 2 — Detecção de Objetos em Cafezais (3 Datasets)
+
+A Tabela a seguir apresenta o desempenho de **YOLOv8n** e **YOLO11n** nos três datasets de detecção em lavoura (doenças foliares DeCafIA, frutos por maturação AgML e ferrugem/bicho-mineiro na lavoura brasileira):
+
+| Dataset | Imgs (Caixas) | Classes | YOLOv8n mAP@50 | YOLOv8n mAP50-95 | YOLO11n mAP@50 | YOLO11n mAP50-95 | Latência v8/v11 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DeCafIA (Doenças em Campo) | 335 (3542) | 3 | 60.7% | 42.3% | 56.1% | 39.0% | 17.8 / 17.8 ms |
+| AgML Frutos por Maturação | 480 (18308) | 5 | 23.5% | 19.0% | 23.4% | 17.9% | 22.3 / 17.6 ms |
+| Lavoura BR (Ferrugem/Mineiro) | 260 (1263) | 2 | 94.8% | 71.6% | 94.3% | 72.8% | 13.5 / 13.5 ms |
+
+![Comparativo YOLOv8n vs YOLO11n](../results/figures/fig07_deteccao_comparativo_yolo.png)
+
+Na inspeção qualitativa (`fig08_*`), nota-se que ambos os detectores compactos localizam bem lesões e frutos em primeiro plano com latência viável para processamento em campo em CPU, enquanto objetos muito pequenos, parcialmente ocluídos por folhagem densa ou em desfoque de fundo concentram a maior parte dos falsos negativos (explicando a diferença esperada entre `mAP@50` e `mAP@50-95` em 8 épocas de treinamento).
+
+![Detecção Real — DeCafIA](../results/figures/fig08_deteccao_decafia_leaf_det.png)
+
+### 4.4 Pilar 3 — Segmentação Semântica e Severidade Foliar (2 Datasets)
+
+A segmentação pixel a pixel conecta diretamente o processamento de imagens à agronomia quantitativa:
+
+| Dataset | Métrica | PdI Clássico (Otsu/Lab) | U-Net (MobileNetV2) | FPN (ResNet18) |
+| --- | --- | --- | --- | --- |
+| Cerejas — Maturação (859 pares) | IoU Fruto (Binário) | 22.5% | 77.8% | 71.2% |
+| Cerejas — Maturação (859 pares) | Dice Fruto (Binário) | 36.8% | 87.5% | 83.2% |
+| Cerejas — Maturação (6 classes) | mIoU / Macro-Dice | — (somente binário) | 46.0% / 56.3% | 47.1% / 60.5% |
+| Lesões Foliares (100 folhas) | IoU / Dice Lesão | 32.1% / 48.6% | 36.6% / 53.6% | 8.1% / 14.9% |
+| Lesões Foliares (Severidade) | MAE Severidade Foliar (p.p.) | 0.26 p.p. | 0.22 p.p. | 1.42 p.p. |
+| Custo de Inferência (CPU) | Latência média (ms/img) | 5.0 ms | 33.2 ms | 29.4 ms |
+
+![Comparativo de Segmentação Semântica](../results/figures/fig09_segmentacao_comparativo.png)
+
+Os resultados evidenciam três achados centrais:
+1. **Limite estrutural do PdI clássico em fundos de campo:** Embora Otsu + CIELAB + morfologia opere em poucos milissegundos e sem treinamento, variações de iluminação especular e folhagem nas imagens de cerejas elevam o erro de área para **34.18 p.p.** (Dice binário de 36.8%). Já em folhas isoladas com fundo controlado (`leaf_lesion_seg`), o PdI clássico surpreende como linha de base forte (Dice de 48.6% e MAE de severidade de **0.26 p.p.**).
+2. **Salto semântico na maturação de cerejas (6 classes):** U-Net (MobileNetV2) e FPN (ResNet18) elevam o Dice binário de fruto para **87.5%** e **83.2%**, reduzem o erro de área para menos de 2 p.p. e ainda segmentam simultaneamente os **5 estágios de maturação** (FPN liderando com mIoU de **47.1%** e Macro-Dice de **60.5%**).
+3. **Efeito da arquitetura em lesões minúsculas (<0,5% dos pixels):** Na base de lesões foliares (`leaf_lesion_seg`, onde pústulas de ferrugem e olho-de-galo ocupam em média apenas 0,43% da imagem), a perda binária sem peso colapsou inicialmente para fundo; após introduzir `pos_weight` adaptativo + `DiceLoss` e calibração de limiar na validação, a **U-Net (MobileNetV2)** superou o PdI clássico com **Dice de 53.6%**, **IoU de 36.6%** e **MAE de severidade de 0.22 p.p.** — evidenciando a superioridade das conexões *skip* de alta resolução da U-Net sobre a FPN (14.9%) para lesões pontuais.
+
+![Segmentação Real — Cerejas de Café](../results/figures/fig10_segmentacao_cerejas_visuais.png)
+
+![Segmentação Real — Lesões Foliares](../results/figures/fig11_segmentacao_lesoes_visuais.png)
+
+---
+
+## 5. Limitações, Ameaças à Validade e Trabalhos Futuros
+
+- **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
+- **Domínio cruzado (*cross-dataset generalization*):** Embora tenhamos avaliado 13 datasets distintos, cada modelo foi testado no conjunto de teste do respectivo corpus. Avaliar transferência *zero-shot* entre BRACOL, RoCoLe e JMuBEN é um passo natural para trabalhos futuros.
+- **Implantação em campo:** A combinação de **MobileNetV3-Small** (classificação), **YOLOv8n/YOLO11n** (detecção) e **U-Net MobileNetV2** (segmentação), exportados para ONNX/TFLite com quantização INT8, viabiliza um aplicativo móvel unificado para o cafeicultor.
+
+---
+
+## 6. Conclusão
+
+Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **13 datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. O comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais, enquanto modelos compactos de Deep Learning (MobileNetV3, ResNet18, YOLOv8n/11n, U-Net e FPN) oferecem o salto de precisão necessário para lidar com fundos complexos de lavoura e quantificação acurada de severidade fitossanitária.
+
+---
+
+## Referências Bibliográficas
+
+1. ESGARIO, J. G. M.; KROHLING, R. A.; VENTURA, J. A. *Deep learning for classification and severity estimation of coffee leaf biotic stress* (BRACOL). Computers and Electronics in Agriculture, v. 169, 2020.
+2. PARRAGA-ALAVA, J. et al. *RoCoLe: A robusta coffee leaf images dataset for evaluation of machine learning based methods in plant diseases recognition*. Data in Brief, v. 25, 2019.
+3. JEPKOGEI, J. et al. *JMuBEN / JMuBEN2: Arabica Coffee Leaf Disease Datasets*. Mendeley Data / Hugging Face Hub, 2021.
+4. GONZALEZ, R. C.; WOODS, R. E. *Processamento Digital de Imagens*. 3ª ed. Pearson, 2010.
+5. HE, K. et al. *Deep Residual Learning for Image Recognition* (ResNet). CVPR, 2016.
+6. HOWARD, A. et al. *Searching for MobileNetV3*. ICCV, 2019.
+7. RONNEBERGER, O.; FISCHER, P.; BROX, T. *U-Net: Convolutional Networks for Biomedical Image Segmentation*. MICCAI, 2015.
+8. LIN, T.-Y. et al. *Feature Pyramid Networks for Object Detection* (FPN). CVPR, 2017.
+9. JOCHER, G. et al. *Ultralytics YOLOv8 / YOLO11*. GitHub / Ultralytics Docs, 2023–2025.
+10. JOSHI, A. et al. *AgML: An Open-Source Framework for Agricultural Machine Learning*. UC Davis / Hugging Face Hub, 2023–2026.
+11. INRIA / AGRISCIENCE FM. *Curated Coffee Vision Datasets on Hugging Face Hub* (DeCafIA, RoCoLe, JMuBEN, Cherry Maturity Segmentation, Rust & Leaf Miner). Hugging Face Hub, 2025–2026.

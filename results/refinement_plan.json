@@ -1,0 +1,51 @@
+{
+  "repo": "tassid/pdi-projeto-final",
+  "project_dir": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto",
+  "window_start": "2026-12-11T12:38:00-03:00",
+  "window_end": "2026-12-11T17:38:00-03:00",
+  "interval_minutes": 40,
+  "cycles": [
+    {
+      "id": 1,
+      "title": "Refinar detecção AgML Frutos em resolução 480px (14 épocas) para elevar recall de frutos pequenos",
+      "status": "pending",
+      "details": "Treinar YOLOv8n e YOLO11n em agml_coffee_det com imgsz=480 e epochs=14 (comparando ganho de recall vs. baseline 320px), atualizar results/detection_results.json, figuras, artigo, apresentação e Colab."
+    },
+    {
+      "id": 2,
+      "title": "Experimento Cross-Dataset Generalization em doenças foliares (coffee_leaf_multi -> jmuben_leaf e rocole_leaf)",
+      "status": "pending",
+      "details": "Implementar src/exp_cross_dataset.py avaliando transferência zero-shot entre bases distintas de folhas de café (PdI-SVM vs. ResNet18), salvar results/cross_dataset_results.json e figura fig12_cross_dataset.png, e integrar no artigo/slides/Colab."
+    },
+    {
+      "id": 3,
+      "title": "Interpretabilidade Visual com Grad-CAM / Mapas de Saliência nas CNNs de folhas e frutos",
+      "status": "pending",
+      "details": "Implementar src/exp_gradcam.py gerando mapas de ativação Grad-CAM da ResNet18 sobre folhas com ferrugem/bicho-mineiro e cerejas (fig13_gradcam_cafe.png), integrando análise de interpretabilidade ao artigo, slides e notebook Colab."
+    },
+    {
+      "id": 4,
+      "title": "Refinar detecção DeCafIA em 480px (14 épocas) e análise por classe (roya, coco, minador)",
+      "status": "pending",
+      "details": "Treinar YOLOv8n e YOLO11n no DeCafIA em imgsz=480 / epochs=14, atualizar métricas por classe (AP50/classe), mosaicos qualitativos e documentos finais."
+    },
+    {
+      "id": 5,
+      "title": "Refinar segmentação de cerejas (224px, encoder layer4 parcialmente descongelado) e lesões foliares",
+      "status": "pending",
+      "details": "Executar fine-tuning parcial do último estágio do encoder na U-Net e FPN para elevar mIoU de 6 classes nas cerejas e Dice nas lesões foliares, atualizando figuras e documentos."
+    },
+    {
+      "id": 6,
+      "title": "Exportação ONNX e benchmark de latência para implantação mobile/edge + validação do notebook Colab",
+      "status": "pending",
+      "details": "Implementar src/export_onnx_bench.py exportando MobileNetV3, YOLOv8n e U-Net para ONNX (medindo tamanho em MB e latência), validar execução limpa do notebook Colab e gerar revisão final completa de artigo, slides e README."
+    },
+    {
+      "id": 7,
+      "title": "Revisão final de consistência, limpeza de artefatos e consolidação final da janela de 5h",
+      "status": "pending",
+      "details": "Verificar consistência de todos os números entre JSONs, figuras, artigo (.docx/.md), apresentação (.pptx), lista de processos e Colab; fazer merge final e encerrar rotina após 17h38."
+    }
+  ]
+}
