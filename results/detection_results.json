@@ -173,13 +173,13 @@
       "hf_id": "Project-AgML/coffee_detection",
       "short_title": "AgML Frutos por Maturação",
       "total_hf": 3254,
-      "n_used": 480,
+      "n_used": 640,
       "splits": {
-        "train": 336,
-        "val": 72,
-        "test": 72
+        "train": 448,
+        "val": 96,
+        "test": 96
       },
-      "total_boxes": 18308,
+      "total_boxes": 28423,
       "class_names": [
         "unripe",
         "ripening",
@@ -192,155 +192,185 @@
         "YOLOv8n": {
           "model": "yolov8n",
           "eval_split": "test",
-          "precision": 0.9728,
-          "recall": 0.2248,
-          "mAP50": 0.2352,
-          "mAP50_95": 0.1897,
+          "precision": 0.7603,
+          "recall": 0.2861,
+          "mAP50": 0.2787,
+          "mAP50_95": 0.2013,
           "per_class_ap50": {
-            "unripe": 0.013,
+            "unripe": 0.1851,
             "ripening": 0.0,
             "ripe": 0.0,
-            "coffee_tree": 0.9279
+            "coffee_tree": 0.9297
           },
-          "train_time_s": 246.88,
-          "infer_ms_per_img": 22.29,
-          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\agml_coffee_det_yolov8n\\weights\\best.pt",
+          "train_time_s": 792.34,
+          "infer_ms_per_img": 37.1,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\agml_coffee_det_480_yolov8n\\weights\\best.pt",
           "history": [
             {
               "epoch": 1,
-              "mAP50": 0.1972,
-              "mAP50_95": 0.1254,
-              "precision": 0.0118,
-              "recall": 0.2329
+              "mAP50": 0.1997,
+              "mAP50_95": 0.1362,
+              "precision": 0.009,
+              "recall": 0.2425
             },
             {
               "epoch": 2,
-              "mAP50": 0.104,
-              "mAP50_95": 0.0551,
-              "precision": 0.8712,
-              "recall": 0.0967
+              "mAP50": 0.2138,
+              "mAP50_95": 0.151,
+              "precision": 0.7953,
+              "recall": 0.2197
             },
             {
               "epoch": 3,
-              "mAP50": 0.1776,
-              "mAP50_95": 0.1077,
-              "precision": 0.9287,
-              "recall": 0.161
+              "mAP50": 0.2137,
+              "mAP50_95": 0.1616,
+              "precision": 0.7346,
+              "recall": 0.2134
             },
             {
               "epoch": 4,
-              "mAP50": 0.2281,
-              "mAP50_95": 0.1646,
-              "precision": 0.9648,
-              "recall": 0.2192
+              "mAP50": 0.2277,
+              "mAP50_95": 0.1617,
+              "precision": 0.735,
+              "recall": 0.228
             },
             {
               "epoch": 5,
-              "mAP50": 0.2316,
-              "mAP50_95": 0.1697,
-              "precision": 0.9686,
-              "recall": 0.2157
+              "mAP50": 0.2568,
+              "mAP50_95": 0.1892,
+              "precision": 0.7582,
+              "recall": 0.2607
             },
             {
               "epoch": 6,
-              "mAP50": 0.2328,
-              "mAP50_95": 0.1717,
-              "precision": 0.9647,
-              "recall": 0.2226
+              "mAP50": 0.2643,
+              "mAP50_95": 0.192,
+              "precision": 0.7787,
+              "recall": 0.2682
             },
             {
               "epoch": 7,
-              "mAP50": 0.2355,
-              "mAP50_95": 0.1811,
-              "precision": 0.9661,
-              "recall": 0.2226
+              "mAP50": 0.2694,
+              "mAP50_95": 0.1954,
+              "precision": 0.7908,
+              "recall": 0.2657
             },
             {
               "epoch": 8,
-              "mAP50": 0.2349,
-              "mAP50_95": 0.1893,
-              "precision": 0.9657,
-              "recall": 0.2157
+              "mAP50": 0.2764,
+              "mAP50_95": 0.1993,
+              "precision": 0.7895,
+              "recall": 0.2657
+            },
+            {
+              "epoch": 9,
+              "mAP50": 0.2736,
+              "mAP50_95": 0.196,
+              "precision": 0.7866,
+              "recall": 0.2667
+            },
+            {
+              "epoch": 10,
+              "mAP50": 0.2774,
+              "mAP50_95": 0.2041,
+              "precision": 0.7818,
+              "recall": 0.2733
             }
           ]
         },
         "YOLO11n": {
           "model": "yolo11n",
           "eval_split": "test",
-          "precision": 0.9826,
-          "recall": 0.2283,
-          "mAP50": 0.2342,
-          "mAP50_95": 0.1793,
+          "precision": 0.8096,
+          "recall": 0.2648,
+          "mAP50": 0.2782,
+          "mAP50_95": 0.2003,
           "per_class_ap50": {
-            "unripe": 0.0162,
+            "unripe": 0.193,
             "ripening": 0.0,
             "ripe": 0.0,
-            "coffee_tree": 0.9206
+            "coffee_tree": 0.9199
           },
-          "train_time_s": 227.25,
-          "infer_ms_per_img": 17.63,
-          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\agml_coffee_det_yolo11n\\weights\\best.pt",
+          "train_time_s": 827.37,
+          "infer_ms_per_img": 37.8,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\agml_coffee_det_480_yolo11n\\weights\\best.pt",
           "history": [
             {
               "epoch": 1,
-              "mAP50": 0.1976,
-              "mAP50_95": 0.1384,
-              "precision": 0.0101,
-              "recall": 0.2329
+              "mAP50": 0.1961,
+              "mAP50_95": 0.0996,
+              "precision": 0.0047,
+              "recall": 0.25
             },
             {
               "epoch": 2,
-              "mAP50": 0.1652,
-              "mAP50_95": 0.0856,
-              "precision": 0.0097,
-              "recall": 0.2432
+              "mAP50": 0.191,
+              "mAP50_95": 0.112,
+              "precision": 0.9844,
+              "recall": 0.0773
             },
             {
               "epoch": 3,
-              "mAP50": 0.1259,
-              "mAP50_95": 0.0549,
-              "precision": 0.8802,
-              "recall": 0.0548
+              "mAP50": 0.2202,
+              "mAP50_95": 0.1518,
+              "precision": 0.9704,
+              "recall": 0.1919
             },
             {
               "epoch": 4,
-              "mAP50": 0.2122,
-              "mAP50_95": 0.1478,
-              "precision": 0.9613,
-              "recall": 0.1849
+              "mAP50": 0.2434,
+              "mAP50_95": 0.1738,
+              "precision": 0.8604,
+              "recall": 0.2284
             },
             {
               "epoch": 5,
-              "mAP50": 0.2336,
-              "mAP50_95": 0.1597,
-              "precision": 0.9686,
-              "recall": 0.2123
+              "mAP50": 0.2588,
+              "mAP50_95": 0.1865,
+              "precision": 0.782,
+              "recall": 0.2567
             },
             {
               "epoch": 6,
-              "mAP50": 0.2324,
-              "mAP50_95": 0.1676,
-              "precision": 0.9743,
-              "recall": 0.2123
+              "mAP50": 0.2695,
+              "mAP50_95": 0.1894,
+              "precision": 0.7792,
+              "recall": 0.273
             },
             {
               "epoch": 7,
-              "mAP50": 0.2362,
-              "mAP50_95": 0.1778,
-              "precision": 0.9728,
-              "recall": 0.2248
+              "mAP50": 0.2701,
+              "mAP50_95": 0.1953,
+              "precision": 0.7808,
+              "recall": 0.2842
             },
             {
               "epoch": 8,
-              "mAP50": 0.2408,
-              "mAP50_95": 0.184,
-              "precision": 0.8644,
-              "recall": 0.2297
+              "mAP50": 0.2736,
+              "mAP50_95": 0.1935,
+              "precision": 0.7781,
+              "recall": 0.2863
+            },
+            {
+              "epoch": 9,
+              "mAP50": 0.282,
+              "mAP50_95": 0.1901,
+              "precision": 0.7804,
+              "recall": 0.2827
+            },
+            {
+              "epoch": 10,
+              "mAP50": 0.2826,
+              "mAP50_95": 0.2031,
+              "precision": 0.8038,
+              "recall": 0.2805
             }
           ]
         }
       },
-      "showcase_figure": "fig08_deteccao_agml_coffee_det.png"
+      "showcase_figure": "fig08_deteccao_agml_coffee_det.png",
+      "imgsz": 480,
+      "epochs": 10
     },
     "br_rust_miner_det": {
       "hf_id": "InriaXagriscienceFM/arabica_coffee_rust_and_leaf_miner_in_coffee_crop_coffe_dete",
@@ -519,6 +549,52 @@
       "mAP50_95": 0.4194,
       "precision": 0.7126,
       "recall": 0.562
+    }
+  },
+  "ablation_agml_resolution": {
+    "baseline_320px": {
+      "YOLOv8n": {
+        "mAP50": 0.2352,
+        "mAP50_95": 0.1897,
+        "precision": 0.9728,
+        "recall": 0.2248,
+        "infer_ms_per_img": 22.29
+      },
+      "YOLO11n": {
+        "mAP50": 0.2342,
+        "mAP50_95": 0.1793,
+        "precision": 0.9826,
+        "recall": 0.2283,
+        "infer_ms_per_img": 17.63
+      }
+    },
+    "refined_480px": {
+      "YOLOv8n": {
+        "mAP50": 0.2787,
+        "mAP50_95": 0.2013,
+        "precision": 0.7603,
+        "recall": 0.2861,
+        "infer_ms_per_img": 37.1,
+        "per_class_ap50": {
+          "unripe": 0.1851,
+          "ripening": 0.0,
+          "ripe": 0.0,
+          "coffee_tree": 0.9297
+        }
+      },
+      "YOLO11n": {
+        "mAP50": 0.2782,
+        "mAP50_95": 0.2003,
+        "precision": 0.8096,
+        "recall": 0.2648,
+        "infer_ms_per_img": 37.8,
+        "per_class_ap50": {
+          "unripe": 0.193,
+          "ripening": 0.0,
+          "ripe": 0.0,
+          "coffee_tree": 0.9199
+        }
+      }
     }
   }
 }

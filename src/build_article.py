@@ -137,6 +137,26 @@ def build_article() -> tuple[Path, Path]:
     mean_v8 = float(np.mean([d["models"]["YOLOv8n"]["mAP50"] for d in det_ds.values()])) if det_ds else 0.0
     mean_v11 = float(np.mean([d["models"]["YOLO11n"]["mAP50"] for d in det_ds.values()])) if det_ds else 0.0
     det_clahe = det_res.get("ablation_clahe_decafia", {})
+    det_res_abl = det_res.get("ablation_agml_resolution", {})
+    agml_res_note = ""
+    if det_res_abl:
+        b320 = det_res_abl["baseline_320px"]
+        r480 = det_res_abl["refined_480px"]
+        agml_res_note = (
+            f"\n\n**Ablação de Resolução em Frutos Pequenos (AgML — Sessão 1):** no baseline a 320px (8 épocas, 480 imgs), "
+            f"o YOLOv8n/YOLO11n obteve mAP@50 de {_fmt_pct(b320['YOLOv8n']['mAP50'])}/{_fmt_pct(b320['YOLO11n']['mAP50'])} "
+            f"com alta precisão ({_fmt_pct(b320['YOLOv8n']['precision'])}/{_fmt_pct(b320['YOLO11n']['precision'])}) mas revocação "
+            f"limitada ({_fmt_pct(b320['YOLOv8n']['recall'])}/{_fmt_pct(b320['YOLO11n']['recall'])}) pelo encolhimento dos frutos. "
+            f"Ao elevar para **480px (10 épocas, 640 imgs)**, o desempenho avançou para mAP@50 de "
+            f"**{_fmt_pct(r480['YOLOv8n']['mAP50'])}** (YOLOv8n, recall {_fmt_pct(r480['YOLOv8n']['recall'])}) e "
+            f"**{_fmt_pct(r480['YOLO11n']['mAP50'])}** (YOLO11n, recall {_fmt_pct(r480['YOLO11n']['recall'])})."
+        )
+        if "refined_480px_clahe_yolov8n" in det_res_abl:
+            cl480 = det_res_abl["refined_480px_clahe_yolov8n"]
+            agml_res_note += (
+                f" Com pré-processamento CLAHE em 480px, o YOLOv8n registrou mAP@50 de {_fmt_pct(cl480['mAP50'])} "
+                f"e recall de {_fmt_pct(cl480['recall'])}."
+            )
 
     ch_seg = seg_ds["cherry_maturity_seg"]["models"]
     lf_seg = seg_ds["leaf_lesion_seg"]["models"]
@@ -407,7 +427,9 @@ A Tabela a seguir apresenta o desempenho de **YOLOv8n** e **YOLO11n** nos três 
 
 ![Comparativo YOLOv8n vs YOLO11n](../results/figures/fig07_deteccao_comparativo_yolo.png)
 
-Na inspeção qualitativa (`fig08_*`), nota-se que ambos os detectores compactos localizam bem lesões e frutos em primeiro plano com latência viável para processamento em campo em CPU, enquanto objetos muito pequenos, parcialmente ocluídos por folhagem densa ou em desfoque de fundo concentram a maior parte dos falsos negativos (explicando a diferença esperada entre `mAP@50` e `mAP@50-95` em {DET_EPOCHS} épocas de treinamento).
+Na inspeção qualitativa (`fig08_*`), nota-se que ambos os detectores compactos localizam bem lesões e frutos em primeiro plano com latência viável para processamento em campo em CPU, enquanto objetos muito pequenos, parcialmente ocluídos por folhagem densa ou em desfoque de fundo concentram a maior parte dos falsos negativos (explicando a diferença esperada entre `mAP@50` e `mAP@50-95` em {DET_EPOCHS} épocas de treinamento).{agml_res_note}
+
+{"![Ablação de Resolução 320px vs 480px](../results/figures/fig07b_agml_resolucao_320_vs_480.png)" if (FIGURES_DIR / "fig07b_agml_resolucao_320_vs_480.png").exists() else ""}
 
 ![Detecção Real — DeCafIA](../results/figures/fig08_deteccao_decafia_leaf_det.png)
 
@@ -596,6 +618,9 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
     )
     _add_styled_table(doc, det_headers, det_rows)
     _add_figure(doc, FIGURES_DIR / "fig07_deteccao_comparativo_yolo.png", "Figura 7 — Comparativo de mAP@50 e mAP@50-95 entre YOLOv8n e YOLO11n nos três datasets de detecção em café.")
+    if agml_res_note:
+        add_body(agml_res_note.replace("**", "").strip())
+        _add_figure(doc, FIGURES_DIR / "fig07b_agml_resolucao_320_vs_480.png", "Figura 7b — Ablação de resolução espacial (320px vs. 480px) e AP@50 por estágio de maturação na detecção de frutos de café (AgML).")
     _add_figure(doc, FIGURES_DIR / "fig08_deteccao_decafia_leaf_det.png", "Figura 8 — Exemplos qualitativos reais (Ground Truth vs. Predição YOLO) na detecção de doenças foliares em campo (DeCafIA).")
 
     add_heading_styled("4.4 Segmentação Semântica e Severidade Foliar (2 Datasets)", 2)

@@ -8,7 +8,7 @@
 
 ## Resumo
 
-A cafeicultura exige monitoramento contínuo da fitossanidade foliar, do ponto de maturação dos frutos e da qualidade e torra dos grãos. Este trabalho apresenta a implementação ponta a ponta, a lista estruturada de processos e a avaliação comparativa entre métodos clássicos de Processamento de Imagens (PdI) e arquiteturas de Aprendizado Profundo cobrindo os três pilares da visão computacional — classificação, detecção de objetos e segmentação semântica — a partir de um levantamento sistemático de todos os datasets públicos viáveis de café no Hugging Face Hub (18 repositórios catalogados; 12 executados experimentalmente). Na classificação (7 datasets), comparamos um vetor clássico de 118 atributos de PdI (RGB, HSV, CIELAB, LBP, gradientes e índices agronômicos ExG/ExR/NGRDI/VARI) associado a Random Forest (F1-Macro médio de 85.3%) e SVM-RBF (86.5%) contra redes pré-treinadas MobileNetV3-Small (82.2%) e ResNet18 (85.3%). Na detecção de objetos (3 datasets de campo), comparamos YOLOv8n (mAP@50 médio de 59.7%) e YOLO11n (58.0%), incluindo saneamento real de rótulos ruidosos e ablação com CLAHE em CIELAB. Na segmentação (2 datasets), contrastamos PdI clássico (CIELAB + Otsu + morfologia) com U-Net (MobileNetV2) e FPN (ResNet18) na maturação de cerejas em 6 classes (mIoU de 46.0% e 47.1%) e na segmentação de lesões foliares com cálculo de severidade (erro médio absoluto reduzido de 0.26 p.p. no PdI clássico para 0.22 p.p. com Deep Learning). Os resultados demonstram a complementaridade entre interpretabilidade e baixa latência do PdI clássico e a superioridade semântica de redes profundas em condições reais de lavoura.
+A cafeicultura exige monitoramento contínuo da fitossanidade foliar, do ponto de maturação dos frutos e da qualidade e torra dos grãos. Este trabalho apresenta a implementação ponta a ponta, a lista estruturada de processos e a avaliação comparativa entre métodos clássicos de Processamento de Imagens (PdI) e arquiteturas de Aprendizado Profundo cobrindo os três pilares da visão computacional — classificação, detecção de objetos e segmentação semântica — a partir de um levantamento sistemático de todos os datasets públicos viáveis de café no Hugging Face Hub (18 repositórios catalogados; 12 executados experimentalmente). Na classificação (7 datasets), comparamos um vetor clássico de 118 atributos de PdI (RGB, HSV, CIELAB, LBP, gradientes e índices agronômicos ExG/ExR/NGRDI/VARI) associado a Random Forest (F1-Macro médio de 85.3%) e SVM-RBF (86.5%) contra redes pré-treinadas MobileNetV3-Small (82.2%) e ResNet18 (85.3%). Na detecção de objetos (3 datasets de campo), comparamos YOLOv8n (mAP@50 médio de 61.1%) e YOLO11n (59.4%), incluindo saneamento real de rótulos ruidosos e ablação com CLAHE em CIELAB. Na segmentação (2 datasets), contrastamos PdI clássico (CIELAB + Otsu + morfologia) com U-Net (MobileNetV2) e FPN (ResNet18) na maturação de cerejas em 6 classes (mIoU de 46.0% e 47.1%) e na segmentação de lesões foliares com cálculo de severidade (erro médio absoluto reduzido de 0.26 p.p. no PdI clássico para 0.22 p.p. com Deep Learning). Os resultados demonstram a complementaridade entre interpretabilidade e baixa latência do PdI clássico e a superioridade semântica de redes profundas em condições reais de lavoura.
 
 **Palavras-chave:** Processamento de Imagens, Visão Computacional, Cafeicultura de Precisão, Classificação, Detecção de Objetos, Segmentação Semântica, Hugging Face, Transfer Learning, YOLO, U-Net.
 
@@ -115,12 +115,16 @@ A Tabela a seguir apresenta o desempenho de **YOLOv8n** e **YOLO11n** nos três 
 | Dataset | Imgs (Caixas) | Classes | YOLOv8n mAP@50 | YOLOv8n mAP50-95 | YOLO11n mAP@50 | YOLO11n mAP50-95 | Latência v8/v11 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DeCafIA (Doenças em Campo) | 335 (3542) | 3 | 60.7% | 42.3% | 56.1% | 39.0% | 17.8 / 17.8 ms |
-| AgML Frutos por Maturação | 480 (18308) | 5 | 23.5% | 19.0% | 23.4% | 17.9% | 22.3 / 17.6 ms |
+| AgML Frutos por Maturação | 640 (28423) | 5 | 27.9% | 20.1% | 27.8% | 20.0% | 37.1 / 37.8 ms |
 | Lavoura BR (Ferrugem/Mineiro) | 260 (1263) | 2 | 94.8% | 71.6% | 94.3% | 72.8% | 13.5 / 13.5 ms |
 
 ![Comparativo YOLOv8n vs YOLO11n](../results/figures/fig07_deteccao_comparativo_yolo.png)
 
 Na inspeção qualitativa (`fig08_*`), nota-se que ambos os detectores compactos localizam bem lesões e frutos em primeiro plano com latência viável para processamento em campo em CPU, enquanto objetos muito pequenos, parcialmente ocluídos por folhagem densa ou em desfoque de fundo concentram a maior parte dos falsos negativos (explicando a diferença esperada entre `mAP@50` e `mAP@50-95` em 8 épocas de treinamento).
+
+**Ablação de Resolução em Frutos Pequenos (AgML — Sessão 1):** no baseline a 320px (8 épocas, 480 imgs), o YOLOv8n/YOLO11n obteve mAP@50 de 23.5%/23.4% com alta precisão (97.3%/98.3%) mas revocação limitada (22.5%/22.8%) pelo encolhimento dos frutos. Ao elevar para **480px (10 épocas, 640 imgs)**, o desempenho avançou para mAP@50 de **27.9%** (YOLOv8n, recall 28.6%) e **27.8%** (YOLO11n, recall 26.5%).
+
+![Ablação de Resolução 320px vs 480px](../results/figures/fig07b_agml_resolucao_320_vs_480.png)
 
 ![Detecção Real — DeCafIA](../results/figures/fig08_deteccao_decafia_leaf_det.png)
 
