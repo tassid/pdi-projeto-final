@@ -1,51 +1,75 @@
 {
   "repo": "tassid/pdi-projeto-final",
   "project_dir": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto",
-  "window_start": "2026-12-11T12:38:00-03:00",
-  "window_end": "2026-12-11T17:38:00-03:00",
-  "interval_minutes": 40,
+  "window_start": "2026-12-11T12:48:00-03:00",
+  "window_end": "2026-12-11T17:48:00-03:00",
+  "interval_minutes": 30,
+  "min_session_minutes": 20,
+  "target_session_minutes": 24,
+  "auto_push_and_merge_approved": true,
   "cycles": [
     {
       "id": 1,
-      "title": "Refinar detecção AgML Frutos em resolução 480px (14 épocas) para elevar recall de frutos pequenos",
-      "status": "pending",
-      "details": "Treinar YOLOv8n e YOLO11n em agml_coffee_det com imgsz=480 e epochs=14 (comparando ganho de recall vs. baseline 320px), atualizar results/detection_results.json, figuras, artigo, apresentação e Colab."
+      "title": "Detecção AgML Frutos em alta resolução (480px, 10 épocas, 640 imgs) — YOLOv8n vs. YOLO11n + análise de recall por classe",
+      "status": "done",
+      "completed_at": "2026-12-11T13:17:23-03:00",
+      "duration_min": 27.6,
+      "summary": "640 imgs (28.423 caixas) em 480px x 10 épocas: YOLOv8n mAP@50 23,5% -> 27,9% (+4,4 p.p.) e Recall 22,5% -> 28,6% (+6,1 p.p.); YOLO11n mAP@50 23,4% -> 27,8% (+4,4 p.p.) e mAP50-95 17,9% -> 20,0% (+2,1 p.p.). Nova figura fig07b_agml_resolucao_320_vs_480.png e slide dedicado.",
+      "details": "Expandir agml_coffee_det para 640 imagens e treinar YOLOv8n e YOLO11n em imgsz=480 por 10 épocas para corrigir o gargalo de frutos pequenos (baseline 320px: mAP50 23,5% / recall 22,5%), gerando comparação direta 320px vs. 480px e mosaico atualizado."
     },
     {
       "id": 2,
-      "title": "Experimento Cross-Dataset Generalization em doenças foliares (coffee_leaf_multi -> jmuben_leaf e rocole_leaf)",
+      "title": "Detecção DeCafIA em alta resolução (480px, 14 épocas, dataset ampliado) + CLAHE 480px + AP50 por classe",
       "status": "pending",
-      "details": "Implementar src/exp_cross_dataset.py avaliando transferência zero-shot entre bases distintas de folhas de café (PdI-SVM vs. ResNet18), salvar results/cross_dataset_results.json e figura fig12_cross_dataset.png, e integrar no artigo/slides/Colab."
+      "details": "Ampliar amostra do DeCafIA (até 650 imgs) e treinar YOLOv8n, YOLO11n e YOLOv8n+CLAHE em imgsz=480 por 14 épocas; analisar AP50 por classe (roya, coco, minador) e atualizar figuras/artigo/slides."
     },
     {
       "id": 3,
-      "title": "Interpretabilidade Visual com Grad-CAM / Mapas de Saliência nas CNNs de folhas e frutos",
+      "title": "Classificação Deep Learning avançada (192px, 12 épocas, EfficientNet-B0 + ResNet18 + Ensemble PdI+CNN) nas bases de campo",
       "status": "pending",
-      "details": "Implementar src/exp_gradcam.py gerando mapas de ativação Grad-CAM da ResNet18 sobre folhas com ferrugem/bicho-mineiro e cerejas (fig13_gradcam_cafe.png), integrando análise de interpretabilidade ao artigo, slides e notebook Colab."
+      "details": "Treinar EfficientNet-B0 e ResNet18 estendido (192x192, 12 épocas) + Ensemble (PdI-SVM + CNN) em rocole_leaf, coffee_leaf_multi, rust_multispec e bean_quality; registrar ganhos reais em results/classification_refined.json e nova figura."
     },
     {
       "id": 4,
-      "title": "Refinar detecção DeCafIA em 480px (14 épocas) e análise por classe (roya, coco, minador)",
+      "title": "Experimento Cross-Dataset Generalization (Zero-Shot entre bases de folhas: coffee_leaf_multi <-> jmuben_leaf <-> rocole_leaf)",
       "status": "pending",
-      "details": "Treinar YOLOv8n e YOLO11n no DeCafIA em imgsz=480 / epochs=14, atualizar métricas por classe (AP50/classe), mosaicos qualitativos e documentos finais."
+      "details": "Implementar src/exp_cross_dataset.py avaliando transferência de domínio real entre datasets distintos de doenças foliares de café (PdI-SVM vs. MobileNetV3 vs. ResNet18), salvar results/cross_dataset_results.json e fig12_cross_dataset.png e integrar no artigo/slides/Colab."
     },
     {
       "id": 5,
-      "title": "Refinar segmentação de cerejas (224px, encoder layer4 parcialmente descongelado) e lesões foliares",
+      "title": "Interpretabilidade Visual (Grad-CAM na ResNet18) + Importância de Atributos de PdI (Permutation Importance)",
       "status": "pending",
-      "details": "Executar fine-tuning parcial do último estágio do encoder na U-Net e FPN para elevar mIoU de 6 classes nas cerejas e Dice nas lesões foliares, atualizando figuras e documentos."
+      "details": "Implementar src/exp_gradcam.py gerando mapas de calor Grad-CAM reais em folhas (ferrugem, bicho-mineiro, phoma) e cerejas + ranking das Top-20 features de PdI (fig13_gradcam_e_importancia_pdi.png), integrando ao artigo, slides e Colab."
     },
     {
       "id": 6,
-      "title": "Exportação ONNX e benchmark de latência para implantação mobile/edge + validação do notebook Colab",
+      "title": "Segmentação avançada de Cerejas 6 classes (224px, 14 épocas, encoder parcialmente descongelado + DeepLabV3+)",
       "status": "pending",
-      "details": "Implementar src/export_onnx_bench.py exportando MobileNetV3, YOLOv8n e U-Net para ONNX (medindo tamanho em MB e latência), validar execução limpa do notebook Colab e gerar revisão final completa de artigo, slides e README."
+      "details": "Treinar U-Net (MobileNetV2), FPN (ResNet18) e DeepLabV3+ (ResNet18) em 224x224 com descongelamento do último bloco do encoder e pesos por classe para elevar mIoU de 6 classes acima do baseline (47,1%)."
     },
     {
       "id": 7,
-      "title": "Revisão final de consistência, limpeza de artefatos e consolidação final da janela de 5h",
+      "title": "Segmentação avançada de Lesões Foliares (288px, crop focado na folha, U-Net++ + curva Severidade Real vs. Estimada)",
       "status": "pending",
-      "details": "Verificar consistência de todos os números entre JSONs, figuras, artigo (.docx/.md), apresentação (.pptx), lista de processos e Colab; fazer merge final e encerrar rotina após 17h38."
+      "details": "Treinar U-Net e U-Net++ em 288x288 com recorte automático da folha (PdI pré-crop) + Focal/DiceLoss; calcular R² e correlação de Pearson da severidade foliar estimada vs. real e gerar fig14_severidade_regressao.png."
+    },
+    {
+      "id": 8,
+      "title": "Lavoura Brasileira (br_rust_miner_det) ampliada (450 imgs, 480px, 14 épocas) + Curvas Precision-Recall e F1-Confiança",
+      "status": "pending",
+      "details": "Expandir br_rust_miner_det para 450 imagens em 480px (YOLOv8n vs. YOLO11n) e gerar curvas Precision-Recall e F1 por limiar de confiança nos 3 datasets de detecção (fig15_curvas_pr_deteccao.png)."
+    },
+    {
+      "id": 9,
+      "title": "Produção Edge/Mobile: Exportação ONNX + Benchmark de Tamanho, Latência e FPS (PyTorch vs. ONNX) para os 3 pilares",
+      "status": "pending",
+      "details": "Implementar src/export_onnx_bench.py exportando MobileNetV3, ResNet18, YOLOv8n, YOLO11n e U-Net para ONNX, medindo tamanho em MB, FPS e latência comparativa (fig16_producao_onnx_edge.png), com seção de arquitetura mobile no artigo e slides."
+    },
+    {
+      "id": 10,
+      "title": "Validação executável do Colab + Publicação da GitHub Page (docs/index.html) + Auditoria final e encerramento 5h",
+      "status": "pending",
+      "details": "Executar teste real do Cafe_PdI_Colab_Demo.ipynb, construir e publicar a GitHub Page interativa em docs/index.html (via src/build_gh_pages.py + ativação do GitHub Pages em tassid/pdi-projeto-final -> https://tassid.github.io/pdi-projeto-final/) mostrando todos os resultados finais, gráficos, tabelas, link 1-clique do Colab e downloads de artigo/slides, revisar consistência 100%, fazer PR+merge final e pausar rotina."
     }
   ]
 }

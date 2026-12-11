@@ -40,6 +40,11 @@ def _set_slide_bg(slide, color: RGBColor) -> None:
 
 
 def _add_header(slide, title: str, subtitle: str = "", page_num: int = 0) -> None:
+    # Calcula número real do slide automaticamente quando disponível
+    try:
+        actual_num = list(slide.part.package.presentation_part.presentation.slides).index(slide) + 1
+    except Exception:
+        actual_num = page_num
     # Faixa superior fina
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.14))
     bar.fill.solid()
@@ -72,7 +77,7 @@ def _add_header(slide, title: str, subtitle: str = "", page_num: int = 0) -> Non
     ftf.margin_left = ftf.margin_top = ftf.margin_right = ftf.margin_bottom = 0
     fp = ftf.paragraphs[0]
     fr = fp.add_run()
-    fr.text = f"Processamento de Imagens (PdI) — Cadeia Produtiva do Café (Hugging Face Hub)   |   Slide {page_num}"
+    fr.text = f"Processamento de Imagens (PdI) — Cadeia Produtiva do Café (Hugging Face Hub)   |   Slide {actual_num}"
     fr.font.name = "Calibri"
     fr.font.size = Pt(9.5)
     fr.font.color.rgb = C_MUTED
@@ -476,6 +481,14 @@ def build_presentation() -> Path:
     _add_header(s12, "Detecção de Objetos — Inspeção Qualitativa Real", "Ground Truth (topo) vs. Predição YOLO (base) em doenças foliares (DeCafIA) e frutos de café", 12)
     _add_picture_fit(s12, FIGURES_DIR / "fig08_deteccao_decafia_leaf_det.png", 0.35, 1.08, 6.25, 5.85)
     _add_picture_fit(s12, FIGURES_DIR / "fig08_deteccao_agml_coffee_det.png", 6.72, 1.08, 6.25, 5.85)
+
+    # Slide extra condicional: Ablação de Resolução 320px vs 480px (Sessão 1)
+    fig_res_480 = FIGURES_DIR / "fig07b_agml_resolucao_320_vs_480.png"
+    if fig_res_480.exists():
+        s12b = prs.slides.add_slide(blank)
+        _set_slide_bg(s12b, C_WHITE)
+        _add_header(s12b, "Refinamento em Alta Resolução — Frutos Pequenos (320px → 480px)", "Impacto da escala espacial sobre mAP@50, revocação e desempenho por estágio de maturação (AgML)", 13)
+        _add_picture_fit(s12b, fig_res_480, 0.45, 1.08, 12.4, 5.85)
 
     # =========================================================================
     # SLIDE 13: PILAR 3 — SEGMENTAÇÃO SEMÂNTICA E SEVERIDADE
