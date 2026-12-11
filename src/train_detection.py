@@ -215,6 +215,7 @@ def render_detection_showcase(
     class_names: List[str],
     out_file: Path,
     n_samples: int = 4,
+    imgsz: int = DET_IMG_SIZE,
 ) -> Optional[Path]:
     """Salva mosaico visual comparando Ground Truth (topo) vs. Predições YOLO (base)."""
     import matplotlib.pyplot as plt
@@ -268,7 +269,7 @@ def render_detection_showcase(
         axes[0, col].axis("off")
 
         # Linha 1: Predição YOLO
-        pred_res = model.predict(source=str(img_p), imgsz=DET_IMG_SIZE, conf=0.25, device="cpu", verbose=False)[0]
+        pred_res = model.predict(source=str(img_p), imgsz=imgsz, conf=0.25, device="cpu", verbose=False)[0]
         pred_vis = rgb.copy()
         if pred_res.boxes is not None:
             for b in pred_res.boxes:

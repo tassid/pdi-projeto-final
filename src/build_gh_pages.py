@@ -113,6 +113,7 @@ def build_gh_pages() -> Path:
         "fig06_classificacao_tradeoff_latencia.png": "Trade-off: F1-Macro vs. Latência em CPU",
         "fig07_deteccao_comparativo_yolo.png": "Detecção de Objetos: YOLOv8n vs. YOLO11n",
         "fig07b_agml_resolucao_320_vs_480.png": "Refinamento em Alta Resolução (320px vs. 480px — AgML)",
+        "fig07c_decafia_480_clahe_por_classe.png": "Refinamento DeCafIA 480px + CLAHE e AP@50 por Doença",
         "fig08_deteccao_decafia_leaf_det.png": "Inspeção Qualitativa — DeCafIA (Doenças em Campo)",
         "fig08_deteccao_agml_coffee_det.png": "Inspeção Qualitativa — AgML Frutos por Maturação",
         "fig08_deteccao_br_rust_miner_det.png": "Inspeção Qualitativa — Lavoura BR (Ferrugem & Bicho-Mineiro)",

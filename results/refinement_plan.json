@@ -19,8 +19,11 @@
     },
     {
       "id": 2,
-      "title": "Detecção DeCafIA em alta resolução (480px, 14 épocas, dataset ampliado) + CLAHE 480px + AP50 por classe",
-      "status": "pending",
+      "title": "Detecção DeCafIA em alta resolução (480px, progressivo 320→480px, 550 imgs / 100% teste oficial) + CLAHE 480px + AP50 por classe",
+      "status": "done",
+      "completed_at": "2026-12-11T13:46:00-03:00",
+      "duration_min": 25.3,
+      "summary": "550 imgs anotadas (5.761 caixas; 100% do teste oficial = 182 imgs) em 320px→480px (7+4 ép. pareadas): YOLOv8n mAP@50 60,7% -> 79,2% (+18,5 p.p.; +16,3 p.p. pareado), mAP@50-95 42,3% -> 57,9% (+15,6 p.p.), Recall 52,8% -> 70,9%; YOLO11n mAP@50 56,1% -> 79,0% (+22,9 p.p.); YOLOv8n+CLAHE 62,3% -> 78,8% com melhor AP@50 em roya (ferrugem: 34,6% -> 63,1%, +28,5 p.p.). Nova figura fig07c_decafia_480_clahe_por_classe.png, mosaico fig08 atualizado em 480px e slide dedicado.",
       "details": "Ampliar amostra do DeCafIA (até 650 imgs) e treinar YOLOv8n, YOLO11n e YOLOv8n+CLAHE em imgsz=480 por 14 épocas; analisar AP50 por classe (roya, coco, minador) e atualizar figuras/artigo/slides."
     },
     {
