@@ -38,7 +38,10 @@
     {
       "id": 4,
       "title": "Experimento Cross-Dataset Generalization (Zero-Shot entre bases de folhas: coffee_leaf_multi <-> jmuben_leaf <-> rocole_leaf)",
-      "status": "pending",
+      "status": "done",
+      "completed_at": "2026-12-11T15:19:00-03:00",
+      "duration_min": 28.7,
+      "summary": "Avaliação Zero-Shot completa entre 3 domínios foliares independentes (Doenças Foliares Arábica, JMuBEN Arábica e RoCoLe Robusta): na matriz 3x3 (Sadia vs. Ferrugem), ResNet18+DomainAug liderou o Zero-Shot com 61,7% de F1-Macro médio (retenção 68,8%, +11,9 p.p. sobre ResNet18 puro 49,8% e +23,5 p.p. sobre PdI-SVM 38,2%); CLAHE+GrayWorld elevou PdI-SVM de 38,2% para 42,3% (+26,1 p.p. em Doenças->JMuBEN). Em LODO Multi-Source (2 origens -> 3º domínio), MobileNetV3 (58,8%, +11,7 p.p. vs. 1 origem) e ResNet18+DomainAug (58,7%; 76,0% em RoCoLe) lideraram. Na transferência interespécies 3-cls (Arábica<->Robusta), ResNet18+DomainAug atingiu 55,4% (retenção 87,6%, vs. 31,0% PdI-SVM). Nos checkpoints 192px da Sessão 3, ResNet18-192 generalizou drasticamente melhor que EfficientNet-B0-192 (52,1% vs. 16,1% em 4-cls Doenças->JMuBEN; 89,6% vs. 23,8% em 2-cls). Com adaptação Few-Shot sobre embeddings ResNet18+DomainAug, F1 médio saltou de 61,7% (0-shot) para 73,9% (5 fotos/cls), 80,8% (10 fotos/cls) e 83,0% (20 fotos/cls, vs. 74,8% PdI-118). Novas figuras fig12_cross_dataset.png e fig12b_domain_shift_diagnostico.png, JSON e seções/slides dedicados.",
       "details": "Implementar src/exp_cross_dataset.py avaliando transferência de domínio real entre datasets distintos de doenças foliares de café (PdI-SVM vs. MobileNetV3 vs. ResNet18), salvar results/cross_dataset_results.json e fig12_cross_dataset.png e integrar no artigo/slides/Colab."
     },
     {

@@ -16,22 +16,31 @@ cafe_pdi_projeto/
 │   ├── catalog.py                  # Inventário sistemático dos 17 datasets públicos de café no HF
 │   ├── data_loader.py              # Ingestão padronizada, limpeza de rótulos e split sem vazamento
 │   ├── pdi_features.py             # PdI clássico: CLAHE (CIELAB), HSV/Lab, LBP, Sobel, ExG/VARI, Otsu/Morfologia
-│   ├── train_classification.py     # Benchmark em 8 datasets: PdI-RF, PdI-SVM, MobileNetV3, ResNet18 + ablações
+│   ├── train_classification.py     # Benchmark em 7 datasets: PdI-RF, PdI-SVM, MobileNetV3, ResNet18 + ablações
 │   ├── train_detection.py          # Benchmark em 3 datasets: YOLOv8n vs. YOLO11n + ablação CLAHE
 │   ├── train_segmentation.py       # Benchmark em 2 datasets: PdI Clássico vs. U-Net vs. FPN + severidade foliar
+│   ├── exp_session1_agml_480.py    # Sessão 1: Detecção AgML frutos em alta resolução (480px, 640 imgs)
+│   ├── exp_session2_decafia_480.py # Sessão 2: Detecção DeCafIA progressivo 320→480px + CLAHE + AP50/classe
+│   ├── exp_session3_classification_192.py # Sessão 3: Classificação 192px (EfficientNet-B0, ResNet18, Ensemble PdI+CNN)
+│   ├── exp_cross_dataset.py        # Sessão 4: Generalização Cross-Dataset (Zero-Shot, Multi-Source LODO e Few-Shot)
 │   ├── visualize.py                # Figuras de alta resolução (240 DPI) geradas dos resultados reais
 │   ├── run_all.py                  # Orquestrador ponta a ponta via CLI
 │   ├── build_process_list.py       # Gera a lista de processos consolidada com métricas reais
-│   ├── build_notebook.py           # Gera o Jupyter Notebook reproduzível
+│   ├── build_notebook.py           # Gera os Jupyter Notebooks (local e Google Colab autocontido)
 │   ├── build_article.py            # Gera o artigo técnico-acadêmico (.md e .docx) estilo SBC/IEEE
-│   └── build_presentation.py       # Gera a apresentação PowerPoint (.pptx) com gráficos reais
+│   ├── build_presentation.py       # Gera a apresentação PowerPoint (.pptx) com gráficos reais
+│   └── build_gh_pages.py           # Gera a GitHub Page interativa (docs/index.html)
 ├── notebooks/
-│   └── cafe_pdi_pipeline_completo.ipynb
+│   ├── cafe_pdi_pipeline_completo.ipynb
+│   └── Cafe_PdI_Colab_Demo.ipynb
 ├── results/
 │   ├── catalog_datasets.json
 │   ├── classification_results.json
+│   ├── classification_refined.json
+│   ├── cross_dataset_results.json
 │   ├── detection_results.json
 │   ├── segmentation_results.json
+│   ├── refinement_plan.json
 │   └── figures/                    # Gráficos, matrizes de confusão e mosaicos qualitativos reais
 └── deliverables/
     ├── Artigo_Visao_Computacional_Cafe_PdI.docx

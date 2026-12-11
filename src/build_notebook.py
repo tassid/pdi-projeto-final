@@ -130,6 +130,33 @@ def build_local_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "display(Image(filename=str(FIGS / 'fig11_segmentacao_lesoes_visuais.png'), width=920))"
     ))
 
+    cross_p = RESULTS_DIR / "cross_dataset_results.json"
+    if cross_p.exists():
+        cross_res = json.loads(cross_p.read_text(encoding="utf-8"))
+        b_sum = cross_res.get("task_binary_3x3", {}).get("model_summary", {})
+        l_sum = cross_res.get("task_lodo", {}).get("summary", {})
+        mc4 = cross_res.get("task_4cls_arabica", {}).get("summary", {})
+        mc3 = cross_res.get("task_3cls_interspecies", {}).get("summary", {})
+        cd_lines = [
+            "## 6. Generalização Cross-Dataset (Zero-Shot, Multi-Source LODO e Few-Shot — Sessão 4)\n",
+            "| Modelo | In-Domain 2-cls | Zero-Shot 2-cls | Retenção | LODO 2-cls | Zero-Shot 4-cls (Aráb↔Aráb) | Zero-Shot 3-cls (Aráb↔Rob) |",
+            "| :--- | :-: | :-: | :-: | :-: | :-: | :-: |",
+        ]
+        for mk, bs in b_sum.items():
+            ls = f"{l_sum[mk]['lodo_f1_test_mean']*100:.1f}%" if mk in l_sum else "—"
+            s4 = f"{mc4[mk]['cross_domain_f1_mean']*100:.1f}%" if mk in mc4 else "—"
+            s3 = f"{mc3[mk]['cross_domain_f1_mean']*100:.1f}%" if mk in mc3 else "—"
+            cd_lines.append(
+                f"| {mk} | {bs['in_domain_f1_mean']*100:.1f}% | {bs['cross_domain_f1_mean']*100:.1f}% | "
+                f"{bs['retention_pct']:.1f}% | {ls} | {s4} | {s3} |"
+            )
+        cells.append(nbf.v4.new_markdown_cell("\n".join(cd_lines)))
+        cells.append(nbf.v4.new_code_cell(
+            "for fig_cd in ('fig12_cross_dataset.png', 'fig12b_domain_shift_diagnostico.png'):\n"
+            "    if (FIGS / fig_cd).exists():\n"
+            "        display(Image(filename=str(FIGS / fig_cd), width=920))"
+        ))
+
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     out_path = NOTEBOOKS_DIR / "cafe_pdi_pipeline_completo.ipynb"
@@ -171,6 +198,25 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
                 "ResNet18_192": round(r["ResNet18_192"]["f1_macro"] * 100, 1),
                 "EfficientNet_B0_192": round(r["EfficientNet_B0_192"]["f1_macro"] * 100, 1),
                 "Ensemble_PdI_CNN": round(r["Ensemble_PdI_CNN"]["f1_macro"] * 100, 1),
+            })
+
+    cross_rows_colab = []
+    cross_p = RESULTS_DIR / "cross_dataset_results.json"
+    if cross_p.exists():
+        cd = json.loads(cross_p.read_text(encoding="utf-8"))
+        b_sum = cd.get("task_binary_3x3", {}).get("model_summary", {})
+        l_sum = cd.get("task_lodo", {}).get("summary", {})
+        mc4 = cd.get("task_4cls_arabica", {}).get("summary", {})
+        mc3 = cd.get("task_3cls_interspecies", {}).get("summary", {})
+        for mk, bs in b_sum.items():
+            cross_rows_colab.append({
+                "Modelo": mk,
+                "InDomain_2cls": round(bs["in_domain_f1_mean"] * 100, 1),
+                "ZeroShot_2cls": round(bs["cross_domain_f1_mean"] * 100, 1),
+                "Retencao_pct": bs["retention_pct"],
+                "LODO_2cls": round(l_sum[mk]["lodo_f1_test_mean"] * 100, 1) if mk in l_sum else None,
+                "ZeroShot_4cls_Arab": round(mc4[mk]["cross_domain_f1_mean"] * 100, 1) if mk in mc4 else None,
+                "ZeroShot_3cls_Inter": round(mc3[mk]["cross_domain_f1_mean"] * 100, 1) if mk in mc3 else None,
             })
 
     det_summary_rows = []
@@ -253,7 +299,7 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
     cells.append(nbf.v4.new_markdown_cell(
         "## 1. Metodologia, Lista de Processos (P1–P10) e Catálogo Hugging Face\n\n"
         "O projeto seguiu **10 macroprocessos auditáveis**:\n"
-        "- **P1.** Levantamento sistemático no Hugging Face Hub (**17 bases catalogadas → 13 executadas** cobrindo Folha, Lavoura, Cereja, Grão Cru e Torra).\n"
+        f"- **P1.** Levantamento sistemático no Hugging Face Hub (**{cat['total_cataloged']} bases catalogadas → {len(cls_res['datasets']) + len(det_res['datasets']) + len(seg_res['datasets'])} executadas** cobrindo Folha, Lavoura, Cereja, Grão Cru e Torra).\n"
         "- **P2.** Ingestão padronizada em Parquet (evitando erro HTTP 429), conversão COCO→YOLO e limpeza real de rótulos (`'ferrugemw' → 'ferrugem'`).\n"
         "- **P3.** Análise Exploratória (EDA): volumetria, resoluções (`224×224` a `4000×2250`) e validação de máscaras (`[0..5]` e `[0, 255]`).\n"
         "- **P4.** Pré-processamento de PdI: redimensionamento (`INTER_AREA`/`INTER_NEAREST`), **CLAHE no canal L\\* (CIELAB)** e *data augmentation* apenas no treino.\n"
@@ -268,6 +314,7 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
     cells.append(nbf.v4.new_code_cell(
         f"BENCHMARK_CLS = pd.DataFrame({json.dumps(cls_summary_rows, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_CLS_192 = pd.DataFrame({json.dumps(cls_ref_rows, ensure_ascii=False, indent=2)})\n"
+        f"BENCHMARK_CROSS = pd.DataFrame({json.dumps(cross_rows_colab, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_DET = pd.DataFrame({json.dumps(det_summary_rows, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_SEG = pd.DataFrame({json.dumps(seg_summary_rows, ensure_ascii=False, indent=2)})\n\n"
         f"print('=== RESUMO CONSOLIDADO — CLASSIFICAÇÃO ({len(cls_res['datasets'])} DATASETS, F1-MACRO %) ===')\n"
@@ -275,6 +322,9 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "if len(BENCHMARK_CLS_192):\n"
         "    print('\\n=== REFINAMENTO CLASSIFICAÇÃO 192px (12 ÉPOCAS): EFFICIENTNET-B0 + RESNET18 + ENSEMBLE PdI+CNN ===')\n"
         "    display(BENCHMARK_CLS_192)\n"
+        "if len(BENCHMARK_CROSS):\n"
+        "    print('\\n=== GENERALIZAÇÃO CROSS-DATASET (ZERO-SHOT & LODO — SESSÃO 4, F1-MACRO %) ===')\n"
+        "    display(BENCHMARK_CROSS)\n"
         "print('\\n=== RESUMO CONSOLIDADO — DETECÇÃO DE OBJETOS (3 DATASETS, mAP %) ===')\n"
         "display(BENCHMARK_DET)\n"
         "print('\\n=== RESUMO CONSOLIDADO — SEGMENTAÇÃO SEMÂNTICA (2 DATASETS) ===')\n"
@@ -346,7 +396,7 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
     # Célula 4: Demo ao vivo Pilar 1 (Classificação)
     cells.append(nbf.v4.new_markdown_cell(
         "## 3. Pilar 1 — Classificação ao Vivo (PdI Clássico vs. MobileNetV3)\n"
-        "Executa ao vivo sobre `Project-AgML/coffee_bean_quality_classification` (9 classes comerciais de grão de café) e exibe o gráfico comparativo completo dos **8 datasets**."
+        f"Executa ao vivo sobre `Project-AgML/coffee_bean_quality_classification` (9 classes comerciais de grão de café) e exibe o gráfico comparativo completo dos **{len(cls_res['datasets'])} datasets**."
     ))
     cells.append(nbf.v4.new_code_cell(
         "ds_cls = load_dataset('Project-AgML/coffee_bean_quality_classification', split='train')\n"
@@ -369,7 +419,7 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "    ax.bar(x + (idx-1.5)*w, BENCHMARK_CLS[col], w, label=lbl, color=clr)\n"
         "ax.set_xticks(x); ax.set_xticklabels(BENCHMARK_CLS['Dataset'], rotation=18, ha='right')\n"
         "ax.set_ylabel('F1-Macro no Teste (%)'); ax.set_ylim(0, 108); ax.grid(axis='y', alpha=0.4); ax.legend(ncol=4)\n"
-        "ax.set_title('Resultados Consolidados — Classificação nos 8 Datasets de Café (Hugging Face)', fontweight='bold')\n"
+        f"ax.set_title('Resultados Consolidados — Classificação nos {len(cls_res['datasets'])} Datasets de Café (Hugging Face)', fontweight='bold')\n"
         "plt.tight_layout(); plt.show()"
     ))
 
