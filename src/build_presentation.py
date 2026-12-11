@@ -559,6 +559,70 @@ def build_presentation() -> Path:
     _add_header(s15, "Segmentação Visual — Lesões Foliares e Cálculo de Severidade", "Isolamento pixel a pixel de ferrugem e olho-de-galo para estimativa da % de área afetada", 15)
     _add_picture_fit(s15, FIGURES_DIR / "fig11_segmentacao_lesoes_visuais.png", 0.4, 1.05, 12.5, 5.95)
 
+    # Slides extras condicionais: Generalização Cross-Dataset e Diagnóstico Domain Shift (Sessão 4)
+    cross_p = RESULTS_DIR / "cross_dataset_results.json"
+    fig12 = FIGURES_DIR / "fig12_cross_dataset.png"
+    fig12b = FIGURES_DIR / "fig12b_domain_shift_diagnostico.png"
+    if cross_p.exists() and fig12.exists():
+        cross_res = json.loads(cross_p.read_text(encoding="utf-8"))
+        b_sum = cross_res.get("task_binary_3x3", {}).get("model_summary", {})
+        l_sum = cross_res.get("task_lodo", {}).get("summary", {})
+        fs_m = cross_res.get("few_shot_adaptation", {}).get("mean_over_6_pairs", {})
+
+        s_cd = prs.slides.add_slide(blank)
+        _set_slide_bg(s_cd, C_WHITE)
+        _add_header(
+            s_cd,
+            "Generalização Cross-Dataset: Zero-Shot, Multi-Source (LODO) e Few-Shot",
+            "Transferência real fora da distribuição entre Doenças Foliares (Arábica), JMuBEN (Arábica) e RoCoLe (Robusta) — Sessão 4",
+            16,
+        )
+        _add_picture_fit(s_cd, fig12, 0.35, 1.00, 12.6, 4.78)
+        if b_sum:
+            best_zs = max(b_sum.keys(), key=lambda m: b_sum[m]["cross_domain_f1_mean"])
+            best_lodo = max(l_sum.keys(), key=lambda m: l_sum[m]["lodo_f1_test_mean"]) if l_sum else best_zs
+            fs20_r = fs_m.get("20", {}).get("resnet_emb_f1_mean", 0.0)
+            fs0_r = fs_m.get("0", {}).get("resnet_emb_f1_mean", 0.0)
+            _add_card(
+                s_cd, 0.55, 5.88, 2.9, 1.12, "Melhor Zero-Shot (1 Origem)",
+                _fmt_pct(b_sum[best_zs]["cross_domain_f1_mean"]),
+                f"{best_zs.replace('_', ' ')} (ret. {b_sum[best_zs]['retention_pct']:.0f}%)",
+                C_CARAMEL, C_CREAM,
+            )
+            _add_card(
+                s_cd, 3.65, 5.88, 2.9, 1.12, "Multi-Source LODO (2 Origens)",
+                _fmt_pct(l_sum[best_lodo]["lodo_f1_test_mean"]) if best_lodo in l_sum else "—",
+                f"{best_lodo.replace('_', ' ')} em 3º domínio",
+                C_LEAF, C_CREAM,
+            )
+            _add_card(
+                s_cd, 6.75, 5.88, 2.9, 1.12, "DomainAug vs. ResNet18",
+                f"{(b_sum['ResNet18_DomainAug']['cross_domain_f1_mean'] - b_sum['ResNet18']['cross_domain_f1_mean'])*100:+.1f} p.p.",
+                f"Zero-Shot {_fmt_pct(b_sum['ResNet18']['cross_domain_f1_mean'])} → {_fmt_pct(b_sum['ResNet18_DomainAug']['cross_domain_f1_mean'])}",
+                C_ROAST, C_CREAM,
+            )
+            _add_card(
+                s_cd, 9.85, 5.88, 2.9, 1.12, "Few-Shot (20 fotos/classe)",
+                _fmt_pct(fs20_r),
+                f"+{(fs20_r - fs0_r)*100:.1f} p.p. sobre Zero-Shot ({_fmt_pct(fs0_r)})",
+                C_CHERRY, C_CREAM,
+            )
+
+        if fig12b.exists():
+            s_cdb = prs.slides.add_slide(blank)
+            _set_slide_bg(s_cdb, C_WHITE)
+            _add_header(
+                s_cdb,
+                "Diagnóstico do Domain Shift: Fundo, Espécie e Iluminação CIELAB",
+                "Análise fotométrica (L*, a*, b*, distância de Wasserstein) explica a assimetria na transferência entre bases",
+                17,
+            )
+            _add_picture_fit(s_cdb, fig12b, 0.40, 1.04, 12.5, 4.95)
+            d_st = cross_res.get("photometric_shift", {}).get("domain_stats", {})
+            _add_bullets(s_cdb, 0.65, 6.04, 12.0, 0.98, [
+                ("Recomendação agronômica", f"Iluminação e croma CIELAB divergem fortemente (Doenças: fundo unif. {d_st.get('coffee_leaf_multi', {}).get('uniform_bg_pct', 0):.0f}%, a*={d_st.get('coffee_leaf_multi', {}).get('a_mean', 0):+.1f}; JMuBEN: a*={d_st.get('jmuben_leaf', {}).get('a_mean', 0):+.1f}; RoCoLe: L*={d_st.get('rocole_leaf', {}).get('L_mean', 0):.1f}); treino Multi-Source (LODO) + 10–20 fotos da fazenda nova recuperam o desempenho."),
+            ], font_size=11.2)
+
     # =========================================================================
     # SLIDE 16: SÍNTESE, RECOMENDAÇÕES E ENTREGÁVEIS
     # =========================================================================
@@ -577,8 +641,8 @@ def build_presentation() -> Path:
     _add_table(s16, 0.55, 1.15, 12.2, 3.35, rec_headers, rec_rows, font_size=10.5)
 
     _add_bullets(s16, 0.65, 4.78, 12.0, 2.2, [
-        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter, Lista de Processos (10 macroprocessos), Artigo (.docx/.md) e Apresentação (.pptx)."),
-        ("Próximos passos", "Treino estendido em GPU CUDA (640px, 50–100 épocas), avaliação cross-dataset (BRACOL → JMuBEN/RoCoLe) e quantização INT8 para smartphone offline."),
+        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter/Colab, Lista de Processos (10 macroprocessos), Artigo (.docx/.md), Slides (.pptx) e validação Cross-Dataset."),
+        ("Próximos passos", "Interpretabilidade visual (Grad-CAM + importância de features PdI), segmentação avançada em 224–288px, quantização INT8/ONNX para smartphone offline e publicação na GitHub Page."),
     ], font_size=12.5)
 
     out_path = DELIVERABLES_DIR / "Apresentacao_Visao_Computacional_Cafe_PdI.pptx"

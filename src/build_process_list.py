@@ -50,15 +50,15 @@ Este documento formaliza **todos os macroprocessos e subprocessos** executados n
 
 ```mermaid
 flowchart TD
-    P1["P1. Levantamento Sistemático no Hugging Face Hub (17 datasets de café)"]
+    P1["P1. Levantamento Sistemático no Hugging Face Hub ({cat['total_cataloged']} datasets de café)"]
     P2["P2. Ingestão, Padronização RGB/Mask/BBox e Limpeza de Rótulos"]
     P3["P3. Análise Exploratória (EDA) e Auditoria de Qualidade"]
     P4["P4. Pré-processamento de PdI (CLAHE CIELAB, Redimensionamento, Normalização)"]
     P5["P5. Particionamento Estratificado e Agrupado por leaf_id (Zero Vazamento)"]
-    P6A["P6A. Pilar Classificação (8 datasets): PdI-RF, PdI-SVM, MobileNetV3, ResNet18"]
-    P6B["P6B. Pilar Detecção (3 datasets): YOLOv8n vs. YOLO11n"]
-    P6C["P6C. Pilar Segmentação (2 datasets): PdI Otsu/Lab vs. U-Net vs. FPN"]
-    P7["P7. Estudos de Ablação de PdI (Multiespectral 5 Bandas + CLAHE)"]
+    P6A["P6A. Pilar Classificação ({n_cls} datasets): PdI-RF, PdI-SVM, MobileNetV3, ResNet18, EfficientNet-B0"]
+    P6B["P6B. Pilar Detecção ({n_det} datasets): YOLOv8n vs. YOLO11n (320px → 480px)"]
+    P6C["P6C. Pilar Segmentação ({n_seg} datasets): PdI Otsu/Lab vs. U-Net vs. FPN"]
+    P7["P7. Ablações PdI (Multiespectral + CLAHE) e Cross-Dataset (Zero-Shot, LODO, Few-Shot)"]
     P8["P8. Avaliação Quantitativa, Análise de Erros e Latência em CPU"]
     P9["P9. Geração de Figuras Científicas, Notebook, Artigo (.docx/.md) e Slides (.pptx)"]
     P10["P10. Empacotamento Reprodutível e Verificação Final dos Entregáveis"]
@@ -107,6 +107,7 @@ flowchart TD
 | **P7.4** | Deep Learning — Segmentação | Arquiteturas Encoder-Decoder (U-Net vs. FPN) | 2 datasets de segmentação (`{SEG_IMG_SIZE}×{SEG_IMG_SIZE}`) | `U-Net (MobileNetV2)` e `FPN (ResNet18)` com perda composta `0.5·(B)CE + 0.5·DiceLoss` ({SEG_EPOCHS} épocas) | `mIoU`, `IoU`, `Dice`, acurácia/pixel e erro de severidade | Comparação justa em segmentação binária e multiclasse (6 níveis) |
 | **P8.1** | Ablações de PdI | Efeito espectral na ferrugem | Dataset multiespectral (`rust_multispec`) | SVM-RBF com: (a) só RGB, (b) só 5 bandas multiespectrais, (c) fusão RGB+Multiespectral | Tabela e `fig04` (Painel A) | Quantifica o ganho do sensoriamento multiespectral |
 | **P8.2** | Ablações de PdI | Efeito do CLAHE em classificação e detecção | `bracol_leaf`, `bean_roast` e `decafia_leaf_det` | Comparação pareada Crua vs. CLAHE (mesmo split e mesma semente) | `fig04` (Painel B) + métricas em `detection_results.json` | Avalia quando realce local ajuda ou atrapalha cor absoluta (ex.: torra) |
+| **P8.3** | Generalização Cross-Dataset | Transferência Zero-Shot, Multi-Source LODO e Few-Shot | 3 bases foliares independentes (`coffee_leaf_multi`, `jmuben_leaf`, `rocole_leaf`) | `src/exp_cross_dataset.py`: matriz 3×3 (`Healthy/Rust`), 4-cls Aráb↔Aráb, 3-cls Aráb↔Rob, LODO, DomainAug/CLAHE+GrayWorld, projeção 192px (S3), diagnóstico CIELAB/Wasserstein e calibração Few-Shot (5–40 fotos/cls) | `results/cross_dataset_results.json`, `fig12_cross_dataset.png`, `fig12b_domain_shift_diagnostico.png` | Zero vazamento entre domínios; avaliação pareada no split `test` alvo + validação em `all_unseen` |
 | **P9.1** | Avaliação e Diagnóstico | Métricas quantitativas e custo-benefício | Predições no conjunto `test` intocado | Acurácia, F1-Macro, Matriz de Confusão, mAP@50/50-95, IoU, Dice, MAE de severidade (p.p.), latência (ms) | JSONs estruturados em `results/` | Avaliação completa sem cherry-picking |
 | **P9.2** | Avaliação e Diagnóstico | Inspeção qualitativa e análise de erros | Amostras reais de teste | Mosaicos GT vs. Predição em detecção e segmentação + matrizes de confusão | `fig05`, `fig08_*`, `fig10`, `fig11` | Identificação visual de falsos positivos, oclusões e confusões entre classes vizinhas |
 | **P10.1** | Entregáveis e Reprodutibilidade | Automação documental e empacotamento | Resultados JSON + figuras 240 DPI | Scripts `build_process_list.py`, `build_notebook.py`, `build_article.py`, `build_presentation.py` | Notebook `.ipynb`, Artigo `.docx`/`.md`, Slides `.pptx`, `cafe_pdi_fontes.zip` | 100% dos números nos documentos extraídos automaticamente dos JSONs reais |

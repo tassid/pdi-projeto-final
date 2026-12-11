@@ -267,6 +267,124 @@ def build_article() -> tuple[Path, Path]:
     ch_seg = seg_ds["cherry_maturity_seg"]["models"]
     lf_seg = seg_ds["leaf_lesion_seg"]["models"]
 
+    # Dados dinâmicos da Sessão 4: Generalização Cross-Dataset
+    cross_path = RESULTS_DIR / "cross_dataset_results.json"
+    cross_res = json.loads(cross_path.read_text(encoding="utf-8")) if cross_path.exists() else {}
+    cross_headers = [
+        "Modelo",
+        "In-Domain 2-cls",
+        "Zero-Shot 2-cls",
+        "Queda Δ (p.p.)",
+        "Retenção (%)",
+        "LODO 2-cls",
+        "Zero-Shot 4-cls (Aráb↔Aráb)",
+        "Zero-Shot 3-cls (Aráb↔Rob)",
+    ]
+    cross_rows: List[List[str]] = []
+    cross_md_block = ""
+    md_table_placeholder = "__CROSS_MD_TABLE__"
+    cross_docx_intro = ""
+    cross_docx_findings = ""
+    if cross_res and cross_res.get("task_binary_3x3"):
+        b_sum = cross_res["task_binary_3x3"]["model_summary"]
+        l_sum = cross_res.get("task_lodo", {}).get("summary", {})
+        s4_mc = cross_res.get("task_4cls_arabica", {}).get("summary", {})
+        s3_mc = cross_res.get("task_3cls_interspecies", {}).get("summary", {})
+        fs_mean = cross_res.get("few_shot_adaptation", {}).get("mean_over_6_pairs", {})
+        p_shift = cross_res.get("photometric_shift", {})
+        s3_zs = cross_res.get("session3_192px_zero_shot", {})
+
+        img_sz_cd = cross_res.get("protocol", {}).get("img_size", 128)
+        label_map = {
+            "PdI_RF": "PdI-RF (118 attrs)",
+            "PdI_SVM": "PdI-SVM (118 attrs)",
+            "PdI_SVM_CLAHE_GW": "PdI-SVM + CLAHE/GrayWorld",
+            "MobileNetV3_Small": f"MobileNetV3-Small ({img_sz_cd}px)",
+            "ResNet18": f"ResNet18 ({img_sz_cd}px)",
+            "ResNet18_DomainAug": f"ResNet18 + DomainAug ({img_sz_cd}px)",
+        }
+        for mk, mlbl in label_map.items():
+            if mk not in b_sum:
+                continue
+            bs = b_sum[mk]
+            lodo_str = _fmt_pct(l_sum[mk]["lodo_f1_test_mean"]) if mk in l_sum else "—"
+            mc4_str = _fmt_pct(s4_mc[mk]["cross_domain_f1_mean"]) if mk in s4_mc else "—"
+            mc3_str = _fmt_pct(s3_mc[mk]["cross_domain_f1_mean"]) if mk in s3_mc else "—"
+            cross_rows.append([
+                mlbl,
+                _fmt_pct(bs["in_domain_f1_mean"]),
+                _fmt_pct(bs["cross_domain_f1_mean"]),
+                f"{bs['drop_pp']:+.1f}",
+                f"{bs['retention_pct']:.1f}%",
+                lodo_str,
+                mc4_str,
+                mc3_str,
+            ])
+
+        best_zs_k = max(b_sum.keys(), key=lambda m: b_sum[m]["cross_domain_f1_mean"])
+        best_lodo_k = max(l_sum.keys(), key=lambda m: l_sum[m]["lodo_f1_test_mean"]) if l_sum else best_zs_k
+        fs0_r = fs_mean.get("0", {}).get("resnet_emb_f1_mean", 0.0)
+        fs5_r = fs_mean.get("5", {}).get("resnet_emb_f1_mean", 0.0)
+        fs20_r = fs_mean.get("20", {}).get("resnet_emb_f1_mean", 0.0)
+        fs40_r = fs_mean.get("40", {}).get("resnet_emb_f1_mean", 0.0)
+        fs20_p = fs_mean.get("20", {}).get("pdi_118_f1_mean", 0.0)
+
+        w_mat = p_shift.get("wasserstein_distance", {})
+        d_st = p_shift.get("domain_stats", {})
+        w_jm_rc = w_mat.get("jmuben_leaf", {}).get("rocole_leaf", 0.0)
+        w_cf_jm = w_mat.get("coffee_leaf_multi", {}).get("jmuben_leaf", 0.0)
+        w_cf_rc = w_mat.get("coffee_leaf_multi", {}).get("rocole_leaf", 0.0)
+
+        # Destaque dos checkpoints 192px da Sessão 3
+        s3_notes = []
+        for pk, pv in s3_zs.items():
+            if pv.get("task") in ("4cls_arabica", "3cls_interspecies"):
+                ef = pv.get("models", {}).get("EfficientNet_B0_192_S3")
+                rn = pv.get("models", {}).get("ResNet18_192_S3")
+                if ef and rn:
+                    s3_notes.append(
+                        f"{pv['source']}→{pv['target']} ({len(pv['classes'])} cls): "
+                        f"EfficientNet-B0 192px {_fmt_pct(ef['cross_domain_f1'])} vs. ResNet18 192px {_fmt_pct(rn['cross_domain_f1'])}"
+                    )
+        s3_summary_str = "; ".join(s3_notes[:3])
+
+        cross_docx_intro = (
+            "Para avaliar a robustez real fora da distribuição (Out-of-Distribution / Domain Shift) ao implantar um modelo "
+            "treinado em uma base pública em uma lavoura ou espécie nunca vista, conduzimos na Sessão 4 um experimento "
+            "sistemático Cross-Dataset entre as 3 bases independentes de folhas de café: Doenças Foliares 5 cls (Arábica), "
+            "JMuBEN (Arábica) e RoCoLe (Robusta em campo aberto). Avaliamos a matriz completa 3×3 (Sadia vs. Ferrugem), "
+            "transferência multiclasse de 4 doenças Arábica↔Arábica e 3 classes interespécies Arábica↔Robusta, treinamento conjunto "
+            "Multi-Source Leave-One-Dataset-Out (LODO) e adaptação Few-Shot (5 a 40 fotos/classe da fazenda nova)."
+        )
+        cross_docx_findings = (
+            f"O melhor modelo Zero-Shot na matriz 3×3 foi {label_map.get(best_zs_k, best_zs_k)} com F1-Macro médio de "
+            f"{_fmt_pct(b_sum[best_zs_k]['cross_domain_f1_mean'])} (retenção de {b_sum[best_zs_k]['retention_pct']:.1f}%, "
+            f"queda de {b_sum[best_zs_k]['drop_pp']:+.1f} p.p. vs. In-Domain de {_fmt_pct(b_sum[best_zs_k]['in_domain_f1_mean'])}). "
+            f"Ao combinar duas bases distintas de treino (Multi-Source LODO), {label_map.get(best_lodo_k, best_lodo_k)} alcançou "
+            f"F1-Macro Zero-Shot médio de {_fmt_pct(l_sum[best_lodo_k]['lodo_f1_test_mean'])} no 3º domínio nunca visto. "
+            f"O diagnóstico fotométrico CIELAB explica o gargalo: enquanto Doenças Foliares apresenta fundo uniforme em "
+            f"{d_st.get('coffee_leaf_multi', {}).get('uniform_bg_pct', 0):.1f}% dos pixels (L*={d_st.get('coffee_leaf_multi', {}).get('L_mean', 0):.1f}, "
+            f"a*={d_st.get('coffee_leaf_multi', {}).get('a_mean', 0):+.1f}), JMuBEN exibe folhagem altamente verde/saturada "
+            f"(L*={d_st.get('jmuben_leaf', {}).get('L_mean', 0):.1f}, a*={d_st.get('jmuben_leaf', {}).get('a_mean', 0):+.1f}) e RoCoLe "
+            f"opera sob luminosidade mais baixa em campo aberto (L*={d_st.get('rocole_leaf', {}).get('L_mean', 0):.1f}, "
+            f"a*={d_st.get('rocole_leaf', {}).get('a_mean', 0):+.1f}), gerando distâncias de Wasserstein de {w_cf_jm:.2f} "
+            f"(Doenças↔JMuBEN), {w_cf_rc:.2f} (Doenças↔RoCoLe) e {w_jm_rc:.2f} (JMuBEN↔RoCoLe). Na adaptação Few-Shot com "
+            f"embeddings congelados da ResNet18+DomainAug, "
+            f"o F1-Macro médio nos 6 pares cross-domain saltou de {_fmt_pct(fs0_r)} (0-shot) para {_fmt_pct(fs5_r)} (5 fotos/classe), "
+            f"{_fmt_pct(fs20_r)} (20 fotos/classe, contra {_fmt_pct(fs20_p)} com PdI-118) e {_fmt_pct(fs40_r)} (40 fotos/classe)."
+        )
+        if s3_summary_str:
+            cross_docx_findings += f" Na projeção Zero-Shot direta dos checkpoints 192px da Sessão 3: {s3_summary_str}."
+
+        cross_md_block = (
+            "\n### 4.5 Generalização Cross-Dataset: Zero-Shot, Multi-Source (LODO) e Adaptação Few-Shot (Sessão 4)\n\n"
+            f"{cross_docx_intro}\n\n"
+            f"{md_table_placeholder}\n\n"
+            f"{cross_docx_findings}\n\n"
+            "![Generalização Cross-Dataset Zero-Shot, LODO e Few-Shot](../results/figures/fig12_cross_dataset.png)\n\n"
+            "![Diagnóstico Fotométrico CIELAB e Wasserstein do Domain Shift](../results/figures/fig12b_domain_shift_diagnostico.png)\n"
+        )
+
     title = (
         "Processamento de Imagens e Visão Computacional na Cadeia Produtiva do Café: "
         "Um Benchmark Multi-Tarefa em Classificação, Detecção de Objetos e Segmentação Semântica "
@@ -431,6 +549,9 @@ def build_article() -> tuple[Path, Path]:
             lines.append("| " + " | ".join(r) + " |")
         return "\n".join(lines)
 
+    if cross_md_block and cross_rows:
+        cross_md_block = cross_md_block.replace(md_table_placeholder, md_table(cross_headers, cross_rows))
+
     cat_headers = ["Dataset (Hugging Face)", "Tarefa", "Estágio", "Total HF", "Classes", "Status"]
     cat_rows = [
         [
@@ -472,7 +593,7 @@ Este artigo preenche essa lacuna ao propor e executar um **pipeline unificado, a
 
 ## 2. Levantamento Sistemático de Datasets de Café no Hugging Face
 
-Foram realizadas buscas sistemáticas via API do Hugging Face Hub pelos termos `coffee`, `arabica`, `coffea`, `bracol`, `jmuben`, `coffee leaf`, `coffee bean`, `coffee cherry` e `coffee rust`, filtrando repositórios públicos de visão agrícola (excluindo bases restritas, OCR de embalagens, cafeterias e robótica). O levantamento resultou em **{cat['total_cataloged']} repositórios**, dos quais **{n_exec} foram executados integralmente** e 4 foram catalogados como espelhos duplicados, arquivos não estruturados ou conjuntos não rotulados:
+Foram realizadas buscas sistemáticas via API do Hugging Face Hub pelos termos `coffee`, `arabica`, `coffea`, `bracol`, `jmuben`, `coffee leaf`, `coffee bean`, `coffee cherry` e `coffee rust`, filtrando repositórios públicos de visão agrícola (excluindo bases restritas, OCR de embalagens, cafeterias e robótica). O levantamento resultou em **{cat['total_cataloged']} repositórios**, dos quais **{n_exec} foram executados integralmente** e {cat['total_cataloged'] - n_exec} foram catalogados como espelhos duplicados, arquivos soltos sujeitos a rate-limit ou conjuntos não rotulados:
 
 {md_table(cat_headers, cat_rows)}
 
@@ -507,7 +628,7 @@ A Tabela abaixo consolida o **F1-Macro no conjunto de teste** para todos os {len
 
 {md_table(cls_headers, cls_rows)}
 
-![Comparativo de Classificação nos 8 Datasets](../results/figures/fig03_classificacao_comparativo_geral.png)
+![Comparativo de Classificação nos {len(cls_ds)} Datasets](../results/figures/fig03_classificacao_comparativo_geral.png)
 
 {f"#### Refinamento em Alta Resolução (192px, 12 Épocas): EfficientNet-B0, ResNet18 Estendido e Ensemble PdI+CNN (Sessão 3)\n\n{cls_ref_note}\n\n{md_table(cls_ref_headers, cls_ref_rows)}\n\n![Classificação Avançada 192px e Ensemble PdI+CNN](../results/figures/fig03b_classificacao_192px_efficientnet_ensemble.png)" if cls_ref_rows else ""}
 
@@ -560,20 +681,20 @@ Os resultados evidenciam três achados centrais:
 ![Segmentação Real — Cerejas de Café](../results/figures/fig10_segmentacao_cerejas_visuais.png)
 
 ![Segmentação Real — Lesões Foliares](../results/figures/fig11_segmentacao_lesoes_visuais.png)
-
+{cross_md_block}
 ---
 
 ## 5. Limitações, Ameaças à Validade e Trabalhos Futuros
 
 - **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
-- **Domínio cruzado (*cross-dataset generalization*):** Embora tenhamos avaliado 13 datasets distintos, cada modelo foi testado no conjunto de teste do respectivo corpus. Avaliar transferência *zero-shot* entre BRACOL, RoCoLe e JMuBEN é um passo natural para trabalhos futuros.
-- **Implantação em campo:** A combinação de **MobileNetV3-Small** (classificação), **YOLOv8n/YOLO11n** (detecção) e **U-Net MobileNetV2** (segmentação), exportados para ONNX/TFLite com quantização INT8, viabiliza um aplicativo móvel unificado para o cafeicultor.
+- **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
+- **Interpretabilidade e implantação em campo:** Como próximas etapas do plano contínuo, destacam-se a interpretabilidade visual via Grad-CAM e importância de atributos de PdI (Sessão 5), refinamento em alta resolução da segmentação (Sessões 6–7) e exportação para ONNX/TFLite com quantização INT8 para execução offline em smartphones (Sessão 9).
 
 ---
 
 ## 6. Conclusão
 
-Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **13 datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. O comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais, enquanto modelos compactos de Deep Learning (MobileNetV3, ResNet18, YOLOv8n/11n, U-Net e FPN) oferecem o salto de precisão necessário para lidar com fundos complexos de lavoura e quantificação acurada de severidade fitossanitária.
+Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **{n_exec} datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. O comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais, enquanto modelos compactos de Deep Learning (MobileNetV3, ResNet18, YOLOv8n/11n, U-Net e FPN) oferecem o salto de precisão necessário para lidar com fundos complexos de lavoura e quantificação acurada de severidade fitossanitária.
 
 ---
 
@@ -682,8 +803,8 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
     add_body(
         f"Por meio de consultas estruturadas à API pública do Hugging Face Hub, foram mapeados {cat['total_cataloged']} "
         f"repositórios públicos de visão agrícola voltados ao café, dos quais {n_exec} foram executados experimentalmente "
-        f"({len(cls_ds)} de classificação, {len(det_ds)} de detecção e {len(seg_ds)} de segmentação) e 4 foram "
-        "documentados como espelhos duplicados ou bases não rotuladas (Tabela 1)."
+        f"({len(cls_ds)} de classificação, {len(det_ds)} de detecção e {len(seg_ds)} de segmentação) e {cat['total_cataloged'] - n_exec} foram "
+        "documentados como espelhos duplicados, arquivos soltos ou bases não rotuladas (Tabela 1)."
     )
     _add_styled_table(doc, cat_headers, cat_rows)
     _add_figure(doc, FIGURES_DIR / "fig01_ecossistema_datasets_cafe.png", f"Figura 1 — Ecossistema dos {n_exec} datasets públicos de café executados no Hugging Face Hub por tarefa e estágio da cadeia produtiva.")
@@ -752,12 +873,21 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
     _add_figure(doc, FIGURES_DIR / "fig10_segmentacao_cerejas_visuais.png", "Figura 10 — Segmentação visual lado a lado em cerejas de café (Original, Real, PdI Clássico, U-Net e FPN).")
     _add_figure(doc, FIGURES_DIR / "fig11_segmentacao_lesoes_visuais.png", "Figura 11 — Segmentação visual de lesões foliares (ferrugem e olho-de-galo) para estimativa automática de severidade.")
 
+    if cross_rows:
+        add_heading_styled("4.5 Generalização Cross-Dataset (Zero-Shot, Multi-Source LODO e Few-Shot)", 2)
+        add_body(cross_docx_intro)
+        _add_styled_table(doc, cross_headers, cross_rows)
+        add_body(cross_docx_findings)
+        _add_figure(doc, FIGURES_DIR / "fig12_cross_dataset.png", "Figura 12 — Generalização Cross-Dataset em doenças foliares: (A) matrizes 3×3 In-Domain vs. Zero-Shot; (B) Single-Source vs. Multi-Source LODO; (C) transferência multiclasse (4-cls Arábica↔Arábica e 3-cls Arábica↔Robusta); (D) curva de recuperação Few-Shot na fazenda nova.")
+        _add_figure(doc, FIGURES_DIR / "fig12b_domain_shift_diagnostico.png", "Figura 12b — Diagnóstico visual e estatístico do Domain Shift (CIELAB L*a*b*, fração de fundo uniforme e distância de Wasserstein) entre os 3 domínios foliares de café.")
+
     add_heading_styled("5. Limitações e Trabalhos Futuros", 1)
     add_body(
         "Os experimentos foram executados em CPU (16 núcleos) com orçamentos controlados de épocas (8–12) e "
-        "subamostragem estratificada nos conjuntos muito volumosos. Em trabalhos futuros, recomenda-se treinamento "
-        "estendido em GPU CUDA com resoluções nativas, validação cruzada entre domínios (ex.: treinar em BRACOL "
-        "e testar em JMuBEN/RoCoLe) e quantização INT8/ONNX para execução offline em smartphones no cafezal."
+        "subamostragem estratificada nos conjuntos muito volumosos. O experimento Cross-Dataset (Seção 4.5) "
+        "quantificou o impacto do domain shift entre bases públicas e mostrou recuperação eficiente via Multi-Source "
+        "(LODO) e adaptação Few-Shot com poucas fotos da nova lavoura. Como trabalhos futuros imediatos, destacam-se "
+        "interpretabilidade visual (Grad-CAM), segmentação em maior resolução e quantização INT8/ONNX para execução offline em smartphones."
     )
 
     add_heading_styled("6. Conclusão", 1)

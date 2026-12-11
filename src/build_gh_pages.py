@@ -120,6 +120,36 @@ def build_gh_pages() -> Path:
             f"</tr></thead><tbody>{''.join(ref_rows_html)}</tbody></table></div>"
         )
 
+    cross_p = RESULTS_DIR / "cross_dataset_results.json"
+    cross_block = ""
+    if cross_p.exists():
+        cd = json.loads(cross_p.read_text(encoding="utf-8"))
+        b_sum = cd.get("task_binary_3x3", {}).get("model_summary", {})
+        l_sum = cd.get("task_lodo", {}).get("summary", {})
+        mc4 = cd.get("task_4cls_arabica", {}).get("summary", {})
+        mc3 = cd.get("task_3cls_interspecies", {}).get("summary", {})
+        cd_rows_html = []
+        for mk, bs in b_sum.items():
+            ls = _fmt_pct(l_sum[mk]["lodo_f1_test_mean"]) if mk in l_sum else "—"
+            s4_v = _fmt_pct(mc4[mk]["cross_domain_f1_mean"]) if mk in mc4 else "—"
+            s3_v = _fmt_pct(mc3[mk]["cross_domain_f1_mean"]) if mk in mc3 else "—"
+            cd_rows_html.append(
+                f"<tr><td><strong>{mk.replace('_', ' ')}</strong></td>"
+                f"<td>{_fmt_pct(bs['in_domain_f1_mean'])}</td>"
+                f"<td><strong>{_fmt_pct(bs['cross_domain_f1_mean'])}</strong></td>"
+                f"<td>{bs['drop_pp']:+.1f} p.p. ({bs['retention_pct']:.0f}%)</td>"
+                f"<td><strong>{ls}</strong></td>"
+                f"<td>{s4_v}</td><td>{s3_v}</td></tr>"
+            )
+        cross_block = (
+            "<h3 style='margin:1.3rem 0 0.5rem;color:var(--espresso);font-size:1.05rem;'>"
+            "Generalização Cross-Dataset: Zero-Shot, Multi-Source (LODO) e Few-Shot (Sessão 4)</h3>"
+            "<div class='table-wrap'><table><thead><tr>"
+            "<th>Modelo</th><th>In-Domain 2-cls</th><th>Zero-Shot 2-cls</th>"
+            "<th>Queda (Retenção)</th><th>Multi-Source LODO</th><th>Zero-Shot 4-cls (Aráb↔Aráb)</th><th>Zero-Shot 3-cls (Aráb↔Rob)</th>"
+            f"</tr></thead><tbody>{''.join(cd_rows_html)}</tbody></table></div>"
+        )
+
     det_rows_html = []
     for k, d in det_ds.items():
         v8, v11 = d["models"]["YOLOv8n"], d["models"]["YOLO11n"]
@@ -168,7 +198,8 @@ def build_gh_pages() -> Path:
         "fig09_segmentacao_comparativo.png": "Segmentação Semântica: PdI Clássico vs. U-Net vs. FPN",
         "fig10_segmentacao_cerejas_visuais.png": "Segmentação Visual — Maturação de Cerejas (6 Classes)",
         "fig11_segmentacao_lesoes_visuais.png": "Segmentação Visual — Lesões Foliares e Severidade",
-        "fig12_cross_dataset.png": "Generalização Cross-Dataset (Transferência Zero-Shot)",
+        "fig12_cross_dataset.png": "Generalização Cross-Dataset (Zero-Shot, Multi-Source LODO e Few-Shot)",
+        "fig12b_domain_shift_diagnostico.png": "Diagnóstico Fotométrico CIELAB e Wasserstein do Domain Shift",
         "fig13_gradcam_e_importancia_pdi.png": "Interpretabilidade Visual (Grad-CAM) e Top Features PdI",
         "fig14_severidade_regressao.png": "Regressão de Severidade Foliar Real vs. Estimada",
         "fig15_curvas_pr_deteccao.png": "Curvas Precision-Recall e F1-Confiança na Detecção",
@@ -304,6 +335,7 @@ def build_gh_pages() -> Path:
           <tbody>{''.join(cls_rows_html)}</tbody>
         </table></div>
         {cls_ref_block}
+        {cross_block}
       </div>
 
       <div id="tab-det" class="tab-panel">

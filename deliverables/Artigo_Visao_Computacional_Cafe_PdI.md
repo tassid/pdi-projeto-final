@@ -26,7 +26,7 @@ Este artigo preenche essa lacuna ao propor e executar um **pipeline unificado, a
 
 ## 2. Levantamento Sistemático de Datasets de Café no Hugging Face
 
-Foram realizadas buscas sistemáticas via API do Hugging Face Hub pelos termos `coffee`, `arabica`, `coffea`, `bracol`, `jmuben`, `coffee leaf`, `coffee bean`, `coffee cherry` e `coffee rust`, filtrando repositórios públicos de visão agrícola (excluindo bases restritas, OCR de embalagens, cafeterias e robótica). O levantamento resultou em **18 repositórios**, dos quais **12 foram executados integralmente** e 4 foram catalogados como espelhos duplicados, arquivos não estruturados ou conjuntos não rotulados:
+Foram realizadas buscas sistemáticas via API do Hugging Face Hub pelos termos `coffee`, `arabica`, `coffea`, `bracol`, `jmuben`, `coffee leaf`, `coffee bean`, `coffee cherry` e `coffee rust`, filtrando repositórios públicos de visão agrícola (excluindo bases restritas, OCR de embalagens, cafeterias e robótica). O levantamento resultou em **18 repositórios**, dos quais **12 foram executados integralmente** e 6 foram catalogados como espelhos duplicados, arquivos soltos sujeitos a rate-limit ou conjuntos não rotulados:
 
 | Dataset (Hugging Face) | Tarefa | Estágio | Total HF | Classes | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ A Tabela abaixo consolida o **F1-Macro no conjunto de teste** para todos os 7 da
 | JMuBEN (Folha Arábica) (Folha) | 5 | 630/135/135 | 98.8% | 97.9% | 96.6% | 95.9% |
 | Média Geral (7 datasets) | — | — | 85.3% | 86.5% | 82.2% | 85.3% |
 
-![Comparativo de Classificação nos 8 Datasets](../results/figures/fig03_classificacao_comparativo_geral.png)
+![Comparativo de Classificação nos 7 Datasets](../results/figures/fig03_classificacao_comparativo_geral.png)
 
 #### Refinamento em Alta Resolução (192px, 12 Épocas): EfficientNet-B0, ResNet18 Estendido e Ensemble PdI+CNN (Sessão 3)
 
@@ -170,19 +170,38 @@ Os resultados evidenciam três achados centrais:
 
 ![Segmentação Real — Lesões Foliares](../results/figures/fig11_segmentacao_lesoes_visuais.png)
 
+### 4.5 Generalização Cross-Dataset: Zero-Shot, Multi-Source (LODO) e Adaptação Few-Shot (Sessão 4)
+
+Para avaliar a robustez real fora da distribuição (Out-of-Distribution / Domain Shift) ao implantar um modelo treinado em uma base pública em uma lavoura ou espécie nunca vista, conduzimos na Sessão 4 um experimento sistemático Cross-Dataset entre as 3 bases independentes de folhas de café: Doenças Foliares 5 cls (Arábica), JMuBEN (Arábica) e RoCoLe (Robusta em campo aberto). Avaliamos a matriz completa 3×3 (Sadia vs. Ferrugem), transferência multiclasse de 4 doenças Arábica↔Arábica e 3 classes interespécies Arábica↔Robusta, treinamento conjunto Multi-Source Leave-One-Dataset-Out (LODO) e adaptação Few-Shot (5 a 40 fotos/classe da fazenda nova).
+
+| Modelo | In-Domain 2-cls | Zero-Shot 2-cls | Queda Δ (p.p.) | Retenção (%) | LODO 2-cls | Zero-Shot 4-cls (Aráb↔Aráb) | Zero-Shot 3-cls (Aráb↔Rob) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| PdI-RF (118 attrs) | 84.9% | 51.6% | -33.3 | 60.8% | — | 23.4% | 37.1% |
+| PdI-SVM (118 attrs) | 84.8% | 38.2% | -46.6 | 45.1% | 45.1% | 13.1% | 31.0% |
+| PdI-SVM + CLAHE/GrayWorld | 85.6% | 42.3% | -43.2 | 49.5% | 42.4% | 17.8% | 30.6% |
+| MobileNetV3-Small (128px) | 74.2% | 47.1% | -27.2 | 63.4% | 58.8% | 27.8% | 47.6% |
+| ResNet18 (128px) | 90.8% | 49.8% | -41.0 | 54.8% | — | — | — |
+| ResNet18 + DomainAug (128px) | 89.6% | 61.7% | -27.9 | 68.8% | 58.7% | 19.7% | 55.4% |
+
+O melhor modelo Zero-Shot na matriz 3×3 foi ResNet18 + DomainAug (128px) com F1-Macro médio de 61.7% (retenção de 68.8%, queda de -27.9 p.p. vs. In-Domain de 89.6%). Ao combinar duas bases distintas de treino (Multi-Source LODO), MobileNetV3-Small (128px) alcançou F1-Macro Zero-Shot médio de 58.8% no 3º domínio nunca visto. O diagnóstico fotométrico CIELAB explica o gargalo: enquanto Doenças Foliares apresenta fundo uniforme em 20.3% dos pixels (L*=61.5, a*=-8.2), JMuBEN exibe folhagem altamente verde/saturada (L*=61.8, a*=-20.5) e RoCoLe opera sob luminosidade mais baixa em campo aberto (L*=51.2, a*=-17.2), gerando distâncias de Wasserstein de 0.51 (Doenças↔JMuBEN), 0.55 (Doenças↔RoCoLe) e 0.42 (JMuBEN↔RoCoLe). Na adaptação Few-Shot com embeddings congelados da ResNet18+DomainAug, o F1-Macro médio nos 6 pares cross-domain saltou de 61.7% (0-shot) para 73.9% (5 fotos/classe), 83.0% (20 fotos/classe, contra 74.8% com PdI-118) e 83.1% (40 fotos/classe). Na projeção Zero-Shot direta dos checkpoints 192px da Sessão 3: coffee_leaf_multi→jmuben_leaf (4 cls): EfficientNet-B0 192px 16.1% vs. ResNet18 192px 52.1%; coffee_leaf_multi→rocole_leaf (3 cls): EfficientNet-B0 192px 58.6% vs. ResNet18 192px 68.1%; rocole_leaf→coffee_leaf_multi (3 cls): EfficientNet-B0 192px 65.2% vs. ResNet18 192px 67.3%.
+
+![Generalização Cross-Dataset Zero-Shot, LODO e Few-Shot](../results/figures/fig12_cross_dataset.png)
+
+![Diagnóstico Fotométrico CIELAB e Wasserstein do Domain Shift](../results/figures/fig12b_domain_shift_diagnostico.png)
+
 ---
 
 ## 5. Limitações, Ameaças à Validade e Trabalhos Futuros
 
 - **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
-- **Domínio cruzado (*cross-dataset generalization*):** Embora tenhamos avaliado 13 datasets distintos, cada modelo foi testado no conjunto de teste do respectivo corpus. Avaliar transferência *zero-shot* entre BRACOL, RoCoLe e JMuBEN é um passo natural para trabalhos futuros.
-- **Implantação em campo:** A combinação de **MobileNetV3-Small** (classificação), **YOLOv8n/YOLO11n** (detecção) e **U-Net MobileNetV2** (segmentação), exportados para ONNX/TFLite com quantização INT8, viabiliza um aplicativo móvel unificado para o cafeicultor.
+- **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
+- **Interpretabilidade e implantação em campo:** Como próximas etapas do plano contínuo, destacam-se a interpretabilidade visual via Grad-CAM e importância de atributos de PdI (Sessão 5), refinamento em alta resolução da segmentação (Sessões 6–7) e exportação para ONNX/TFLite com quantização INT8 para execução offline em smartphones (Sessão 9).
 
 ---
 
 ## 6. Conclusão
 
-Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **13 datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. O comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais, enquanto modelos compactos de Deep Learning (MobileNetV3, ResNet18, YOLOv8n/11n, U-Net e FPN) oferecem o salto de precisão necessário para lidar com fundos complexos de lavoura e quantificação acurada de severidade fitossanitária.
+Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **12 datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. O comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais, enquanto modelos compactos de Deep Learning (MobileNetV3, ResNet18, YOLOv8n/11n, U-Net e FPN) oferecem o salto de precisão necessário para lidar com fundos complexos de lavoura e quantificação acurada de severidade fitossanitária.
 
 ---
 
