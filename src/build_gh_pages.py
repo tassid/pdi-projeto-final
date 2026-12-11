@@ -150,6 +150,33 @@ def build_gh_pages() -> Path:
             f"</tr></thead><tbody>{''.join(cd_rows_html)}</tbody></table></div>"
         )
 
+    interp_p = RESULTS_DIR / "interpretability_results.json"
+    interp_block = ""
+    if interp_p.exists():
+        ir = json.loads(interp_p.read_text(encoding="utf-8"))
+        fam_s = ir.get("pdi_importance", {}).get("family_summary", {})
+        xai_rows_html = []
+        for fn, fv in fam_s.items():
+            xai_rows_html.append(
+                f"<tr><td><strong>{fn}</strong></td><td>{fv['n_features']}</td>"
+                f"<td><strong>{_fmt_pct(fv['mean_solo_f1'])}</strong></td>"
+                f"<td>{fv['mean_group_perm_drop']*100:+.1f} p.p.</td>"
+                f"<td>{fv['mean_lofo_drop']*100:+.1f} p.p.</td></tr>"
+            )
+        agg_f = ir.get("gradcam", {}).get("aggregate_faithfulness", {})
+        interp_block = (
+            "<h3 style='margin:1.3rem 0 0.5rem;color:var(--espresso);font-size:1.05rem;'>"
+            "Interpretabilidade Visual (Grad-CAM) e Ablação de Famílias de PdI (Sessão 5)</h3>"
+            f"<p style='font-size:0.88rem;color:var(--muted);margin-bottom:0.6rem;'>"
+            f"Fidelidade Grad-CAM média (5 suítes): <strong>ResNet18-192</strong> Ins AUC {agg_f.get('resnet18_gradcam_ins_auc_mean', 0):.3f} / "
+            f"Del AUC {agg_f.get('resnet18_gradcam_del_auc_mean', 0):.3f} vs. <strong>Acaso</strong> Ins {agg_f.get('random_baseline_ins_auc_mean', 0):.3f} / "
+            f"Del {agg_f.get('random_baseline_del_auc_mean', 0):.3f}.</p>"
+            "<div class='table-wrap'><table><thead><tr>"
+            "<th>Família de Atributos PdI</th><th>Nº Atributos</th><th>F1 Isolado Médio</th>"
+            "<th>Group Perm. ΔF1</th><th>LOFO Retreino ΔF1</th>"
+            f"</tr></thead><tbody>{''.join(xai_rows_html)}</tbody></table></div>"
+        )
+
     det_rows_html = []
     for k, d in det_ds.items():
         v8, v11 = d["models"]["YOLOv8n"], d["models"]["YOLO11n"]
@@ -200,7 +227,8 @@ def build_gh_pages() -> Path:
         "fig11_segmentacao_lesoes_visuais.png": "Segmentação Visual — Lesões Foliares e Severidade",
         "fig12_cross_dataset.png": "Generalização Cross-Dataset (Zero-Shot, Multi-Source LODO e Few-Shot)",
         "fig12b_domain_shift_diagnostico.png": "Diagnóstico Fotométrico CIELAB e Wasserstein do Domain Shift",
-        "fig13_gradcam_e_importancia_pdi.png": "Interpretabilidade Visual (Grad-CAM) e Top Features PdI",
+        "fig13_gradcam_e_importancia_pdi.png": "Interpretabilidade Visual (Grad-CAM) e Top-20 Features PdI",
+        "fig13b_gradcam_fidelidade_e_arquiteturas.png": "Auditoria XAI: Fidelidade Deletion/Insertion, ResNet18 vs. EfficientNet-B0 e Ablação PdI",
         "fig14_severidade_regressao.png": "Regressão de Severidade Foliar Real vs. Estimada",
         "fig15_curvas_pr_deteccao.png": "Curvas Precision-Recall e F1-Confiança na Detecção",
         "fig16_producao_onnx_edge.png": "Benchmark de Produção ONNX / Edge Mobile",
@@ -336,6 +364,7 @@ def build_gh_pages() -> Path:
         </table></div>
         {cls_ref_block}
         {cross_block}
+        {interp_block}
       </div>
 
       <div id="tab-det" class="tab-panel">

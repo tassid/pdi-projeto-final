@@ -623,12 +623,76 @@ def build_presentation() -> Path:
                 ("Recomendação agronômica", f"Iluminação e croma CIELAB divergem fortemente (Doenças: fundo unif. {d_st.get('coffee_leaf_multi', {}).get('uniform_bg_pct', 0):.0f}%, a*={d_st.get('coffee_leaf_multi', {}).get('a_mean', 0):+.1f}; JMuBEN: a*={d_st.get('jmuben_leaf', {}).get('a_mean', 0):+.1f}; RoCoLe: L*={d_st.get('rocole_leaf', {}).get('L_mean', 0):.1f}); treino Multi-Source (LODO) + 10–20 fotos da fazenda nova recuperam o desempenho."),
             ], font_size=11.2)
 
+    # Slides extras condicionais: Interpretabilidade Visual (Grad-CAM) + Importância de Atributos de PdI (Sessão 5)
+    interp_p = RESULTS_DIR / "interpretability_results.json"
+    fig13 = FIGURES_DIR / "fig13_gradcam_e_importancia_pdi.png"
+    fig13b = FIGURES_DIR / "fig13b_gradcam_fidelidade_e_arquiteturas.png"
+    if interp_p.exists() and fig13.exists():
+        interp_res = json.loads(interp_p.read_text(encoding="utf-8"))
+        agg_f = interp_res.get("gradcam", {}).get("aggregate_faithfulness", {})
+        pdi_im = interp_res.get("pdi_importance", {})
+        top1_pdi = pdi_im.get("global_top20", [{}])[0]
+        fam_s = pdi_im.get("family_summary", {})
+        best_lofo_fam = max(fam_s.keys(), key=lambda f: fam_s[f]["mean_lofo_drop"]) if fam_s else "Textura (LBP+Bordas)"
+        best_gp_fam = max(fam_s.keys(), key=lambda f: fam_s[f]["mean_group_perm_drop"]) if fam_s else "Índices Agronômicos"
+
+        s_xai = prs.slides.add_slide(blank)
+        _set_slide_bg(s_xai, C_WHITE)
+        _add_header(
+            s_xai,
+            "Interpretabilidade Visual (Grad-CAM) e Top-20 Atributos de PdI",
+            "Onde a ResNet18-192 foca em folhas, cerejas e grãos + Permutation Importance dos 118 atributos de PdI — Sessão 5",
+            18,
+        )
+        _add_picture_fit(s_xai, fig13, 0.35, 1.00, 12.6, 5.15)
+        _add_bullets(s_xai, 0.65, 6.20, 12.0, 0.85, [
+            ("Explicabilidade dupla (CNN + PdI)", f"Grad-CAM confirma foco direto em pústulas, galerias, polpa de maturação e contorno do grão; no PdI-SVM, o atributo nº 1 global foi {top1_pdi.get('label', 'LBP')} (+{top1_pdi.get('mean_delta_f1', 0)*100:.2f} p.p.), com {best_gp_fam} liderando Group Perm. (Δ {fam_s.get(best_gp_fam, {}).get('mean_group_perm_drop', 0)*100:.1f} p.p.) e {best_lofo_fam} liderando contribuição única LOFO."),
+        ], font_size=11.0)
+
+        if fig13b.exists():
+            s_xaib = prs.slides.add_slide(blank)
+            _set_slide_bg(s_xaib, C_WHITE)
+            _add_header(
+                s_xaib,
+                "Auditoria XAI: Fidelidade Deletion/Insertion, ResNet18 vs. EfficientNet-B0 e LOFO PdI",
+                "Quantificação de fidelidade dos mapas Grad-CAM (In-Domain e Zero-Shot JMuBEN) e ablação por família de PdI",
+                19,
+            )
+            _add_picture_fit(s_xaib, fig13b, 0.35, 1.00, 12.6, 4.78)
+            clm_sp = interp_res.get("gradcam", {}).get("suites", {}).get("coffee_leaf_multi", {}).get("resnet18_192", {}).get("spatial_audit", {})
+            zs_rn = interp_res.get("gradcam", {}).get("suites", {}).get("zero_shot_jmuben", {}).get("resnet18_192", {}).get("spatial_audit", {})
+            best_solo_fam = max(fam_s.keys(), key=lambda f: fam_s[f]["mean_solo_f1"]) if fam_s else "Cor HSV"
+            _add_card(
+                s_xaib, 0.55, 5.88, 2.9, 1.12, "Fidelidade Grad-CAM (RN18)",
+                f"Ins {agg_f.get('resnet18_gradcam_ins_auc_mean', 0):.2f} / Del {agg_f.get('resnet18_gradcam_del_auc_mean', 0):.2f}",
+                f"vs. acaso Ins {agg_f.get('random_baseline_ins_auc_mean', 0):.2f} / Del {agg_f.get('random_baseline_del_auc_mean', 0):.2f}",
+                C_LEAF, C_CREAM,
+            )
+            _add_card(
+                s_xaib, 3.65, 5.88, 2.9, 1.12, "Foco Espacial na Folha",
+                _fmt_pct(clm_sp.get("fg_attention_share_mean") or 0.0),
+                f"vs. 60% área (Zero-Shot JMuBEN: {_fmt_pct(zs_rn.get('fg_attention_share_mean') or 0.0)}, enriq. lesão {zs_rn.get('lesion_enrichment_mean') or 0:.2f}×)",
+                C_CARAMEL, C_CREAM,
+            )
+            _add_card(
+                s_xaib, 6.75, 5.88, 2.9, 1.12, "Família PdI Líder (Solo)",
+                _fmt_pct(fam_s.get(best_solo_fam, {}).get("mean_solo_f1", 0.0)),
+                f"{best_solo_fam} (média em 5 estágios)",
+                C_ROAST, C_CREAM,
+            )
+            _add_card(
+                s_xaib, 9.85, 5.88, 2.9, 1.12, "Contribuição Única (LOFO)",
+                f"{fam_s.get(best_lofo_fam, {}).get('mean_lofo_drop', 0)*100:+.1f} p.p.",
+                f"{best_lofo_fam} (única não substituível por cor)",
+                C_CHERRY, C_CREAM,
+            )
+
     # =========================================================================
-    # SLIDE 16: SÍNTESE, RECOMENDAÇÕES E ENTREGÁVEIS
+    # SLIDE FINAL: SÍNTESE, RECOMENDAÇÕES E ENTREGÁVEIS
     # =========================================================================
     s16 = prs.slides.add_slide(blank)
     _set_slide_bg(s16, C_CREAM)
-    _add_header(s16, "Síntese Comparativa, Conclusões e Próximos Passos", "Quando escolher PdI Clássico vs. Deep Learning na cadeia produtiva do café", 16)
+    _add_header(s16, "Síntese Comparativa, Conclusões e Próximos Passos", "Quando escolher PdI Clássico vs. Deep Learning na cadeia produtiva do café", len(prs.slides))
 
     rec_headers = ["Cenário Aplicado", "Tarefa", "Abordagem Recomendada", "Justificativa Experimental"]
     rec_rows = [
@@ -641,8 +705,8 @@ def build_presentation() -> Path:
     _add_table(s16, 0.55, 1.15, 12.2, 3.35, rec_headers, rec_rows, font_size=10.5)
 
     _add_bullets(s16, 0.65, 4.78, 12.0, 2.2, [
-        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter/Colab, Lista de Processos (10 macroprocessos), Artigo (.docx/.md), Slides (.pptx) e validação Cross-Dataset."),
-        ("Próximos passos", "Interpretabilidade visual (Grad-CAM + importância de features PdI), segmentação avançada em 224–288px, quantização INT8/ONNX para smartphone offline e publicação na GitHub Page."),
+        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter/Colab, Lista de Processos (10 macroprocessos), Artigo (.docx/.md), Slides (.pptx), Cross-Dataset e auditoria XAI (Grad-CAM + PdI Importance)."),
+        ("Próximos passos", "Segmentação avançada em 224–288px (cerejas 6 cls e lesões + R² de severidade), curvas Precision-Recall na lavoura BR, quantização INT8/ONNX para smartphone offline e publicação na GitHub Page."),
     ], font_size=12.5)
 
     out_path = DELIVERABLES_DIR / "Apresentacao_Visao_Computacional_Cafe_PdI.pptx"

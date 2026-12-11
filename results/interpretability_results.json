@@ -1,0 +1,3006 @@
+{
+  "session_id": 5,
+  "generated_at": "2026-12-11T16:11:56-03:00",
+  "runtime_seconds": 1003.5,
+  "gradcam": {
+    "models_meta": {
+      "coffee_leaf_multi": {
+        "resnet18_192": {
+          "arch": "resnet18_192",
+          "dataset_key": "coffee_leaf_multi",
+          "img_size": 192,
+          "class_names": [
+            "Healthy",
+            "Miner",
+            "Phoma",
+            "Red Spider Mite",
+            "Rust"
+          ],
+          "best_epoch": 6,
+          "best_val_f1": 0.87027178099531,
+          "loaded_from_cache": true
+        },
+        "efficientnet_b0": {
+          "arch": "efficientnet_b0",
+          "dataset_key": "coffee_leaf_multi",
+          "img_size": 192,
+          "class_names": [
+            "Healthy",
+            "Miner",
+            "Phoma",
+            "Red Spider Mite",
+            "Rust"
+          ],
+          "best_epoch": 5,
+          "best_val_f1": 0.8548707997292475,
+          "loaded_from_cache": true
+        }
+      },
+      "rocole_leaf": {
+        "resnet18_192": {
+          "arch": "resnet18_192",
+          "dataset_key": "rocole_leaf",
+          "img_size": 192,
+          "class_names": [
+            "healthy",
+            "red_spider_mite",
+            "rust"
+          ],
+          "best_epoch": 2,
+          "best_val_f1": 0.7400762889134982,
+          "loaded_from_cache": true
+        },
+        "efficientnet_b0": {
+          "arch": "efficientnet_b0",
+          "dataset_key": "rocole_leaf",
+          "img_size": 192,
+          "class_names": [
+            "healthy",
+            "red_spider_mite",
+            "rust"
+          ],
+          "best_epoch": 6,
+          "best_val_f1": 0.7597680097680097,
+          "loaded_from_cache": true
+        }
+      },
+      "cherry_ripening": {
+        "resnet18_192": {
+          "arch": "resnet18_192",
+          "dataset_key": "cherry_ripening",
+          "img_size": 192,
+          "class_names": [
+            "Maduros",
+            "Pintones",
+            "Secos",
+            "Sobremaduros",
+            "Verdes"
+          ],
+          "best_epoch": 4,
+          "best_val_f1": 0.9624,
+          "test_f1_macro": 0.9676,
+          "test_accuracy": 0.9704,
+          "infer_ms": 9.47,
+          "train_seconds": 116.6,
+          "loaded_from_cache": false
+        },
+        "efficientnet_b0": {
+          "arch": "efficientnet_b0",
+          "dataset_key": "cherry_ripening",
+          "img_size": 192,
+          "class_names": [
+            "Maduros",
+            "Pintones",
+            "Secos",
+            "Sobremaduros",
+            "Verdes"
+          ],
+          "best_epoch": 8,
+          "best_val_f1": 0.9535,
+          "test_f1_macro": 0.9534,
+          "test_accuracy": 0.9556,
+          "infer_ms": 13.49,
+          "train_seconds": 113.9,
+          "loaded_from_cache": false
+        }
+      },
+      "bean_quality": {
+        "resnet18_192": {
+          "arch": "resnet18_192",
+          "dataset_key": "bean_quality",
+          "img_size": 192,
+          "class_names": [
+            "A",
+            "AA",
+            "AAA",
+            "AB",
+            "Bits",
+            "Bulk",
+            "C",
+            "PB-I",
+            "PB-II"
+          ],
+          "best_epoch": 7,
+          "best_val_f1": 0.9022097727980081,
+          "loaded_from_cache": true
+        },
+        "efficientnet_b0": {
+          "arch": "efficientnet_b0",
+          "dataset_key": "bean_quality",
+          "img_size": 192,
+          "class_names": [
+            "A",
+            "AA",
+            "AAA",
+            "AB",
+            "Bits",
+            "Bulk",
+            "C",
+            "PB-I",
+            "PB-II"
+          ],
+          "best_epoch": 7,
+          "best_val_f1": 0.8334711928365179,
+          "loaded_from_cache": true
+        }
+      }
+    },
+    "cherry_ripening_192px_test": {
+      "resnet18_192": {
+        "f1_macro": 0.9676,
+        "accuracy": 0.9704,
+        "per_class_f1": {
+          "Maduros": 0.9756,
+          "Pintones": 0.96,
+          "Secos": 0.9836,
+          "Sobremaduros": 0.9189,
+          "Verdes": 1.0
+        },
+        "infer_ms": 10.19
+      },
+      "efficientnet_b0": {
+        "f1_macro": 0.9534,
+        "accuracy": 0.9556,
+        "per_class_f1": {
+          "Maduros": 0.963,
+          "Pintones": 0.9388,
+          "Secos": 0.9667,
+          "Sobremaduros": 0.9231,
+          "Verdes": 0.9756
+        },
+        "infer_ms": 13.81
+      }
+    },
+    "suites": {
+      "coffee_leaf_multi": {
+        "resnet18_192": {
+          "n_evaluated": 60,
+          "subset_accuracy": 0.8667,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.4179,
+              "insertion_auc": 0.7644,
+              "ins_minus_del_auc": 0.3465,
+              "drop_at_20pct": 0.344,
+              "gain_at_20pct": 0.3398,
+              "deletion_curve": [
+                0.878,
+                0.6901,
+                0.534,
+                0.4161,
+                0.4025,
+                0.3804,
+                0.3119,
+                0.2883,
+                0.2869,
+                0.2854,
+                0.2885
+              ],
+              "insertion_curve": [
+                0.2885,
+                0.5408,
+                0.6283,
+                0.719,
+                0.8009,
+                0.8442,
+                0.8658,
+                0.881,
+                0.8911,
+                0.8894,
+                0.878
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.4214,
+              "insertion_auc": 0.7569,
+              "ins_minus_del_auc": 0.3355,
+              "drop_at_20pct": 0.3331,
+              "gain_at_20pct": 0.3336,
+              "deletion_curve": [
+                0.878,
+                0.6867,
+                0.545,
+                0.4313,
+                0.4064,
+                0.3715,
+                0.3138,
+                0.292,
+                0.2933,
+                0.2904,
+                0.2885
+              ],
+              "insertion_curve": [
+                0.2885,
+                0.5341,
+                0.6221,
+                0.6993,
+                0.7835,
+                0.8391,
+                0.863,
+                0.8737,
+                0.8836,
+                0.8873,
+                0.878
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.5978,
+              "insertion_auc": 0.6115,
+              "ins_minus_del_auc": 0.0137,
+              "drop_at_20pct": 0.0848,
+              "gain_at_20pct": 0.1372,
+              "deletion_curve": [
+                0.878,
+                0.8325,
+                0.7933,
+                0.7433,
+                0.6638,
+                0.585,
+                0.5184,
+                0.4511,
+                0.4238,
+                0.3834,
+                0.2885
+              ],
+              "insertion_curve": [
+                0.2885,
+                0.3929,
+                0.4257,
+                0.4728,
+                0.5291,
+                0.6055,
+                0.6756,
+                0.7669,
+                0.8281,
+                0.8351,
+                0.878
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.7562,
+            "fg_area_share_mean": 0.5951,
+            "fg_enrichment_mean": 1.4425,
+            "lesion_enrichment_mean": 0.7737,
+            "lesion_enrichment_median": 0.7784,
+            "lesion_attention_share_mean": 0.1857,
+            "n_diseased_with_lesion_mask": 48
+          }
+        },
+        "efficientnet_b0": {
+          "n_evaluated": 60,
+          "subset_accuracy": 0.8833,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.4261,
+              "insertion_auc": 0.8042,
+              "ins_minus_del_auc": 0.3781,
+              "drop_at_20pct": 0.3717,
+              "gain_at_20pct": 0.448,
+              "deletion_curve": [
+                0.866,
+                0.5833,
+                0.4943,
+                0.4555,
+                0.4147,
+                0.3672,
+                0.3563,
+                0.3396,
+                0.3459,
+                0.314,
+                0.3137
+              ],
+              "insertion_curve": [
+                0.3137,
+                0.622,
+                0.7618,
+                0.8023,
+                0.8426,
+                0.8599,
+                0.8782,
+                0.8934,
+                0.8989,
+                0.8933,
+                0.866
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.4449,
+              "insertion_auc": 0.7802,
+              "ins_minus_del_auc": 0.3353,
+              "drop_at_20pct": 0.3635,
+              "gain_at_20pct": 0.4241,
+              "deletion_curve": [
+                0.866,
+                0.5898,
+                0.5025,
+                0.4791,
+                0.4694,
+                0.3979,
+                0.38,
+                0.3757,
+                0.3467,
+                0.3178,
+                0.3137
+              ],
+              "insertion_curve": [
+                0.3137,
+                0.606,
+                0.7378,
+                0.7897,
+                0.7986,
+                0.8285,
+                0.8385,
+                0.8616,
+                0.8737,
+                0.8779,
+                0.866
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.574,
+              "insertion_auc": 0.5865,
+              "ins_minus_del_auc": 0.0125,
+              "drop_at_20pct": 0.0686,
+              "gain_at_20pct": 0.1099,
+              "deletion_curve": [
+                0.866,
+                0.8479,
+                0.7974,
+                0.7,
+                0.6092,
+                0.5339,
+                0.4715,
+                0.4243,
+                0.3969,
+                0.3691,
+                0.3137
+              ],
+              "insertion_curve": [
+                0.3137,
+                0.3645,
+                0.4237,
+                0.4718,
+                0.5139,
+                0.5608,
+                0.6413,
+                0.7016,
+                0.7679,
+                0.8295,
+                0.866
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.7998,
+            "fg_area_share_mean": 0.5951,
+            "fg_enrichment_mean": 1.5905,
+            "lesion_enrichment_mean": 0.9683,
+            "lesion_enrichment_median": 0.8141,
+            "lesion_attention_share_mean": 0.2093,
+            "n_diseased_with_lesion_mask": 48
+          }
+        }
+      },
+      "rocole_leaf": {
+        "resnet18_192": {
+          "n_evaluated": 60,
+          "subset_accuracy": 0.75,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.4539,
+              "insertion_auc": 0.6879,
+              "ins_minus_del_auc": 0.234,
+              "drop_at_20pct": 0.2723,
+              "gain_at_20pct": 0.2058,
+              "deletion_curve": [
+                0.7656,
+                0.5792,
+                0.4933,
+                0.4537,
+                0.3971,
+                0.4165,
+                0.433,
+                0.4121,
+                0.4173,
+                0.3863,
+                0.335
+              ],
+              "insertion_curve": [
+                0.335,
+                0.4348,
+                0.5408,
+                0.6391,
+                0.7174,
+                0.7654,
+                0.8119,
+                0.8013,
+                0.8201,
+                0.7978,
+                0.7656
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.475,
+              "insertion_auc": 0.6681,
+              "ins_minus_del_auc": 0.1931,
+              "drop_at_20pct": 0.2138,
+              "gain_at_20pct": 0.1896,
+              "deletion_curve": [
+                0.7656,
+                0.5874,
+                0.5518,
+                0.4871,
+                0.4281,
+                0.44,
+                0.4347,
+                0.436,
+                0.4506,
+                0.384,
+                0.335
+              ],
+              "insertion_curve": [
+                0.335,
+                0.4167,
+                0.5246,
+                0.6384,
+                0.719,
+                0.7416,
+                0.7711,
+                0.774,
+                0.7783,
+                0.767,
+                0.7656
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.5743,
+              "insertion_auc": 0.582,
+              "ins_minus_del_auc": 0.0077,
+              "drop_at_20pct": 0.0982,
+              "gain_at_20pct": 0.1482,
+              "deletion_curve": [
+                0.7656,
+                0.7406,
+                0.6675,
+                0.603,
+                0.5892,
+                0.5621,
+                0.5375,
+                0.5242,
+                0.4962,
+                0.4726,
+                0.335
+              ],
+              "insertion_curve": [
+                0.335,
+                0.4426,
+                0.4832,
+                0.5112,
+                0.555,
+                0.5807,
+                0.6097,
+                0.654,
+                0.6977,
+                0.7355,
+                0.7656
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.951,
+            "fg_area_share_mean": 0.9113,
+            "fg_enrichment_mean": 1.0511,
+            "lesion_enrichment_mean": 0.7106,
+            "lesion_enrichment_median": 0.6456,
+            "lesion_attention_share_mean": 0.1644,
+            "n_diseased_with_lesion_mask": 37
+          }
+        },
+        "efficientnet_b0": {
+          "n_evaluated": 60,
+          "subset_accuracy": 0.8833,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.4019,
+              "insertion_auc": 0.6876,
+              "ins_minus_del_auc": 0.2857,
+              "drop_at_20pct": 0.3473,
+              "gain_at_20pct": 0.2365,
+              "deletion_curve": [
+                0.816,
+                0.5494,
+                0.4687,
+                0.3912,
+                0.3459,
+                0.3355,
+                0.3465,
+                0.3181,
+                0.3231,
+                0.3531,
+                0.3589
+              ],
+              "insertion_curve": [
+                0.3589,
+                0.519,
+                0.5954,
+                0.6509,
+                0.6957,
+                0.7075,
+                0.7308,
+                0.7499,
+                0.7986,
+                0.8407,
+                0.816
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.4287,
+              "insertion_auc": 0.6695,
+              "ins_minus_del_auc": 0.2408,
+              "drop_at_20pct": 0.3023,
+              "gain_at_20pct": 0.2285,
+              "deletion_curve": [
+                0.816,
+                0.5657,
+                0.5137,
+                0.4349,
+                0.3885,
+                0.362,
+                0.3557,
+                0.3651,
+                0.3631,
+                0.3511,
+                0.3589
+              ],
+              "insertion_curve": [
+                0.3589,
+                0.534,
+                0.5875,
+                0.6239,
+                0.6633,
+                0.6887,
+                0.6959,
+                0.7259,
+                0.7481,
+                0.8405,
+                0.816
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.5604,
+              "insertion_auc": 0.5416,
+              "ins_minus_del_auc": -0.0188,
+              "drop_at_20pct": 0.103,
+              "gain_at_20pct": 0.0028,
+              "deletion_curve": [
+                0.816,
+                0.7518,
+                0.713,
+                0.6782,
+                0.6377,
+                0.5671,
+                0.4729,
+                0.4362,
+                0.4017,
+                0.3581,
+                0.3589
+              ],
+              "insertion_curve": [
+                0.3589,
+                0.3535,
+                0.3617,
+                0.3875,
+                0.4421,
+                0.5007,
+                0.5949,
+                0.7032,
+                0.733,
+                0.7522,
+                0.816
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.9517,
+            "fg_area_share_mean": 0.9113,
+            "fg_enrichment_mean": 1.0504,
+            "lesion_enrichment_mean": 0.5452,
+            "lesion_enrichment_median": 0.3618,
+            "lesion_attention_share_mean": 0.1212,
+            "n_diseased_with_lesion_mask": 37
+          }
+        }
+      },
+      "zero_shot_jmuben": {
+        "resnet18_192": {
+          "n_evaluated": 60,
+          "subset_accuracy": 0.55,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.4649,
+              "insertion_auc": 0.5879,
+              "ins_minus_del_auc": 0.123,
+              "drop_at_20pct": 0.0896,
+              "gain_at_20pct": 0.1603,
+              "deletion_curve": [
+                0.6191,
+                0.584,
+                0.5295,
+                0.4957,
+                0.4611,
+                0.4358,
+                0.4192,
+                0.4186,
+                0.4084,
+                0.3901,
+                0.3943
+              ],
+              "insertion_curve": [
+                0.3943,
+                0.5105,
+                0.5546,
+                0.5786,
+                0.6014,
+                0.613,
+                0.6138,
+                0.6315,
+                0.6406,
+                0.6281,
+                0.6191
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.4724,
+              "insertion_auc": 0.5678,
+              "ins_minus_del_auc": 0.0954,
+              "drop_at_20pct": 0.0907,
+              "gain_at_20pct": 0.1277,
+              "deletion_curve": [
+                0.6191,
+                0.56,
+                0.5284,
+                0.5079,
+                0.467,
+                0.4516,
+                0.4419,
+                0.4319,
+                0.4288,
+                0.4001,
+                0.3943
+              ],
+              "insertion_curve": [
+                0.3943,
+                0.4665,
+                0.522,
+                0.5325,
+                0.5688,
+                0.5946,
+                0.6172,
+                0.6163,
+                0.6281,
+                0.6252,
+                0.6191
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.5385,
+              "insertion_auc": 0.5458,
+              "ins_minus_del_auc": 0.0073,
+              "drop_at_20pct": -0.0016,
+              "gain_at_20pct": 0.0798,
+              "deletion_curve": [
+                0.6191,
+                0.6249,
+                0.6207,
+                0.5765,
+                0.5573,
+                0.5407,
+                0.5205,
+                0.5082,
+                0.4832,
+                0.4465,
+                0.3943
+              ],
+              "insertion_curve": [
+                0.3943,
+                0.4483,
+                0.4741,
+                0.5016,
+                0.5476,
+                0.5648,
+                0.5768,
+                0.6058,
+                0.6127,
+                0.6196,
+                0.6191
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.8857,
+            "fg_area_share_mean": 0.8986,
+            "fg_enrichment_mean": 0.9754,
+            "lesion_enrichment_mean": 1.454,
+            "lesion_enrichment_median": 1.0607,
+            "lesion_attention_share_mean": 0.3912,
+            "n_diseased_with_lesion_mask": 45
+          }
+        },
+        "efficientnet_b0": {
+          "n_evaluated": 60,
+          "subset_accuracy": 0.15,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.4225,
+              "insertion_auc": 0.6062,
+              "ins_minus_del_auc": 0.1837,
+              "drop_at_20pct": 0.1777,
+              "gain_at_20pct": 0.1198,
+              "deletion_curve": [
+                0.6494,
+                0.4988,
+                0.4717,
+                0.4426,
+                0.4293,
+                0.3908,
+                0.3902,
+                0.364,
+                0.3585,
+                0.3465,
+                0.416
+              ],
+              "insertion_curve": [
+                0.416,
+                0.4711,
+                0.5357,
+                0.5838,
+                0.6046,
+                0.6401,
+                0.6659,
+                0.6728,
+                0.6725,
+                0.6828,
+                0.6494
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.4385,
+              "insertion_auc": 0.5732,
+              "ins_minus_del_auc": 0.1348,
+              "drop_at_20pct": 0.1646,
+              "gain_at_20pct": 0.083,
+              "deletion_curve": [
+                0.6494,
+                0.5244,
+                0.4848,
+                0.4422,
+                0.4238,
+                0.4289,
+                0.4005,
+                0.3838,
+                0.3869,
+                0.3767,
+                0.416
+              ],
+              "insertion_curve": [
+                0.416,
+                0.4291,
+                0.4989,
+                0.5541,
+                0.577,
+                0.5988,
+                0.6257,
+                0.6091,
+                0.6376,
+                0.6691,
+                0.6494
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.4515,
+              "insertion_auc": 0.463,
+              "ins_minus_del_auc": 0.0115,
+              "drop_at_20pct": 0.0829,
+              "gain_at_20pct": -0.0999,
+              "deletion_curve": [
+                0.6494,
+                0.5909,
+                0.5665,
+                0.5313,
+                0.4929,
+                0.4477,
+                0.3972,
+                0.3667,
+                0.3172,
+                0.2718,
+                0.416
+              ],
+              "insertion_curve": [
+                0.416,
+                0.2682,
+                0.316,
+                0.371,
+                0.4084,
+                0.4613,
+                0.5211,
+                0.5502,
+                0.5651,
+                0.6362,
+                0.6494
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.8871,
+            "fg_area_share_mean": 0.8986,
+            "fg_enrichment_mean": 0.9796,
+            "lesion_enrichment_mean": 2.0747,
+            "lesion_enrichment_median": 1.7213,
+            "lesion_attention_share_mean": 0.4729,
+            "n_diseased_with_lesion_mask": 45
+          }
+        }
+      },
+      "cherry_ripening": {
+        "resnet18_192": {
+          "n_evaluated": 50,
+          "subset_accuracy": 0.98,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.782,
+              "insertion_auc": 0.9107,
+              "ins_minus_del_auc": 0.1287,
+              "drop_at_20pct": 0.0608,
+              "gain_at_20pct": 0.1966,
+              "deletion_curve": [
+                0.958,
+                0.9468,
+                0.8972,
+                0.823,
+                0.7823,
+                0.746,
+                0.7291,
+                0.7284,
+                0.6994,
+                0.6601,
+                0.657
+              ],
+              "insertion_curve": [
+                0.657,
+                0.768,
+                0.8536,
+                0.9155,
+                0.9484,
+                0.9595,
+                0.9636,
+                0.962,
+                0.9677,
+                0.9609,
+                0.958
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.7819,
+              "insertion_auc": 0.9062,
+              "ins_minus_del_auc": 0.1242,
+              "drop_at_20pct": 0.0555,
+              "gain_at_20pct": 0.1991,
+              "deletion_curve": [
+                0.958,
+                0.9508,
+                0.9025,
+                0.8124,
+                0.7834,
+                0.749,
+                0.7355,
+                0.7292,
+                0.6892,
+                0.6599,
+                0.657
+              ],
+              "insertion_curve": [
+                0.657,
+                0.7734,
+                0.8561,
+                0.9044,
+                0.9362,
+                0.9557,
+                0.9613,
+                0.958,
+                0.9534,
+                0.9558,
+                0.958
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.8508,
+              "insertion_auc": 0.8424,
+              "ins_minus_del_auc": -0.0084,
+              "drop_at_20pct": 0.0119,
+              "gain_at_20pct": 0.0699,
+              "deletion_curve": [
+                0.958,
+                0.9547,
+                0.9461,
+                0.9244,
+                0.8975,
+                0.8833,
+                0.845,
+                0.803,
+                0.7611,
+                0.6855,
+                0.657
+              ],
+              "insertion_curve": [
+                0.657,
+                0.6902,
+                0.7269,
+                0.7867,
+                0.8375,
+                0.8759,
+                0.9015,
+                0.9118,
+                0.9353,
+                0.9507,
+                0.958
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.5141,
+            "fg_area_share_mean": 0.3344,
+            "fg_enrichment_mean": 1.7111,
+            "lesion_enrichment_mean": null,
+            "lesion_enrichment_median": null,
+            "lesion_attention_share_mean": null,
+            "n_diseased_with_lesion_mask": 0
+          }
+        },
+        "efficientnet_b0": {
+          "n_evaluated": 50,
+          "subset_accuracy": 0.98,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.6361,
+              "insertion_auc": 0.8623,
+              "ins_minus_del_auc": 0.2262,
+              "drop_at_20pct": 0.1815,
+              "gain_at_20pct": 0.3727,
+              "deletion_curve": [
+                0.9354,
+                0.8469,
+                0.7539,
+                0.6371,
+                0.6091,
+                0.5757,
+                0.578,
+                0.5509,
+                0.5514,
+                0.5453,
+                0.4907
+              ],
+              "insertion_curve": [
+                0.4907,
+                0.7412,
+                0.8634,
+                0.8472,
+                0.8584,
+                0.8956,
+                0.9076,
+                0.9303,
+                0.9289,
+                0.9374,
+                0.9354
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.6494,
+              "insertion_auc": 0.8439,
+              "ins_minus_del_auc": 0.1944,
+              "drop_at_20pct": 0.1791,
+              "gain_at_20pct": 0.35,
+              "deletion_curve": [
+                0.9354,
+                0.8596,
+                0.7563,
+                0.6605,
+                0.6012,
+                0.5711,
+                0.6095,
+                0.592,
+                0.5876,
+                0.5436,
+                0.4907
+              ],
+              "insertion_curve": [
+                0.4907,
+                0.7139,
+                0.8407,
+                0.8282,
+                0.8265,
+                0.8678,
+                0.9016,
+                0.9058,
+                0.9133,
+                0.9278,
+                0.9354
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.6989,
+              "insertion_auc": 0.6696,
+              "ins_minus_del_auc": -0.0292,
+              "drop_at_20pct": 0.0632,
+              "gain_at_20pct": 0.05,
+              "deletion_curve": [
+                0.9354,
+                0.9076,
+                0.8722,
+                0.8114,
+                0.7297,
+                0.645,
+                0.6029,
+                0.5891,
+                0.5734,
+                0.5442,
+                0.4907
+              ],
+              "insertion_curve": [
+                0.4907,
+                0.5312,
+                0.5407,
+                0.5348,
+                0.579,
+                0.6439,
+                0.6885,
+                0.7541,
+                0.8341,
+                0.8767,
+                0.9354
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.6125,
+            "fg_area_share_mean": 0.3344,
+            "fg_enrichment_mean": 2.1237,
+            "lesion_enrichment_mean": null,
+            "lesion_enrichment_median": null,
+            "lesion_attention_share_mean": null,
+            "n_diseased_with_lesion_mask": 0
+          }
+        }
+      },
+      "bean_quality": {
+        "resnet18_192": {
+          "n_evaluated": 54,
+          "subset_accuracy": 0.8148,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.2221,
+              "insertion_auc": 0.59,
+              "ins_minus_del_auc": 0.3679,
+              "drop_at_20pct": 0.5269,
+              "gain_at_20pct": 0.2485,
+              "deletion_curve": [
+                0.8143,
+                0.4483,
+                0.2874,
+                0.2112,
+                0.167,
+                0.1354,
+                0.1322,
+                0.127,
+                0.1216,
+                0.1221,
+                0.1228
+              ],
+              "insertion_curve": [
+                0.1228,
+                0.2069,
+                0.3713,
+                0.4648,
+                0.5587,
+                0.6682,
+                0.7571,
+                0.7881,
+                0.8069,
+                0.8093,
+                0.8143
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.2227,
+              "insertion_auc": 0.5914,
+              "ins_minus_del_auc": 0.3686,
+              "drop_at_20pct": 0.5156,
+              "gain_at_20pct": 0.2352,
+              "deletion_curve": [
+                0.8143,
+                0.4618,
+                0.2987,
+                0.2018,
+                0.1595,
+                0.135,
+                0.1313,
+                0.1269,
+                0.1217,
+                0.1223,
+                0.1228
+              ],
+              "insertion_curve": [
+                0.1228,
+                0.2166,
+                0.358,
+                0.4547,
+                0.5576,
+                0.6778,
+                0.7683,
+                0.7977,
+                0.805,
+                0.8096,
+                0.8143
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.3977,
+              "insertion_auc": 0.3829,
+              "ins_minus_del_auc": -0.0148,
+              "drop_at_20pct": 0.1612,
+              "gain_at_20pct": 0.0351,
+              "deletion_curve": [
+                0.8143,
+                0.772,
+                0.653,
+                0.5295,
+                0.4196,
+                0.3453,
+                0.2786,
+                0.2181,
+                0.1605,
+                0.1323,
+                0.1228
+              ],
+              "insertion_curve": [
+                0.1228,
+                0.1395,
+                0.158,
+                0.2089,
+                0.2687,
+                0.3311,
+                0.4151,
+                0.4986,
+                0.5933,
+                0.7476,
+                0.8143
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.1424,
+            "fg_area_share_mean": 0.0827,
+            "fg_enrichment_mean": 1.7069,
+            "lesion_enrichment_mean": null,
+            "lesion_enrichment_median": null,
+            "lesion_attention_share_mean": null,
+            "n_diseased_with_lesion_mask": 0
+          }
+        },
+        "efficientnet_b0": {
+          "n_evaluated": 54,
+          "subset_accuracy": 0.8889,
+          "fracs": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "faithfulness": {
+            "gradcam": {
+              "deletion_auc": 0.2542,
+              "insertion_auc": 0.5329,
+              "ins_minus_del_auc": 0.2787,
+              "drop_at_20pct": 0.3491,
+              "gain_at_20pct": 0.2629,
+              "deletion_curve": [
+                0.7232,
+                0.4636,
+                0.3741,
+                0.2712,
+                0.2339,
+                0.1686,
+                0.16,
+                0.1528,
+                0.1476,
+                0.1361,
+                0.1459
+              ],
+              "insertion_curve": [
+                0.1459,
+                0.2925,
+                0.4088,
+                0.457,
+                0.5192,
+                0.5788,
+                0.6385,
+                0.6461,
+                0.6719,
+                0.6815,
+                0.7232
+              ]
+            },
+            "gradcam_pp": {
+              "deletion_auc": 0.2487,
+              "insertion_auc": 0.5423,
+              "ins_minus_del_auc": 0.2936,
+              "drop_at_20pct": 0.3756,
+              "gain_at_20pct": 0.237,
+              "deletion_curve": [
+                0.7232,
+                0.4768,
+                0.3476,
+                0.2418,
+                0.2023,
+                0.1808,
+                0.1658,
+                0.1521,
+                0.1359,
+                0.1492,
+                0.1459
+              ],
+              "insertion_curve": [
+                0.1459,
+                0.2807,
+                0.383,
+                0.4507,
+                0.5143,
+                0.5975,
+                0.6469,
+                0.6861,
+                0.7107,
+                0.7182,
+                0.7232
+              ]
+            },
+            "random": {
+              "deletion_auc": 0.312,
+              "insertion_auc": 0.3361,
+              "ins_minus_del_auc": 0.0241,
+              "drop_at_20pct": 0.2947,
+              "gain_at_20pct": 0.0529,
+              "deletion_curve": [
+                0.7232,
+                0.6115,
+                0.4285,
+                0.3435,
+                0.2807,
+                0.2317,
+                0.2426,
+                0.2015,
+                0.1724,
+                0.1725,
+                0.1459
+              ],
+              "insertion_curve": [
+                0.1459,
+                0.1775,
+                0.1988,
+                0.2087,
+                0.2375,
+                0.273,
+                0.3411,
+                0.4162,
+                0.4885,
+                0.5849,
+                0.7232
+              ]
+            }
+          },
+          "spatial_audit": {
+            "fg_attention_share_mean": 0.1242,
+            "fg_area_share_mean": 0.0827,
+            "fg_enrichment_mean": 1.4937,
+            "lesion_enrichment_mean": null,
+            "lesion_enrichment_median": null,
+            "lesion_attention_share_mean": null,
+            "n_diseased_with_lesion_mask": 0
+          }
+        }
+      }
+    },
+    "aggregate_faithfulness": {
+      "resnet18_gradcam_del_auc_mean": 0.4682,
+      "resnet18_gradcam_ins_auc_mean": 0.7082,
+      "resnet18_gradcam_pp_ins_auc_mean": 0.6981,
+      "efficientnet_gradcam_del_auc_mean": 0.4282,
+      "efficientnet_gradcam_ins_auc_mean": 0.6986,
+      "random_baseline_del_auc_mean": 0.5918,
+      "random_baseline_ins_auc_mean": 0.5929
+    },
+    "showcase_summary": [
+      {
+        "panel": "Folha: Ferrugem",
+        "pred_label": "Rust",
+        "pred_prob": 0.9949,
+        "correct": true,
+        "fg_share": 0.9579
+      },
+      {
+        "panel": "Folha: Bicho-Mineiro",
+        "pred_label": "Miner",
+        "pred_prob": 0.9979,
+        "correct": true,
+        "fg_share": 0.7972
+      },
+      {
+        "panel": "Folha: Phoma",
+        "pred_label": "Phoma",
+        "pred_prob": 0.9788,
+        "correct": true,
+        "fg_share": 0.7182
+      },
+      {
+        "panel": "Folha: Ácaro",
+        "pred_label": "Red Spider Mite",
+        "pred_prob": 0.9999,
+        "correct": true,
+        "fg_share": 0.9992
+      },
+      {
+        "panel": "Folha: Sadia",
+        "pred_label": "Healthy",
+        "pred_prob": 0.9947,
+        "correct": true,
+        "fg_share": 0.9981
+      },
+      {
+        "panel": "Cereja: Verde",
+        "pred_label": "Verdes",
+        "pred_prob": 0.9997,
+        "correct": true,
+        "fg_share": 0.591
+      },
+      {
+        "panel": "Cereja: Pintão",
+        "pred_label": "Pintones",
+        "pred_prob": 0.9992,
+        "correct": true,
+        "fg_share": 0.7857
+      },
+      {
+        "panel": "Cereja: Madura",
+        "pred_label": "Maduros",
+        "pred_prob": 0.9889,
+        "correct": true,
+        "fg_share": 0.7595
+      },
+      {
+        "panel": "Cereja: Seca/Passa",
+        "pred_label": "Secos",
+        "pred_prob": 0.9696,
+        "correct": true,
+        "fg_share": 0.8558
+      },
+      {
+        "panel": "Grão Cru: Peneira AAA",
+        "pred_label": "AAA",
+        "pred_prob": 0.9959,
+        "correct": true,
+        "fg_share": 0.1718
+      }
+    ]
+  },
+  "pdi_importance": {
+    "n_features": 118,
+    "feature_groups_sizes": {
+      "Cor RGB": 12,
+      "Cor HSV": 32,
+      "Cor CIELAB": 30,
+      "Textura (LBP+Bordas)": 20,
+      "Índices Agronômicos": 24
+    },
+    "n_repeats_feature": 18,
+    "n_repeats_group": 30,
+    "datasets": {
+      "coffee_leaf_multi": {
+        "short_title": "Doenças Foliares (5 cls)",
+        "stage": "Folha / Fitossanidade",
+        "n_classes": 5,
+        "class_names": [
+          "Healthy",
+          "Miner",
+          "Phoma",
+          "Red Spider Mite",
+          "Rust"
+        ],
+        "svm_f1_macro": 0.7625,
+        "svm_accuracy": 0.8,
+        "rf_f1_macro": 0.7584,
+        "spearman_svm_vs_rf": 0.0935,
+        "spearman_svm_vs_rf_pval": 0.314,
+        "spearman_rf_perm_vs_gini": -0.3109,
+        "top20_svm": [
+          {
+            "feature": "HSV_H_b05",
+            "label": "HSV H bin 05",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.0111,
+            "svm_imp_std": 0.00749,
+            "rf_imp_mean": -0.01373
+          },
+          {
+            "feature": "HSV_S_b03",
+            "label": "HSV S bin 03",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00937,
+            "svm_imp_std": 0.00879,
+            "rf_imp_mean": -0.0091
+          },
+          {
+            "feature": "HSV_H_b08",
+            "label": "HSV H bin 08",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00643,
+            "svm_imp_std": 0.00577,
+            "rf_imp_mean": -0.00448
+          },
+          {
+            "feature": "HSV_H_b12",
+            "label": "HSV H bin 12",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00636,
+            "svm_imp_std": 0.00357,
+            "rf_imp_mean": -0.0034
+          },
+          {
+            "feature": "HSV_H_b15",
+            "label": "HSV H bin 15",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00627,
+            "svm_imp_std": 0.00352,
+            "rf_imp_mean": -0.00188
+          },
+          {
+            "feature": "Laplacian_var",
+            "label": "Textura: Variância Laplaciano",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.00554,
+            "svm_imp_std": 0.00211,
+            "rf_imp_mean": -0.00172
+          },
+          {
+            "feature": "HSV_H_b07",
+            "label": "HSV H bin 07",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00489,
+            "svm_imp_std": 0.00697,
+            "rf_imp_mean": -0.00244
+          },
+          {
+            "feature": "HSV_H_b04",
+            "label": "HSV H bin 04",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00446,
+            "svm_imp_std": 0.00443,
+            "rf_imp_mean": -0.00293
+          },
+          {
+            "feature": "HSV_H_b06",
+            "label": "HSV H bin 06",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00444,
+            "svm_imp_std": 0.00376,
+            "rf_imp_mean": -0.00474
+          },
+          {
+            "feature": "Agro_NGRDI_std",
+            "label": "Agro: NGRDI std",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00396,
+            "svm_imp_std": 0.00338,
+            "rf_imp_mean": -0.00902
+          },
+          {
+            "feature": "Agro_ExG_p90",
+            "label": "Agro: ExG p90",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00336,
+            "svm_imp_std": 0.00393,
+            "rf_imp_mean": -0.00559
+          },
+          {
+            "feature": "LAB_a_b01",
+            "label": "CIELAB a bin 01",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00294,
+            "svm_imp_std": 0.00273,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_VARI_std",
+            "label": "Agro: VARI std",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00291,
+            "svm_imp_std": 0.00257,
+            "rf_imp_mean": -0.00509
+          },
+          {
+            "feature": "LAB_a_b02",
+            "label": "CIELAB a bin 02",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00283,
+            "svm_imp_std": 0.0077,
+            "rf_imp_mean": -0.01327
+          },
+          {
+            "feature": "RGB_B_q25",
+            "label": "RGB B q25",
+            "family": "Cor RGB",
+            "svm_imp_mean": 0.00197,
+            "svm_imp_std": 0.00488,
+            "rf_imp_mean": -0.0083
+          },
+          {
+            "feature": "LAB_a_std",
+            "label": "CIELAB a* (desvio padrão)",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.0019,
+            "svm_imp_std": 0.00293,
+            "rf_imp_mean": -0.00663
+          },
+          {
+            "feature": "LAB_b_std",
+            "label": "CIELAB b* (desvio padrão)",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00183,
+            "svm_imp_std": 0.00413,
+            "rf_imp_mean": -0.00313
+          },
+          {
+            "feature": "Agro_ExR_std",
+            "label": "Agro: ExR std",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00141,
+            "svm_imp_std": 0.00531,
+            "rf_imp_mean": -0.01033
+          },
+          {
+            "feature": "RGB_R_mean",
+            "label": "RGB R mean",
+            "family": "Cor RGB",
+            "svm_imp_mean": 0.00098,
+            "svm_imp_std": 0.0031,
+            "rf_imp_mean": -0.00943
+          },
+          {
+            "feature": "HSV_H_b10",
+            "label": "HSV H bin 10",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00084,
+            "svm_imp_std": 0.00387,
+            "rf_imp_mean": -0.0069
+          }
+        ],
+        "group_permutation": {
+          "Cor RGB": {
+            "mean_drop": 0.0396,
+            "std_drop": 0.0188,
+            "n_features": 12
+          },
+          "Cor HSV": {
+            "mean_drop": 0.219,
+            "std_drop": 0.0301,
+            "n_features": 32
+          },
+          "Cor CIELAB": {
+            "mean_drop": 0.0948,
+            "std_drop": 0.0206,
+            "n_features": 30
+          },
+          "Textura (LBP+Bordas)": {
+            "mean_drop": 0.1674,
+            "std_drop": 0.0316,
+            "n_features": 20
+          },
+          "Índices Agronômicos": {
+            "mean_drop": 0.1322,
+            "std_drop": 0.0217,
+            "n_features": 24
+          }
+        },
+        "lofo_ablation": {
+          "Cor RGB": {
+            "f1_without_family": 0.7533,
+            "delta_f1_drop": 0.0092
+          },
+          "Cor HSV": {
+            "f1_without_family": 0.7529,
+            "delta_f1_drop": 0.0095
+          },
+          "Cor CIELAB": {
+            "f1_without_family": 0.7591,
+            "delta_f1_drop": 0.0034
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_without_family": 0.7368,
+            "delta_f1_drop": 0.0257
+          },
+          "Índices Agronômicos": {
+            "f1_without_family": 0.7839,
+            "delta_f1_drop": -0.0215
+          }
+        },
+        "solo_family": {
+          "Cor RGB": {
+            "f1_only_family": 0.6094,
+            "retention_vs_full_pct": 79.9
+          },
+          "Cor HSV": {
+            "f1_only_family": 0.7676,
+            "retention_vs_full_pct": 100.7
+          },
+          "Cor CIELAB": {
+            "f1_only_family": 0.7152,
+            "retention_vs_full_pct": 93.8
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_only_family": 0.6951,
+            "retention_vs_full_pct": 91.2
+          },
+          "Índices Agronômicos": {
+            "f1_only_family": 0.6659,
+            "retention_vs_full_pct": 87.3
+          }
+        }
+      },
+      "rocole_leaf": {
+        "short_title": "RoCoLe (Folha Robusta)",
+        "stage": "Folha / Fitossanidade",
+        "n_classes": 3,
+        "class_names": [
+          "healthy",
+          "red_spider_mite",
+          "rust"
+        ],
+        "svm_f1_macro": 0.5296,
+        "svm_accuracy": 0.5852,
+        "rf_f1_macro": 0.5158,
+        "spearman_svm_vs_rf": 0.1794,
+        "spearman_svm_vs_rf_pval": 0.0519,
+        "spearman_rf_perm_vs_gini": 0.0296,
+        "top20_svm": [
+          {
+            "feature": "LBP_b11",
+            "label": "LBP Textura bin 11",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.01927,
+            "svm_imp_std": 0.01071,
+            "rf_imp_mean": -0.01254
+          },
+          {
+            "feature": "HSV_H_b10",
+            "label": "HSV H bin 10",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.01494,
+            "svm_imp_std": 0.00934,
+            "rf_imp_mean": -0.01275
+          },
+          {
+            "feature": "LBP_b08",
+            "label": "LBP Textura bin 08",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.01266,
+            "svm_imp_std": 0.01253,
+            "rf_imp_mean": 0.00817
+          },
+          {
+            "feature": "HSV_H_b11",
+            "label": "HSV H bin 11",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.01156,
+            "svm_imp_std": 0.00881,
+            "rf_imp_mean": -0.00122
+          },
+          {
+            "feature": "HSV_H_b09",
+            "label": "HSV H bin 09",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.01152,
+            "svm_imp_std": 0.00756,
+            "rf_imp_mean": -0.01038
+          },
+          {
+            "feature": "LBP_b01",
+            "label": "LBP Textura bin 01",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.01149,
+            "svm_imp_std": 0.01247,
+            "rf_imp_mean": -0.00667
+          },
+          {
+            "feature": "LAB_L_b05",
+            "label": "CIELAB L bin 05",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00983,
+            "svm_imp_std": 0.01073,
+            "rf_imp_mean": -0.00302
+          },
+          {
+            "feature": "LBP_b03",
+            "label": "LBP Textura bin 03",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.00879,
+            "svm_imp_std": 0.01256,
+            "rf_imp_mean": 0.00114
+          },
+          {
+            "feature": "HSV_V_b02",
+            "label": "HSV V bin 02",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00868,
+            "svm_imp_std": 0.01148,
+            "rf_imp_mean": -0.00396
+          },
+          {
+            "feature": "HSV_H_b01",
+            "label": "HSV H bin 01",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.0086,
+            "svm_imp_std": 0.00916,
+            "rf_imp_mean": -0.00625
+          },
+          {
+            "feature": "LBP_b07",
+            "label": "LBP Textura bin 07",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.0084,
+            "svm_imp_std": 0.02292,
+            "rf_imp_mean": -0.00123
+          },
+          {
+            "feature": "Agro_NGRDI_p90",
+            "label": "Agro: NGRDI p90",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0083,
+            "svm_imp_std": 0.00685,
+            "rf_imp_mean": 0.00409
+          },
+          {
+            "feature": "LBP_b06",
+            "label": "LBP Textura bin 06",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.00788,
+            "svm_imp_std": 0.01736,
+            "rf_imp_mean": -0.01421
+          },
+          {
+            "feature": "HSV_S_b02",
+            "label": "HSV S bin 02",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00783,
+            "svm_imp_std": 0.01921,
+            "rf_imp_mean": 0.00021
+          },
+          {
+            "feature": "HSV_H_b02",
+            "label": "HSV H bin 02",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00709,
+            "svm_imp_std": 0.02228,
+            "rf_imp_mean": 0.00974
+          },
+          {
+            "feature": "LAB_a_b02",
+            "label": "CIELAB a bin 02",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00582,
+            "svm_imp_std": 0.01083,
+            "rf_imp_mean": 0.00086
+          },
+          {
+            "feature": "HSV_H_b12",
+            "label": "HSV H bin 12",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00551,
+            "svm_imp_std": 0.00878,
+            "rf_imp_mean": -0.00693
+          },
+          {
+            "feature": "Agro_ExR_std",
+            "label": "Agro: ExR std",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0053,
+            "svm_imp_std": 0.01247,
+            "rf_imp_mean": -0.01314
+          },
+          {
+            "feature": "LBP_b12",
+            "label": "LBP Textura bin 12",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.00511,
+            "svm_imp_std": 0.01394,
+            "rf_imp_mean": 0.00257
+          },
+          {
+            "feature": "Agro_ExR_p10",
+            "label": "Agro: ExR p10",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00501,
+            "svm_imp_std": 0.00738,
+            "rf_imp_mean": -0.00524
+          }
+        ],
+        "group_permutation": {
+          "Cor RGB": {
+            "mean_drop": 0.0357,
+            "std_drop": 0.0321,
+            "n_features": 12
+          },
+          "Cor HSV": {
+            "mean_drop": 0.0814,
+            "std_drop": 0.0386,
+            "n_features": 32
+          },
+          "Cor CIELAB": {
+            "mean_drop": 0.0355,
+            "std_drop": 0.0493,
+            "n_features": 30
+          },
+          "Textura (LBP+Bordas)": {
+            "mean_drop": 0.0562,
+            "std_drop": 0.0496,
+            "n_features": 20
+          },
+          "Índices Agronômicos": {
+            "mean_drop": 0.0304,
+            "std_drop": 0.0384,
+            "n_features": 24
+          }
+        },
+        "lofo_ablation": {
+          "Cor RGB": {
+            "f1_without_family": 0.5212,
+            "delta_f1_drop": 0.0084
+          },
+          "Cor HSV": {
+            "f1_without_family": 0.5516,
+            "delta_f1_drop": -0.022
+          },
+          "Cor CIELAB": {
+            "f1_without_family": 0.5396,
+            "delta_f1_drop": -0.01
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_without_family": 0.5308,
+            "delta_f1_drop": -0.0013
+          },
+          "Índices Agronômicos": {
+            "f1_without_family": 0.5641,
+            "delta_f1_drop": -0.0345
+          }
+        },
+        "solo_family": {
+          "Cor RGB": {
+            "f1_only_family": 0.4356,
+            "retention_vs_full_pct": 82.3
+          },
+          "Cor HSV": {
+            "f1_only_family": 0.5574,
+            "retention_vs_full_pct": 105.3
+          },
+          "Cor CIELAB": {
+            "f1_only_family": 0.5072,
+            "retention_vs_full_pct": 95.8
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_only_family": 0.4755,
+            "retention_vs_full_pct": 89.8
+          },
+          "Índices Agronômicos": {
+            "f1_only_family": 0.4601,
+            "retention_vs_full_pct": 86.9
+          }
+        }
+      },
+      "cherry_ripening": {
+        "short_title": "Maturação de Cerejas",
+        "stage": "Fruto / Maturação",
+        "n_classes": 5,
+        "class_names": [
+          "Maduros",
+          "Pintones",
+          "Secos",
+          "Sobremaduros",
+          "Verdes"
+        ],
+        "svm_f1_macro": 0.9417,
+        "svm_accuracy": 0.9407,
+        "rf_f1_macro": 0.9567,
+        "spearman_svm_vs_rf": 0.0783,
+        "spearman_svm_vs_rf_pval": 0.399,
+        "spearman_rf_perm_vs_gini": 0.2551,
+        "top20_svm": [
+          {
+            "feature": "LAB_L_b04",
+            "label": "CIELAB L bin 04",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00607,
+            "svm_imp_std": 0.00415,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "RGB_B_std",
+            "label": "RGB B std",
+            "family": "Cor RGB",
+            "svm_imp_mean": 0.00598,
+            "svm_imp_std": 0.0049,
+            "rf_imp_mean": 0.00496
+          },
+          {
+            "feature": "LAB_b_std",
+            "label": "CIELAB b* (desvio padrão)",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00444,
+            "svm_imp_std": 0.00519,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LBP_b00",
+            "label": "LBP Textura bin 00",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.00293,
+            "svm_imp_std": 0.00704,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LBP_b03",
+            "label": "LBP Textura bin 03",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.00266,
+            "svm_imp_std": 0.00514,
+            "rf_imp_mean": 0.00767
+          },
+          {
+            "feature": "LBP_b07",
+            "label": "LBP Textura bin 07",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.00262,
+            "svm_imp_std": 0.00367,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LBP_b13",
+            "label": "LBP Textura bin 13",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.0026,
+            "svm_imp_std": 0.00368,
+            "rf_imp_mean": 0.00722
+          },
+          {
+            "feature": "LAB_b_b05",
+            "label": "CIELAB b bin 05",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00036,
+            "svm_imp_std": 0.00148,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LBP_b10",
+            "label": "LBP Textura bin 10",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Laplacian_var",
+            "label": "Textura: Variância Laplaciano",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.00677
+          },
+          {
+            "feature": "LAB_L_mean",
+            "label": "CIELAB L* (luminosidade média)",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LAB_b_b07",
+            "label": "CIELAB b bin 07",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_yellow_orange_ratio",
+            "label": "Agro: Razão Amarelo/Laranja",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LAB_b_b06",
+            "label": "CIELAB b bin 06",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExG_p50",
+            "label": "Agro: ExG p50",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_green_ratio",
+            "label": "Agro: Razão Verde Foliar",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LAB_a_b06",
+            "label": "CIELAB a bin 06",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LAB_a_b04",
+            "label": "CIELAB a bin 04",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LAB_b_b02",
+            "label": "CIELAB b bin 02",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LAB_b_b00",
+            "label": "CIELAB b bin 00",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          }
+        ],
+        "group_permutation": {
+          "Cor RGB": {
+            "mean_drop": 0.0102,
+            "std_drop": 0.0131,
+            "n_features": 12
+          },
+          "Cor HSV": {
+            "mean_drop": 0.0633,
+            "std_drop": 0.0242,
+            "n_features": 32
+          },
+          "Cor CIELAB": {
+            "mean_drop": 0.0401,
+            "std_drop": 0.0194,
+            "n_features": 30
+          },
+          "Textura (LBP+Bordas)": {
+            "mean_drop": 0.0388,
+            "std_drop": 0.0148,
+            "n_features": 20
+          },
+          "Índices Agronômicos": {
+            "mean_drop": 0.3108,
+            "std_drop": 0.0458,
+            "n_features": 24
+          }
+        },
+        "lofo_ablation": {
+          "Cor RGB": {
+            "f1_without_family": 0.9417,
+            "delta_f1_drop": 0.0
+          },
+          "Cor HSV": {
+            "f1_without_family": 0.9562,
+            "delta_f1_drop": -0.0145
+          },
+          "Cor CIELAB": {
+            "f1_without_family": 0.9428,
+            "delta_f1_drop": -0.0011
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_without_family": 0.9261,
+            "delta_f1_drop": 0.0156
+          },
+          "Índices Agronômicos": {
+            "f1_without_family": 0.9495,
+            "delta_f1_drop": -0.0078
+          }
+        },
+        "solo_family": {
+          "Cor RGB": {
+            "f1_only_family": 0.8998,
+            "retention_vs_full_pct": 95.6
+          },
+          "Cor HSV": {
+            "f1_only_family": 0.9418,
+            "retention_vs_full_pct": 100.0
+          },
+          "Cor CIELAB": {
+            "f1_only_family": 0.9549,
+            "retention_vs_full_pct": 101.4
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_only_family": 0.7798,
+            "retention_vs_full_pct": 82.8
+          },
+          "Índices Agronômicos": {
+            "f1_only_family": 0.9328,
+            "retention_vs_full_pct": 99.1
+          }
+        }
+      },
+      "bean_quality": {
+        "short_title": "Qualidade/Peneira Grão",
+        "stage": "Grão Cru / Qualidade",
+        "n_classes": 9,
+        "class_names": [
+          "A",
+          "AA",
+          "AAA",
+          "AB",
+          "Bits",
+          "Bulk",
+          "C",
+          "PB-I",
+          "PB-II"
+        ],
+        "svm_f1_macro": 0.9702,
+        "svm_accuracy": 0.9714,
+        "rf_f1_macro": 0.9569,
+        "spearman_svm_vs_rf": 0.0755,
+        "spearman_svm_vs_rf_pval": 0.417,
+        "spearman_rf_perm_vs_gini": 0.1487,
+        "top20_svm": [
+          {
+            "feature": "HSV_S_b05",
+            "label": "HSV S bin 05",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.02489,
+            "svm_imp_std": 0.01094,
+            "rf_imp_mean": -0.00079
+          },
+          {
+            "feature": "LBP_b03",
+            "label": "LBP Textura bin 03",
+            "family": "Textura (LBP+Bordas)",
+            "svm_imp_mean": 0.01038,
+            "svm_imp_std": 0.00741,
+            "rf_imp_mean": 0.00994
+          },
+          {
+            "feature": "Agro_red_cherry_ratio",
+            "label": "Agro: Razão Vermelho Cereja",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00916,
+            "svm_imp_std": 0.01014,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_H_b04",
+            "label": "HSV H bin 04",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00727,
+            "svm_imp_std": 0.00751,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_V_b04",
+            "label": "HSV V bin 04",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00455,
+            "svm_imp_std": 0.00645,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExG_std",
+            "label": "Agro: ExG std",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00415,
+            "svm_imp_std": 0.00974,
+            "rf_imp_mean": 0.00903
+          },
+          {
+            "feature": "HSV_H_b01",
+            "label": "HSV H bin 01",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00402,
+            "svm_imp_std": 0.01189,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_S_b03",
+            "label": "HSV S bin 03",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00347,
+            "svm_imp_std": 0.00649,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_NGRDI_p50",
+            "label": "Agro: NGRDI p50",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0026,
+            "svm_imp_std": 0.00582,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_VARI_p50",
+            "label": "Agro: VARI p50",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0026,
+            "svm_imp_std": 0.00582,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_H_b02",
+            "label": "HSV H bin 02",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00248,
+            "svm_imp_std": 0.00746,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExG_p90",
+            "label": "Agro: ExG p90",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExR_p50",
+            "label": "Agro: ExR p50",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_H_b03",
+            "label": "HSV H bin 03",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_S_b00",
+            "label": "HSV S bin 00",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "LAB_L_b03",
+            "label": "CIELAB L bin 03",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExR_p90",
+            "label": "Agro: ExR p90",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_NGRDI_p10",
+            "label": "Agro: NGRDI p10",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_VARI_p10",
+            "label": "Agro: VARI p10",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.00247
+          },
+          {
+            "feature": "Agro_ExG_mean",
+            "label": "Agro: ExG mean",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00174,
+            "svm_imp_std": 0.00491,
+            "rf_imp_mean": 0.00993
+          }
+        ],
+        "group_permutation": {
+          "Cor RGB": {
+            "mean_drop": 0.0411,
+            "std_drop": 0.0228,
+            "n_features": 12
+          },
+          "Cor HSV": {
+            "mean_drop": 0.1002,
+            "std_drop": 0.0272,
+            "n_features": 32
+          },
+          "Cor CIELAB": {
+            "mean_drop": 0.0364,
+            "std_drop": 0.021,
+            "n_features": 30
+          },
+          "Textura (LBP+Bordas)": {
+            "mean_drop": 0.2302,
+            "std_drop": 0.033,
+            "n_features": 20
+          },
+          "Índices Agronômicos": {
+            "mean_drop": 0.1882,
+            "std_drop": 0.0431,
+            "n_features": 24
+          }
+        },
+        "lofo_ablation": {
+          "Cor RGB": {
+            "f1_without_family": 0.9702,
+            "delta_f1_drop": 0.0
+          },
+          "Cor HSV": {
+            "f1_without_family": 0.9407,
+            "delta_f1_drop": 0.0295
+          },
+          "Cor CIELAB": {
+            "f1_without_family": 0.9702,
+            "delta_f1_drop": 0.0
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_without_family": 0.9407,
+            "delta_f1_drop": 0.0295
+          },
+          "Índices Agronômicos": {
+            "f1_without_family": 0.9852,
+            "delta_f1_drop": -0.0149
+          }
+        },
+        "solo_family": {
+          "Cor RGB": {
+            "f1_only_family": 0.8572,
+            "retention_vs_full_pct": 88.3
+          },
+          "Cor HSV": {
+            "f1_only_family": 0.8795,
+            "retention_vs_full_pct": 90.6
+          },
+          "Cor CIELAB": {
+            "f1_only_family": 0.842,
+            "retention_vs_full_pct": 86.8
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_only_family": 0.9163,
+            "retention_vs_full_pct": 94.4
+          },
+          "Índices Agronômicos": {
+            "f1_only_family": 0.8495,
+            "retention_vs_full_pct": 87.6
+          }
+        }
+      },
+      "bean_roast": {
+        "short_title": "Torra de Grãos (Robusta)",
+        "stage": "Grão Torrado",
+        "n_classes": 4,
+        "class_names": [
+          "Dark",
+          "Green",
+          "Light",
+          "Medium"
+        ],
+        "svm_f1_macro": 1.0,
+        "svm_accuracy": 1.0,
+        "rf_f1_macro": 1.0,
+        "spearman_svm_vs_rf": null,
+        "spearman_svm_vs_rf_pval": null,
+        "spearman_rf_perm_vs_gini": null,
+        "top20_svm": [
+          {
+            "feature": "LAB_a_b05",
+            "label": "CIELAB a bin 05",
+            "family": "Cor CIELAB",
+            "svm_imp_mean": 0.00222,
+            "svm_imp_std": 0.00079,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_green_ratio",
+            "label": "Agro: Razão Verde Foliar",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00194,
+            "svm_imp_std": 0.00104,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExG_mean",
+            "label": "Agro: ExG mean",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00069,
+            "svm_imp_std": 0.0014,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_H_b00",
+            "label": "HSV H bin 00",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00069,
+            "svm_imp_std": 0.00112,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExG_p90",
+            "label": "Agro: ExG p90",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00056,
+            "svm_imp_std": 0.00133,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_S_b04",
+            "label": "HSV S bin 04",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00056,
+            "svm_imp_std": 0.00104,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "HSV_S_b02",
+            "label": "HSV S bin 02",
+            "family": "Cor HSV",
+            "svm_imp_mean": 0.00014,
+            "svm_imp_std": 0.00057,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExG_p10",
+            "label": "Agro: ExG p10",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00014,
+            "svm_imp_std": 0.00057,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_red_cherry_ratio",
+            "label": "Agro: Razão Vermelho Cereja",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.00014,
+            "svm_imp_std": 0.00057,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_VARI_std",
+            "label": "Agro: VARI std",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_VARI_p50",
+            "label": "Agro: VARI p50",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_VARI_p90",
+            "label": "Agro: VARI p90",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_VARI_p10",
+            "label": "Agro: VARI p10",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_NGRDI_p90",
+            "label": "Agro: NGRDI p90",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_NGRDI_mean",
+            "label": "Agro: NGRDI mean",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_NGRDI_std",
+            "label": "Agro: NGRDI std",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExR_p90",
+            "label": "Agro: ExR p90",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_ExR_p50",
+            "label": "Agro: ExR p50",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_NGRDI_p50",
+            "label": "Agro: NGRDI p50",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          },
+          {
+            "feature": "Agro_NGRDI_p10",
+            "label": "Agro: NGRDI p10",
+            "family": "Índices Agronômicos",
+            "svm_imp_mean": 0.0,
+            "svm_imp_std": 0.0,
+            "rf_imp_mean": 0.0
+          }
+        ],
+        "group_permutation": {
+          "Cor RGB": {
+            "mean_drop": 0.0093,
+            "std_drop": 0.004,
+            "n_features": 12
+          },
+          "Cor HSV": {
+            "mean_drop": 0.1094,
+            "std_drop": 0.0127,
+            "n_features": 32
+          },
+          "Cor CIELAB": {
+            "mean_drop": 0.0497,
+            "std_drop": 0.0084,
+            "n_features": 30
+          },
+          "Textura (LBP+Bordas)": {
+            "mean_drop": 0.0178,
+            "std_drop": 0.006,
+            "n_features": 20
+          },
+          "Índices Agronômicos": {
+            "mean_drop": 0.1139,
+            "std_drop": 0.0122,
+            "n_features": 24
+          }
+        },
+        "lofo_ablation": {
+          "Cor RGB": {
+            "f1_without_family": 1.0,
+            "delta_f1_drop": 0.0
+          },
+          "Cor HSV": {
+            "f1_without_family": 1.0,
+            "delta_f1_drop": 0.0
+          },
+          "Cor CIELAB": {
+            "f1_without_family": 1.0,
+            "delta_f1_drop": 0.0
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_without_family": 1.0,
+            "delta_f1_drop": 0.0
+          },
+          "Índices Agronômicos": {
+            "f1_without_family": 1.0,
+            "delta_f1_drop": 0.0
+          }
+        },
+        "solo_family": {
+          "Cor RGB": {
+            "f1_only_family": 0.99,
+            "retention_vs_full_pct": 99.0
+          },
+          "Cor HSV": {
+            "f1_only_family": 0.995,
+            "retention_vs_full_pct": 99.5
+          },
+          "Cor CIELAB": {
+            "f1_only_family": 1.0,
+            "retention_vs_full_pct": 100.0
+          },
+          "Textura (LBP+Bordas)": {
+            "f1_only_family": 0.9325,
+            "retention_vs_full_pct": 93.3
+          },
+          "Índices Agronômicos": {
+            "f1_only_family": 0.99,
+            "retention_vs_full_pct": 99.0
+          }
+        }
+      }
+    },
+    "global_top20": [
+      {
+        "feature": "LBP_b03",
+        "label": "LBP Textura bin 03",
+        "family": "Textura (LBP+Bordas)",
+        "mean_delta_f1": 0.00313,
+        "std_across_datasets": 0.00602,
+        "mean_norm_score": 0.2621
+      },
+      {
+        "feature": "HSV_H_b10",
+        "label": "HSV H bin 10",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00308,
+        "std_across_datasets": 0.00594,
+        "mean_norm_score": 0.1702
+      },
+      {
+        "feature": "HSV_H_b09",
+        "label": "HSV H bin 09",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00236,
+        "std_across_datasets": 0.0046,
+        "mean_norm_score": 0.1325
+      },
+      {
+        "feature": "LBP_b11",
+        "label": "LBP Textura bin 11",
+        "family": "Textura (LBP+Bordas)",
+        "mean_delta_f1": 0.00204,
+        "std_across_datasets": 0.00909,
+        "mean_norm_score": 0.2
+      },
+      {
+        "feature": "HSV_S_b03",
+        "label": "HSV S bin 03",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.0018,
+        "std_across_datasets": 0.00428,
+        "mean_norm_score": 0.1967
+      },
+      {
+        "feature": "LAB_a_b02",
+        "label": "CIELAB a bin 02",
+        "family": "Cor CIELAB",
+        "mean_delta_f1": 0.00173,
+        "std_across_datasets": 0.00232,
+        "mean_norm_score": 0.1114
+      },
+      {
+        "feature": "HSV_H_b01",
+        "label": "HSV H bin 01",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00157,
+        "std_across_datasets": 0.0044,
+        "mean_norm_score": 0.1215
+      },
+      {
+        "feature": "Agro_ExG_p90",
+        "label": "Agro: ExG p90",
+        "family": "Índices Agronômicos",
+        "mean_delta_f1": 0.00151,
+        "std_across_datasets": 0.00266,
+        "mean_norm_score": 0.1747
+      },
+      {
+        "feature": "LBP_b07",
+        "label": "LBP Textura bin 07",
+        "family": "Textura (LBP+Bordas)",
+        "mean_delta_f1": 0.00149,
+        "std_across_datasets": 0.00398,
+        "mean_norm_score": 0.1734
+      },
+      {
+        "feature": "LAB_L_b05",
+        "label": "CIELAB L bin 05",
+        "family": "Cor CIELAB",
+        "mean_delta_f1": 0.00147,
+        "std_across_datasets": 0.00423,
+        "mean_norm_score": 0.102
+      },
+      {
+        "feature": "HSV_H_b11",
+        "label": "HSV H bin 11",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00134,
+        "std_across_datasets": 0.00522,
+        "mean_norm_score": 0.12
+      },
+      {
+        "feature": "HSV_H_b08",
+        "label": "HSV H bin 08",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00134,
+        "std_across_datasets": 0.00291,
+        "mean_norm_score": 0.1404
+      },
+      {
+        "feature": "HSV_H_b12",
+        "label": "HSV H bin 12",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00086,
+        "std_across_datasets": 0.00499,
+        "mean_norm_score": 0.1718
+      },
+      {
+        "feature": "HSV_S_b05",
+        "label": "HSV S bin 05",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00083,
+        "std_across_datasets": 0.01345,
+        "mean_norm_score": 0.2037
+      },
+      {
+        "feature": "HSV_H_b05",
+        "label": "HSV H bin 05",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00074,
+        "std_across_datasets": 0.00545,
+        "mean_norm_score": 0.2
+      },
+      {
+        "feature": "LBP_b15",
+        "label": "LBP Textura bin 15",
+        "family": "Textura (LBP+Bordas)",
+        "mean_delta_f1": 0.00065,
+        "std_across_datasets": 0.00214,
+        "mean_norm_score": 0.0607
+      },
+      {
+        "feature": "LBP_b06",
+        "label": "LBP Textura bin 06",
+        "family": "Textura (LBP+Bordas)",
+        "mean_delta_f1": 0.0006,
+        "std_across_datasets": 0.00383,
+        "mean_norm_score": 0.0817
+      },
+      {
+        "feature": "Laplacian_var",
+        "label": "Textura: Variância Laplaciano",
+        "family": "Textura (LBP+Bordas)",
+        "mean_delta_f1": 0.00058,
+        "std_across_datasets": 0.00315,
+        "mean_norm_score": 0.1126
+      },
+      {
+        "feature": "HSV_H_b06",
+        "label": "HSV H bin 06",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00049,
+        "std_across_datasets": 0.00252,
+        "mean_norm_score": 0.0943
+      },
+      {
+        "feature": "HSV_V_b02",
+        "label": "HSV V bin 02",
+        "family": "Cor HSV",
+        "mean_delta_f1": 0.00048,
+        "std_across_datasets": 0.00448,
+        "mean_norm_score": 0.097
+      }
+    ],
+    "family_summary": {
+      "Cor RGB": {
+        "n_features": 12,
+        "mean_group_perm_drop": 0.0272,
+        "mean_lofo_drop": 0.0035,
+        "mean_solo_f1": 0.7584
+      },
+      "Cor HSV": {
+        "n_features": 32,
+        "mean_group_perm_drop": 0.1147,
+        "mean_lofo_drop": 0.0005,
+        "mean_solo_f1": 0.8283
+      },
+      "Cor CIELAB": {
+        "n_features": 30,
+        "mean_group_perm_drop": 0.0513,
+        "mean_lofo_drop": -0.0015,
+        "mean_solo_f1": 0.8039
+      },
+      "Textura (LBP+Bordas)": {
+        "n_features": 20,
+        "mean_group_perm_drop": 0.1021,
+        "mean_lofo_drop": 0.0139,
+        "mean_solo_f1": 0.7598
+      },
+      "Índices Agronômicos": {
+        "n_features": 24,
+        "mean_group_perm_drop": 0.1551,
+        "mean_lofo_drop": -0.0157,
+        "mean_solo_f1": 0.7797
+      }
+    }
+  },
+  "figures": [
+    "results/figures/fig13_gradcam_e_importancia_pdi.png",
+    "results/figures/fig13b_gradcam_fidelidade_e_arquiteturas.png"
+  ]
+}

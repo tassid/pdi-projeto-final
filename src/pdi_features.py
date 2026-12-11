@@ -158,6 +158,55 @@ def extract_pdi_features(rgb: np.ndarray, resize_to: int = 128, use_clahe: bool 
     ])
 
 
+def get_pdi_feature_names() -> list[str]:
+    """Retorna os 118 nomes exatos (na ordem posicional) do vetor de extract_pdi_features()."""
+    names: list[str] = []
+    # 1. RGB (12)
+    for ch in ("R", "G", "B"):
+        for st in ("mean", "std", "q25", "q75"):
+            names.append(f"RGB_{ch}_{st}")
+    # 2. HSV hist (32)
+    for b in range(16):
+        names.append(f"HSV_H_b{b:02d}")
+    for b in range(8):
+        names.append(f"HSV_S_b{b:02d}")
+    for b in range(8):
+        names.append(f"HSV_V_b{b:02d}")
+    # 3. CIELAB hist (24) + stats (6) = 30
+    for ch in ("L", "a", "b"):
+        for b in range(8):
+            names.append(f"LAB_{ch}_b{b:02d}")
+    for st in ("mean", "std"):
+        for ch in ("L", "a", "b"):
+            names.append(f"LAB_{ch}_{st}")
+    # 4. Textura: LBP (16) + Bordas/Gradientes (4) = 20
+    for b in range(16):
+        names.append(f"LBP_b{b:02d}")
+    names.extend(["Sobel_mag_mean", "Sobel_mag_std", "Laplacian_abs_mean", "Laplacian_var"])
+    # 5. Índices Agronômicos (24)
+    for idx_name in ("ExG", "ExR", "NGRDI", "VARI"):
+        for st in ("mean", "std", "p10", "p50", "p90"):
+            names.append(f"Agro_{idx_name}_{st}")
+    names.extend([
+        "Agro_yellow_orange_ratio",
+        "Agro_green_ratio",
+        "Agro_red_cherry_ratio",
+        "Agro_dark_ratio",
+    ])
+    return names
+
+
+def get_pdi_feature_groups() -> dict[str, list[int]]:
+    """Mapeia cada uma das 5 famílias clássicas de PdI aos índices correspondentes (0..117)."""
+    return {
+        "Cor RGB": list(range(0, 12)),
+        "Cor HSV": list(range(12, 44)),
+        "Cor CIELAB": list(range(44, 74)),
+        "Textura (LBP+Bordas)": list(range(74, 94)),
+        "Índices Agronômicos": list(range(94, 118)),
+    }
+
+
 def extract_multispec_features(bands_bytes: bytes, shape: list[int], dtype_str: str) -> np.ndarray:
     """Extrai estatísticas espectrais e razões normalizadas das 5 bandas multiespectrais."""
     dt = np.dtype(dtype_str)

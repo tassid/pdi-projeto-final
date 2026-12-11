@@ -157,6 +157,27 @@ def build_local_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
             "        display(Image(filename=str(FIGS / fig_cd), width=920))"
         ))
 
+    interp_p = RESULTS_DIR / "interpretability_results.json"
+    if interp_p.exists():
+        ir = json.loads(interp_p.read_text(encoding="utf-8"))
+        top10 = ir.get("pdi_importance", {}).get("global_top20", [])[:10]
+        xai_lines = [
+            "## 7. Interpretabilidade Visual (Grad-CAM) e Importância de Atributos de PdI (Sessão 5)\n",
+            "### Top-10 Atributos Clássicos de PdI (Permutation Importance Global — 5 Estágios do Café)\n",
+            "| # | Atributo de PdI | Família | Queda Média ΔF1 (p.p.) | Score Normalizado |",
+            "| :-: | :--- | :--- | :-: | :-: |",
+        ]
+        for idx_t, t in enumerate(top10, start=1):
+            xai_lines.append(
+                f"| {idx_t} | `{t['feature']}` ({t['label']}) | {t['family']} | +{t['mean_delta_f1']*100:.2f} p.p. | {t['mean_norm_score']:.3f} |"
+            )
+        cells.append(nbf.v4.new_markdown_cell("\n".join(xai_lines)))
+        cells.append(nbf.v4.new_code_cell(
+            "for fig_x in ('fig13_gradcam_e_importancia_pdi.png', 'fig13b_gradcam_fidelidade_e_arquiteturas.png'):\n"
+            "    if (FIGS / fig_x).exists():\n"
+            "        display(Image(filename=str(FIGS / fig_x), width=940))"
+        ))
+
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     out_path = NOTEBOOKS_DIR / "cafe_pdi_pipeline_completo.ipynb"
@@ -217,6 +238,19 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
                 "LODO_2cls": round(l_sum[mk]["lodo_f1_test_mean"] * 100, 1) if mk in l_sum else None,
                 "ZeroShot_4cls_Arab": round(mc4[mk]["cross_domain_f1_mean"] * 100, 1) if mk in mc4 else None,
                 "ZeroShot_3cls_Inter": round(mc3[mk]["cross_domain_f1_mean"] * 100, 1) if mk in mc3 else None,
+            })
+
+    xai_rows_colab = []
+    interp_p = RESULTS_DIR / "interpretability_results.json"
+    if interp_p.exists():
+        ir = json.loads(interp_p.read_text(encoding="utf-8"))
+        for t in ir.get("pdi_importance", {}).get("global_top20", [])[:15]:
+            xai_rows_colab.append({
+                "Atributo": t["feature"],
+                "Descricao": t["label"],
+                "Familia": t["family"],
+                "Delta_F1_pp": round(t["mean_delta_f1"] * 100, 2),
+                "Score_Norm": t["mean_norm_score"],
             })
 
     det_summary_rows = []
@@ -315,6 +349,7 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         f"BENCHMARK_CLS = pd.DataFrame({json.dumps(cls_summary_rows, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_CLS_192 = pd.DataFrame({json.dumps(cls_ref_rows, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_CROSS = pd.DataFrame({json.dumps(cross_rows_colab, ensure_ascii=False, indent=2)})\n"
+        f"BENCHMARK_XAI_PDI = pd.DataFrame({json.dumps(xai_rows_colab, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_DET = pd.DataFrame({json.dumps(det_summary_rows, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_SEG = pd.DataFrame({json.dumps(seg_summary_rows, ensure_ascii=False, indent=2)})\n\n"
         f"print('=== RESUMO CONSOLIDADO — CLASSIFICAÇÃO ({len(cls_res['datasets'])} DATASETS, F1-MACRO %) ===')\n"
@@ -325,6 +360,9 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "if len(BENCHMARK_CROSS):\n"
         "    print('\\n=== GENERALIZAÇÃO CROSS-DATASET (ZERO-SHOT & LODO — SESSÃO 4, F1-MACRO %) ===')\n"
         "    display(BENCHMARK_CROSS)\n"
+        "if len(BENCHMARK_XAI_PDI):\n"
+        "    print('\\n=== INTERPRETABILIDADE PdI (TOP-15 ATRIBUTOS POR PERMUTATION IMPORTANCE — SESSÃO 5) ===')\n"
+        "    display(BENCHMARK_XAI_PDI)\n"
         "print('\\n=== RESUMO CONSOLIDADO — DETECÇÃO DE OBJETOS (3 DATASETS, mAP %) ===')\n"
         "display(BENCHMARK_DET)\n"
         "print('\\n=== RESUMO CONSOLIDADO — SEGMENTAÇÃO SEMÂNTICA (2 DATASETS) ===')\n"
@@ -498,6 +536,54 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "    for c in range(3): axes[r,c].axis('off')\n"
         "plt.suptitle('Demonstração Ao Vivo — Segmentação Semântica de Cerejas de Café (6 Classes)', fontweight='bold')\n"
         "plt.tight_layout(); plt.show()"
+    ))
+
+    # Célula 7: Demo ao vivo de Interpretabilidade (Grad-CAM na ResNet18 + Top-15 Atributos PdI)
+    cells.append(nbf.v4.new_markdown_cell(
+        "## 6. Interpretabilidade Visual (Grad-CAM ao Vivo) e Top Atributos Clássicos de PdI (Sessão 5)\n"
+        "A célula abaixo demonstra ao vivo o cálculo de **Grad-CAM** (Selvaraju et al., 2017) sobre a última camada "
+        "convolucional (`layer4`) de uma **ResNet18** em folhas reais de café do Hugging Face e plota o ranking "
+        "**Top-15 de atributos de PdI** por *Permutation Importance* consolidado nos 5 estágios do café."
+    ))
+    cells.append(nbf.v4.new_code_cell(
+        "import torch.nn.functional as F\n\n"
+        "rn_demo = models.resnet18(weights=models.ResNet18_Weights.DEFAULT).to(DEVICE).eval()\n"
+        "for m in rn_demo.modules():\n"
+        "    if hasattr(m, 'inplace') and isinstance(m.inplace, bool): m.inplace = False\n"
+        "acts_buf, grads_buf = {}, {}\n"
+        "def _fwd_h(_m, _i, out):\n"
+        "    acts_buf['a'] = out\n"
+        "    out.register_hook(lambda g: grads_buf.setdefault('g', g))\n"
+        "h_gc = rn_demo.layer4[-1].register_forward_hook(_fwd_h)\n\n"
+        "tf_gc = transforms.Compose([\n"
+        "    transforms.ToPILImage(), transforms.Resize((192, 192)), transforms.ToTensor(),\n"
+        "    transforms.Normalize([0.485,0.456,0.406], [0.229,0.224,0.225])\n"
+        "])\n"
+        "ds_gc = load_dataset('InriaXagriscienceFM/rocole_robusta_coffee_leaf_kaggle_classification', split='train', streaming=True)\n"
+        "samples_gc = [np.array(x['image'].convert('RGB')) for _, x in zip(range(3), ds_gc)]\n"
+        "fig, axes = plt.subplots(2, 3, figsize=(12.5, 7.2))\n"
+        "for c_i, im_rgb in enumerate(samples_gc):\n"
+        "    im_192 = cv2.resize(im_rgb, (192, 192))\n"
+        "    x_t = tf_gc(im_192).unsqueeze(0).to(DEVICE)\n"
+        "    acts_buf.clear(); grads_buf.clear(); rn_demo.zero_grad()\n"
+        "    out = rn_demo(x_t); cls_id = int(out.argmax(dim=1).item()); out[0, cls_id].backward()\n"
+        "    w = grads_buf['g'][0].mean(dim=(1,2), keepdim=True)\n"
+        "    cam = F.relu((w * acts_buf['a'][0]).sum(dim=0)).detach().cpu().numpy()\n"
+        "    cam = cv2.resize(cam, (192, 192)); cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-7)\n"
+        "    hm = cv2.cvtColor(cv2.applyColorMap((cam*255).astype(np.uint8), cv2.COLORMAP_TURBO), cv2.COLOR_BGR2RGB)\n"
+        "    ov = cv2.addWeighted(im_192, 0.52, hm, 0.48, 0)\n"
+        "    axes[0, c_i].imshow(im_192); axes[0, c_i].set_title(f'RoCoLe Amostra {c_i+1} (Original)', fontweight='bold'); axes[0, c_i].axis('off')\n"
+        "    axes[1, c_i].imshow(ov); axes[1, c_i].set_title('Mapa de Ativação Grad-CAM', fontweight='bold'); axes[1, c_i].axis('off')\n"
+        "h_gc.remove()\n"
+        "plt.suptitle('Demonstração Ao Vivo — Grad-CAM na ResNet18 (Folhas Reais de Café RoCoLe)', fontweight='bold')\n"
+        "plt.tight_layout(); plt.show()\n\n"
+        "if len(BENCHMARK_XAI_PDI):\n"
+        "    fig, ax = plt.subplots(figsize=(10.5, 5.2))\n"
+        "    df_p = BENCHMARK_XAI_PDI.iloc[::-1]\n"
+        "    ax.barh(df_p['Descricao'], df_p['Delta_F1_pp'], color='#6F4E37')\n"
+        "    ax.set_xlabel('Queda Média ΔF1-Macro ao Permutar (p.p.)')\n"
+        "    ax.set_title('Top-15 Atributos de PdI por Permutation Importance (Média nos 5 Estágios do Café)', fontweight='bold')\n"
+        "    ax.grid(axis='x', alpha=0.35); plt.tight_layout(); plt.show()"
     ))
 
     nb["cells"] = cells

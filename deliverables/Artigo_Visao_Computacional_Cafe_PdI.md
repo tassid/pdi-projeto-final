@@ -189,13 +189,43 @@ O melhor modelo Zero-Shot na matriz 3×3 foi ResNet18 + DomainAug (128px) com F1
 
 ![Diagnóstico Fotométrico CIELAB e Wasserstein do Domain Shift](../results/figures/fig12b_domain_shift_diagnostico.png)
 
+### 4.6 Interpretabilidade Visual (Grad-CAM), Auditoria de Fidelidade e Importância de Atributos de PdI (Sessão 5)
+
+Para auditar se as redes convolucionais efetivamente baseiam suas decisões em lesões foliares, maturação da cereja e textura do grão — em vez de atalhos espúrios de fundo — conduzimos na Sessão 5 uma análise completa de Explicabilidade (XAI) combinando Grad-CAM / Grad-CAM++ nas arquiteturas 192px (ResNet18 vs. EfficientNet-B0), curvas quantitativas de fidelidade por perturbação (Deletion/Insertion AUC), auditoria espacial guiada por máscaras de PdI (in-domain e Zero-Shot JMuBEN) e Permutation Importance / ablação Leave-One-Family-Out (LOFO) nos 118 atributos nomeados do PdI clássico nos 5 estágios da cadeia do café.
+
+#### Auditoria Quantitativa de Grad-CAM (Deletion/Insertion AUC e Foco Espacial)
+
+| Suíte / Domínio (192px) | ResNet18 Del AUC (↓) | ResNet18 Ins AUC (↑) | ResNet18 Foco Obj. | EffNet-B0 Del AUC (↓) | EffNet-B0 Ins AUC (↑) | EffNet-B0 Foco Obj. | Enriq. Lesão (RN18 / Eff) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Doenças Foliares 5-cls (In-Domain) | 0.418 | 0.764 | 75.6% | 0.426 | 0.804 | 80.0% | 0.77× / 0.97× |
+| RoCoLe Campo (In-Domain) | 0.454 | 0.688 | 95.1% | 0.402 | 0.688 | 95.2% | 0.71× / 0.55× |
+| Zero-Shot JMuBEN (S4 Cross-Domain) | 0.465 | 0.588 | 88.6% | 0.422 | 0.606 | 88.7% | 1.45× / 2.07× |
+| Maturação de Cerejas (5 cls) | 0.782 | 0.911 | 51.4% | 0.636 | 0.862 | 61.3% | — / — |
+| Qualidade/Peneira Grão (9 cls) | 0.222 | 0.590 | 14.2% | 0.254 | 0.533 | 12.4% | — / — |
+
+#### Importância e Ablação por Família de Atributos Clássicos de PdI (Média em 5 Estágios do Café)
+
+| Família de Atributos PdI | Nº Atributos | F1 Isolado Médio | Group Perm. ΔF1 (p.p.) | LOFO Retreino ΔF1 (p.p.) |
+| --- | --- | --- | --- | --- |
+| Cor CIELAB | 30 | 80.4% | +5.1 p.p. | -0.1 p.p. |
+| Cor HSV | 32 | 82.8% | +11.5 p.p. | +0.1 p.p. |
+| Índices Agronômicos | 24 | 78.0% | +15.5 p.p. | -1.6 p.p. |
+| Textura (LBP+Bordas) | 20 | 76.0% | +10.2 p.p. | +1.4 p.p. |
+| Cor RGB | 12 | 75.8% | +2.7 p.p. | +0.4 p.p. |
+
+Na auditoria de fidelidade média sobre as 5 suítes, o Grad-CAM da ResNet18-192 alcançou Deletion AUC de 0.468 e Insertion AUC de 0.708 (Grad-CAM++: 0.698), superando com folga a máscara aleatória (Deletion 0.592 / Insertion 0.593); a EfficientNet-B0-192 atingiu fidelidade competitiva (Deletion 0.428 / Insertion 0.699), mas apresentou desalinhamento espacial sob domain shift no Zero-Shot JMuBEN. Na base de maturação de cerejas, o refinamento em 192px elevou a ResNet18 de 93.7% para 96.8% (EfficientNet-B0: 95.3%). No PdI clássico (118 atributos), os 5 descritores individuais mais relevantes no PdI-SVM foram: LBP Textura bin 03 (+0.31 p.p.), HSV H bin 10 (+0.31 p.p.), HSV H bin 09 (+0.24 p.p.), LBP Textura bin 11 (+0.20 p.p.), HSV S bin 03 (+0.18 p.p.). Como esperado em histogramas colineares (RGB/HSV/CIELAB), a correlação individual entre SVM e Random Forest foi baixa (Spearman médio ρ=0.11, com Torra saturada em 100%), o que torna a avaliação por família (Group Permutation e LOFO) a métrica mais robusta: Cor HSV (82,8% solo), CIELAB (80,4% solo) e Índices Agronômicos (Δ 31,1 p.p. em cerejas) lideram o poder isolado, enquanto Textura (LBP+Bordas) é a família com maior contribuição não-redundante na ablação LOFO (+1,4 p.p. na média e Δ 23,0 p.p. / 92% solo na peneira de grão cru).
+
+![Interpretabilidade Visual Grad-CAM e Top-20 Atributos de PdI](../results/figures/fig13_gradcam_e_importancia_pdi.png)
+
+![Auditoria Quantitativa XAI: Curvas Deletion/Insertion, ResNet18 vs EfficientNet-B0 e LOFO PdI](../results/figures/fig13b_gradcam_fidelidade_e_arquiteturas.png)
+
 ---
 
 ## 5. Limitações, Ameaças à Validade e Trabalhos Futuros
 
 - **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
 - **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
-- **Interpretabilidade e implantação em campo:** Como próximas etapas do plano contínuo, destacam-se a interpretabilidade visual via Grad-CAM e importância de atributos de PdI (Sessão 5), refinamento em alta resolução da segmentação (Sessões 6–7) e exportação para ONNX/TFLite com quantização INT8 para execução offline em smartphones (Sessão 9).
+- **Interpretabilidade e implantação em campo:** A Seção 4.6 (Sessão 5) validou a explicabilidade visual (Grad-CAM/Grad-CAM++ com auditoria Deletion/Insertion e foco em lesões) e a importância dos 118 atributos de PdI. Como próximas etapas do plano contínuo, destacam-se o refinamento em alta resolução da segmentação (Sessões 6–7), a ampliação da lavoura brasileira com curvas Precision-Recall (Sessão 8) e a exportação para ONNX/TFLite com quantização INT8 para execução offline em smartphones (Sessão 9).
 
 ---
 
