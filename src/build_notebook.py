@@ -96,9 +96,9 @@ def build_local_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
     cells.append(nbf.v4.new_markdown_cell("\n".join(det_lines)))
     cells.append(nbf.v4.new_code_cell(
         "display(Image(filename=str(FIGS / 'fig07_deteccao_comparativo_yolo.png'), width=900))\n"
-        "for extra_fig in ('fig07b_agml_resolucao_320_vs_480.png', 'fig07c_decafia_480_clahe_por_classe.png'):\n"
+        "for extra_fig in ('fig07b_agml_resolucao_320_vs_480.png', 'fig07c_decafia_480_clahe_por_classe.png', 'fig15_curvas_pr_deteccao.png'):\n"
         "    if (FIGS / extra_fig).exists():\n"
-        "        display(Image(filename=str(FIGS / extra_fig), width=900))\n"
+        "        display(Image(filename=str(FIGS / extra_fig), width=920))\n"
         "for k, d in det_res['datasets'].items():\n"
         "    fig_p = FIGS / d['showcase_figure']\n"
         "    if fig_p.exists():\n"
@@ -177,6 +177,27 @@ def build_local_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
             "for fig_x in ('fig13_gradcam_e_importancia_pdi.png', 'fig13b_gradcam_fidelidade_e_arquiteturas.png'):\n"
             "    if (FIGS / fig_x).exists():\n"
             "        display(Image(filename=str(FIGS / fig_x), width=940))"
+        ))
+
+    onnx_p = RESULTS_DIR / "onnx_edge_benchmark.json"
+    if onnx_p.exists():
+        ob = json.loads(onnx_p.read_text(encoding="utf-8"))
+        onnx_lines = [
+            "## 8. Produção Edge/Mobile — Exportação ONNX, INT8 e Benchmark nos 3 Pilares (Sessão 9)\n",
+            "| Modelo | Pilar | Res. | ONNX FP32 (MB) | INT8 (MB) | PyTorch (ms) | ONNX Edge (ms / FPS) | ONNX 1-Core (FPS) | Speedup |",
+            "| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |",
+        ]
+        for r in ob.get("models", []):
+            int8_s = f"{r['onnx_int8']['size_mb']:.1f}" if r.get("onnx_int8", {}).get("supported") else "—"
+            onnx_lines.append(
+                f"| {r['label']} | {r['pillar']} | {r['img_size']}px | {r['size_onnx_fp32_mb']:.1f} | {int8_s} | "
+                f"{r['pytorch_edge_mt']['mean_ms']:.1f} | {r['onnx_fp32_edge_mt']['mean_ms']:.1f} ms ({r['onnx_fp32_edge_mt']['fps']:.1f}) | "
+                f"{r['onnx_fp32_mobile_1t']['fps']:.1f} | **{r['speedup_edge_mt']:.2f}×** |"
+            )
+        cells.append(nbf.v4.new_markdown_cell("\n".join(onnx_lines)))
+        cells.append(nbf.v4.new_code_cell(
+            "if (FIGS / 'fig16_producao_onnx_edge.png').exists():\n"
+            "    display(Image(filename=str(FIGS / 'fig16_producao_onnx_edge.png'), width=940))"
         ))
 
     nb["cells"] = cells
@@ -326,6 +347,23 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
                         "Detalhe": f"MAE Foliar: {sv.get('mae_leaf_pct',0):.2f} p.p. | Escala ±1: {sv.get('grade_acc_tol1',0)*100:.0f}%",
                     })
 
+    onnx_rows_colab = []
+    onnx_p = RESULTS_DIR / "onnx_edge_benchmark.json"
+    if onnx_p.exists():
+        ob = json.loads(onnx_p.read_text(encoding="utf-8"))
+        for r in ob.get("models", []):
+            onnx_rows_colab.append({
+                "Modelo": r["label"],
+                "Pilar": r["pillar"],
+                "ONNX_FP32_MB": r["size_onnx_fp32_mb"],
+                "ONNX_INT8_MB": r["onnx_int8"]["size_mb"] if r.get("onnx_int8", {}).get("supported") else None,
+                "PyTorch_ms": r["pytorch_edge_mt"]["mean_ms"],
+                "ONNX_Edge_ms": r["onnx_fp32_edge_mt"]["mean_ms"],
+                "ONNX_Edge_FPS": r["onnx_fp32_edge_mt"]["fps"],
+                "ONNX_Mobile1T_FPS": r["onnx_fp32_mobile_1t"]["fps"],
+                "Speedup_Edge": r["speedup_edge_mt"],
+            })
+
     cells.append(nbf.v4.new_markdown_cell(
         "# ☕ Processamento de Imagens (PdI) e Visão Computacional na Cadeia Produtiva do Café — Demonstração Google Colab\n\n"
         "**Disciplina:** Processamento de Imagens (PdI) — Prof. Pedro  \n"
@@ -391,7 +429,8 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         f"BENCHMARK_XAI_PDI = pd.DataFrame({json.dumps(xai_rows_colab, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_DET = pd.DataFrame({json.dumps(det_summary_rows, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_SEG = pd.DataFrame({json.dumps(seg_summary_rows, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_SEG_REFINED = pd.DataFrame({json.dumps(seg_ref_rows_colab, ensure_ascii=False, indent=2)})\n\n"
+        f"BENCHMARK_SEG_REFINED = pd.DataFrame({json.dumps(seg_ref_rows_colab, ensure_ascii=False, indent=2)})\n"
+        f"BENCHMARK_ONNX_EDGE = pd.DataFrame({json.dumps(onnx_rows_colab, ensure_ascii=False, indent=2)})\n\n"
         f"print('=== RESUMO CONSOLIDADO — CLASSIFICAÇÃO ({len(cls_res['datasets'])} DATASETS, F1-MACRO %) ===')\n"
         "display(BENCHMARK_CLS)\n"
         "if len(BENCHMARK_CLS_192):\n"
@@ -409,7 +448,10 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "display(BENCHMARK_SEG)\n"
         "if len(BENCHMARK_SEG_REFINED):\n"
         "    print('\\n=== SEGMENTAÇÃO AVANÇADA (SESSÕES 6–7: 224px DeepLabV3+ & 288px Pré-Crop PdI + U-Net++ + R² Severidade) ===')\n"
-        "    display(BENCHMARK_SEG_REFINED)"
+        "    display(BENCHMARK_SEG_REFINED)\n"
+        "if len(BENCHMARK_ONNX_EDGE):\n"
+        "    print('\\n=== PRODUÇÃO EDGE/MOBILE — EXPORTAÇÃO ONNX & BENCHMARK FPS/MB (SESSÃO 9) ===')\n"
+        "    display(BENCHMARK_ONNX_EDGE)"
     ))
 
     # Célula 3: Módulo de PdI Clássico autocontido + Visualização ao vivo
@@ -626,7 +668,16 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "    ax.barh(df_p['Descricao'], df_p['Delta_F1_pp'], color='#6F4E37')\n"
         "    ax.set_xlabel('Queda Média ΔF1-Macro ao Permutar (p.p.)')\n"
         "    ax.set_title('Top-15 Atributos de PdI por Permutation Importance (Média nos 5 Estágios do Café)', fontweight='bold')\n"
-        "    ax.grid(axis='x', alpha=0.35); plt.tight_layout(); plt.show()"
+        "    ax.grid(axis='x', alpha=0.35); plt.tight_layout(); plt.show()\n\n"
+        "if len(BENCHMARK_ONNX_EDGE):\n"
+        "    fig, ax = plt.subplots(figsize=(11.5, 4.8))\n"
+        "    y_o = np.arange(len(BENCHMARK_ONNX_EDGE))\n"
+        "    ax.barh(y_o - 0.18, BENCHMARK_ONNX_EDGE['PyTorch_ms'], 0.35, label='PyTorch FP32 (ms)', color='#94A3B8')\n"
+        "    ax.barh(y_o + 0.18, BENCHMARK_ONNX_EDGE['ONNX_Edge_ms'], 0.35, label='ONNX Runtime FP32 (ms)', color='#3B2314')\n"
+        "    ax.invert_yaxis(); ax.set_yticks(y_o); ax.set_yticklabels(BENCHMARK_ONNX_EDGE['Modelo'])\n"
+        "    ax.set_xlabel('Latência Média Batch=1 em CPU (ms — menor é melhor)')\n"
+        "    ax.set_title('Produção Edge/Mobile (Sessão 9) — Latência PyTorch vs. ONNX nos 3 Pilares', fontweight='bold')\n"
+        "    ax.grid(axis='x', alpha=0.35); ax.legend(); plt.tight_layout(); plt.show()"
     ))
 
     nb["cells"] = cells

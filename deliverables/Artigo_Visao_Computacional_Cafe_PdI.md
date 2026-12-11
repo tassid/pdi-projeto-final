@@ -8,7 +8,7 @@
 
 ## Resumo
 
-A cafeicultura exige monitoramento contínuo da fitossanidade foliar, do ponto de maturação dos frutos e da qualidade e torra dos grãos. Este trabalho apresenta a implementação ponta a ponta, a lista estruturada de processos e a avaliação comparativa entre métodos clássicos de Processamento de Imagens (PdI) e arquiteturas de Aprendizado Profundo cobrindo os três pilares da visão computacional — classificação, detecção de objetos e segmentação semântica — a partir de um levantamento sistemático de todos os datasets públicos viáveis de café no Hugging Face Hub (18 repositórios catalogados; 12 executados experimentalmente). Na classificação (7 datasets), comparamos um vetor clássico de 118 atributos de PdI (RGB, HSV, CIELAB, LBP, gradientes e índices agronômicos ExG/ExR/NGRDI/VARI) associado a Random Forest (F1-Macro médio de 85.3%) e SVM-RBF (86.5%) contra redes pré-treinadas MobileNetV3-Small (82.2%) e ResNet18 (85.3%). Na detecção de objetos (3 datasets de campo), comparamos YOLOv8n (mAP@50 médio de 67.3%) e YOLO11n (67.1%), incluindo saneamento real de rótulos ruidosos e ablação com CLAHE em CIELAB. Na segmentação (2 datasets), contrastamos PdI clássico (CIELAB + Otsu + morfologia) com U-Net (MobileNetV2) e FPN (ResNet18) na maturação de cerejas em 6 classes (mIoU de 46.0% e 47.1%) e na segmentação de lesões foliares com cálculo de severidade (erro médio absoluto reduzido de 0.26 p.p. no PdI clássico para 0.22 p.p. com Deep Learning). Os resultados demonstram a complementaridade entre interpretabilidade e baixa latência do PdI clássico e a superioridade semântica de redes profundas em condições reais de lavoura.
+A cafeicultura exige monitoramento contínuo da fitossanidade foliar, do ponto de maturação dos frutos e da qualidade e torra dos grãos. Este trabalho apresenta a implementação ponta a ponta, a lista estruturada de processos e a avaliação comparativa entre métodos clássicos de Processamento de Imagens (PdI) e arquiteturas de Aprendizado Profundo cobrindo os três pilares da visão computacional — classificação, detecção de objetos e segmentação semântica — a partir de um levantamento sistemático de todos os datasets públicos viáveis de café no Hugging Face Hub (18 repositórios catalogados; 12 executados experimentalmente). Na classificação (7 datasets), comparamos um vetor clássico de 118 atributos de PdI (RGB, HSV, CIELAB, LBP, gradientes e índices agronômicos ExG/ExR/NGRDI/VARI) associado a Random Forest (F1-Macro médio de 85.3%) e SVM-RBF (86.5%) contra redes pré-treinadas MobileNetV3-Small (82.2%) e ResNet18 (85.3%). Na detecção de objetos (3 datasets de campo), comparamos YOLOv8n (mAP@50 médio de 63.4%) e YOLO11n (63.1%), incluindo saneamento real de rótulos ruidosos e ablação com CLAHE em CIELAB. Na segmentação (2 datasets), contrastamos PdI clássico (CIELAB + Otsu + morfologia) com U-Net (MobileNetV2) e FPN (ResNet18) na maturação de cerejas em 6 classes (mIoU de 46.0% e 47.1%) e na segmentação de lesões foliares com cálculo de severidade (erro médio absoluto reduzido de 0.26 p.p. no PdI clássico para 0.22 p.p. com Deep Learning). Os resultados demonstram a complementaridade entre interpretabilidade e baixa latência do PdI clássico e a superioridade semântica de redes profundas em condições reais de lavoura.
 
 **Palavras-chave:** Processamento de Imagens, Visão Computacional, Cafeicultura de Precisão, Classificação, Detecção de Objetos, Segmentação Semântica, Hugging Face, Transfer Learning, YOLO, U-Net.
 
@@ -130,7 +130,7 @@ A Tabela a seguir apresenta o desempenho de **YOLOv8n** e **YOLO11n** nos três 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DeCafIA (Doenças em Campo) | 550 (5761) | 3 | 79.2% | 57.9% | 79.0% | 57.0% | 36.8 / 38.3 ms |
 | AgML Frutos por Maturação | 640 (28423) | 5 | 27.9% | 20.1% | 27.8% | 20.0% | 37.1 / 37.8 ms |
-| Lavoura BR (Ferrugem/Mineiro) | 260 (1263) | 2 | 94.8% | 71.6% | 94.3% | 72.8% | 13.5 / 13.5 ms |
+| Lavoura BR (Ferrugem/Mineiro) | 542 (3487) | 2 | 83.0% | 53.1% | 82.5% | 52.5% | 24.0 / 24.6 ms |
 
 ![Comparativo YOLOv8n vs YOLO11n](../results/figures/fig07_deteccao_comparativo_yolo.png)
 
@@ -145,6 +145,24 @@ Na inspeção qualitativa (`fig08_*`), nota-se que ambos os detectores compactos
 ![Refinamento DeCafIA 480px + CLAHE e AP@50 por Doença](../results/figures/fig07c_decafia_480_clahe_por_classe.png)
 
 ![Detecção Real — DeCafIA](../results/figures/fig08_deteccao_decafia_leaf_det.png)
+
+#### Lavoura Brasileira 100% (542 Imgs, 480px) e Curvas Precision-Recall / F1 × Confiança nos 3 Datasets (Sessão 8)
+
+Na **Sessão 8 (Lavoura Brasileira Ampliada + Curvas Precision-Recall)**, a auditoria completa dos 3 arquivos Parquet de `br_rust_miner_det` identificou um achado metodológico crítico: o dataset original no Hugging Face encontra-se ordenado por classe, de modo que a amostragem sequencial inicial (260 imagens) continha quase exclusivamente `bicho_mineiro`, ocultando a classe `ferrugem` no teste e os rótulos tipográficos `'ferrugemw'`. Expandindo para **100% da base (542 imagens, 3487 caixas: 1245 `bicho_mineiro` + 2242 `ferrugem`)**, higienizando **37 rótulos `'ferrugemw' → 'ferrugem'` em 29 imagens** e aplicando split estratificado 70/15/15 (379/81/82), a avaliação pareada revelou que o baseline 320px/260 imgs atingia apenas **45.2%** de mAP@50 no teste completo (`ferrugem` AP@50 = 0.3%). Após o treinamento progressivo de 14 épocas em 480px, **YOLOv8n** alcançou **83.0%** de mAP@50 (`mAP@50-95` **53.1%**; `bicho_mineiro` 96.4%, `ferrugem` 69.6%) e **YOLO11n** atingiu **82.5%** (`mAP@50-95` **52.5%**; `bicho_mineiro` 95.9%, `ferrugem` 69.2%). A Tabela abaixo consolida as curvas Precision-Recall e os limiares ótimos de confiança (`conf*`) para operação em campo nos 3 datasets.
+
+| Dataset (480px) | Modelo | mAP@50 | mAP@50-95 | F1 Ótimo | conf* Ótimo | P / R @ conf* |
+| --- | --- | --- | --- | --- | --- | --- |
+| DeCafIA (Doenças Campo) | YOLOv8n | 79.2% | 57.9% | 74.7% | 0.18 | 80.6% / 70.4% |
+| DeCafIA (Doenças Campo) | YOLO11n | 79.0% | 57.0% | 73.0% | 0.25 | 79.0% / 69.5% |
+| DeCafIA (Doenças Campo) | YOLOv8n+CLAHE | 78.8% | 57.1% | 73.6% | 0.10 | 75.3% / 73.9% |
+| AgML (Frutos Maturação) | YOLOv8n | 27.9% | 20.1% | 25.8% | 0.20 | 80.3% / 27.3% |
+| AgML (Frutos Maturação) | YOLO11n | 27.8% | 20.0% | 25.4% | 0.17 | 81.0% / 26.4% |
+| Lavoura BR 100% (542 imgs) | YOLOv8n | 83.0% | 53.1% | 75.8% | 0.21 | 75.3% / 77.4% |
+| Lavoura BR 100% (542 imgs) | YOLO11n | 82.5% | 52.5% | 77.6% | 0.19 | 75.2% / 80.7% |
+
+![Curvas Precision-Recall e F1-Confiança nos 3 Datasets de Detecção](../results/figures/fig15_curvas_pr_deteccao.png)
+
+![Detecção Real 480px — Lavoura Brasileira Completa (Bicho-Mineiro e Ferrugem)](../results/figures/fig08_deteccao_br_rust_miner_det.png)
 
 ### 4.4 Pilar 3 — Segmentação Semântica e Severidade Foliar (2 Datasets)
 
@@ -249,13 +267,32 @@ Na auditoria de fidelidade média sobre as 5 suítes, o Grad-CAM da ResNet18-192
 
 ![Auditoria Quantitativa XAI: Curvas Deletion/Insertion, ResNet18 vs EfficientNet-B0 e LOFO PdI](../results/figures/fig13b_gradcam_fidelidade_e_arquiteturas.png)
 
+### 4.7 Produção Edge/Mobile: Exportação ONNX, Compressão INT8 e Arquitetura Mobile (Sessão 9)
+
+Para validar a viabilidade real de implantação em campo sem dependência de nuvem (Offline-First Edge/Mobile), a Sessão 9 exportou 8 checkpoints reais treinados nos 3 pilares do projeto (Classificação, Detecção e Segmentação) para o formato padronizado ONNX (opset 17), verificando 100% dos grafos com onnx.checker e auditando a paridade numérica exata contra o PyTorch (diferença máxima global ≤ 3.91e-03 e similaridade cosseno mínima ≥ 1.000000). Os modelos foram medidos com Batch=1 em CPU Edge Multi-Thread (estação/mini-PC rural) e em modo 1-Thread (simulando smartphone Android/iOS restrito em CPU), além de compressão dinâmica INT8 (QUInt8).
+
+| Modelo (Resolução) | Pilar | Params | ONNX FP32 / INT8 | PyTorch (ms) | ONNX Edge (ms / FPS) | ONNX 1-Core (ms / FPS) | Speedup (MT / 1T) | Perfil Edge/Mobile |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MobileNetV3-Small (128px) | Classificação | 1.52M | 6.1 / 1.7 MB | 6.4 | 0.7 ms (1470.6) | 0.8 ms (1260.5) | 9.41× / 7.32× | Smartphone Tempo Real (CPU 1-core) |
+| ResNet18 (192px) | Classificação | 11.18M | 44.7 / 11.2 MB | 17.5 | 8.6 ms (115.8) | 29.9 ms (33.4) | 2.03× / 1.32× | Smartphone Interativo / Tablet |
+| EfficientNet-B0 (192px) | Classificação | 4.01M | 16.1 / 4.4 MB | 20.1 | 4.7 ms (214.6) | 10.2 ms (98.0) | 4.31× / 2.36× | Smartphone Tempo Real (CPU 1-core) |
+| YOLOv8n (480px) | Detecção | 3.01M | 12.2 / 3.3 MB | 36.2 | 18.3 ms (54.7) | 47.0 ms (21.3) | 1.98× / 1.53× | Smartphone Tempo Real (CPU 1-core) |
+| YOLO11n (480px) | Detecção | 2.59M | 10.5 / 2.9 MB | 37.5 | 16.1 ms (61.9) | 43.8 ms (22.8) | 2.32× / 1.57× | Smartphone Tempo Real (CPU 1-core) |
+| U-Net MNv2 (224px, 6-cls) | Segmentação | 6.63M | 26.5 / 6.8 MB | 36.5 | 16.8 ms (59.4) | 54.0 ms (18.5) | 2.17× / 1.48× | Smartphone Interativo / Tablet |
+| DeepLabV3+ RN18 (224px) | Segmentação | 12.33M | 49.3 / 12.4 MB | 36.8 | 18.4 ms (54.3) | 60.5 ms (16.5) | 2.00× / 1.54× | Smartphone Interativo / Tablet |
+| U-Net++ MNv2 (288px) | Segmentação | 4.29M | 17.1 / 4.5 MB | 54.3 | 20.7 ms (48.4) | 63.5 ms (15.7) | 2.63× / 1.71× | Smartphone Tempo Real (CPU 1-core) |
+
+**Arquitetura Mobile Recomendada (Offline-First na Lavoura):** A migração para ONNX Runtime (FP32) entregou aceleração média de 3.36× em Edge (pico de 9.41× no MobileNetV3) e de 2.35× em CPU mobile 1-core (pico de 7.32×), mantendo 100% de concordância nas decisões e todos os 8 modelos acima de 15 FPS em 1-core. A quantização dinâmica INT8 (QUInt8) reduziu o tamanho em disco em 73.4% em média nos 8 modelos e preservou fidelidade em redes de convoluções padrão (ResNet18, DeepLabV3+, U-Net, YOLOv8n/11n; cosseno ≥ 0,979), mas degradou redes depthwise/Swish sem calibração (EfficientNet-B0, MobileNetV3, U-Net++), indicando que FP32/FP16 (ou PTQ estático calibrado) deve ser usado para redes depthwise em produção. Como arquitetura mobile offline-first recomendada para a cafeicultura: (1) Camada de Captura e Pré-Processamento PdI (OpenCV/C++ mobile) executa verificação de nitidez, recorte automático da folha (CIELAB/HSV) e triagem rápida; (2) Motor ONNX Runtime Mobile (NNAPI Android / CoreML iOS) embarca o pacote completo dos 3 pilares (45.4 MB em FP32 somando EfficientNet-B0 + YOLOv8n + U-Net++, todos ≥ 15 FPS em 1-core) com inferência local sem internet na lavoura e sincronização assíncrona de laudos georreferenciados (GPS + severidade + contagem de frutos).
+
+![Produção Edge/Mobile ONNX vs PyTorch nos 3 Pilares](../results/figures/fig16_producao_onnx_edge.png)
+
 ---
 
 ## 5. Limitações, Ameaças à Validade e Trabalhos Futuros
 
-- **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
+- **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 14 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
 - **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
-- **Interpretabilidade e implantação em campo:** A Seção 4.6 (Sessão 5) validou a explicabilidade visual (Grad-CAM/Grad-CAM++ com auditoria Deletion/Insertion e foco em lesões) e a importância dos 118 atributos de PdI, enquanto as Sessões 6–7 (Seção 4.4) elevaram a segmentação semântica para 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar). Como próximas etapas do plano contínuo, destacam-se a ampliação da lavoura brasileira com curvas Precision-Recall (Sessão 8), a exportação para ONNX com benchmark Edge/Mobile (Sessão 9) e a publicação na GitHub Page interativa (Sessão 10).
+- **Interpretabilidade, calibração e implantação Edge/Mobile:** As Seções 4.3 a 4.7 consolidaram explicabilidade visual e tabular (Grad-CAM + Permutation/LOFO), segmentação avançada em 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar), correção integral da Lavoura BR com curvas Precision-Recall/F1×Confiança e exportação ONNX/INT8 validada para os 3 pilares. Como etapa final (Sessão 10), resta a validação executável do Google Colab e a publicação da GitHub Page interativa (`docs/index.html`).
 
 ---
 
@@ -280,3 +317,4 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
 11. INRIA / AGRISCIENCE FM. *Curated Coffee Vision Datasets on Hugging Face Hub* (DeCafIA, RoCoLe, JMuBEN, Cherry Maturity Segmentation, Rust & Leaf Miner). Hugging Face Hub, 2025–2026.
 12. CHEN, L.-C. et al. *Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation* (DeepLabV3+). ECCV, 2018.
 13. ZHOU, Z. et al. *UNet++: A Nested U-Net Architecture for Medical Image Segmentation*. DLMIA/MICCAI, 2018.
+14. ONNX / ONNX RUNTIME DEVELOPERS. *Open Neural Network Exchange (ONNX) & Cross-Platform High-Performance Inference Engine*. Linux Foundation AI & Data / Microsoft, 2019–2026.

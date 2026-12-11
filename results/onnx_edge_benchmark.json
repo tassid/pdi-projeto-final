@@ -1,0 +1,556 @@
+{
+  "summary": {
+    "n_models_exported": 8,
+    "all_onnx_checker_passed": true,
+    "mean_speedup_edge_mt": 3.36,
+    "max_speedup_edge_mt": 9.41,
+    "mean_speedup_mobile_1t": 2.35,
+    "max_speedup_mobile_1t": 7.32,
+    "n_int8_supported": 8,
+    "mean_int8_compression_pct": 73.4,
+    "recommended_mobile_stack": {
+      "classification": "MobileNetV3-Small (ONNX FP32/INT8) para triagem em tempo real ou EfficientNet-B0 (192px) para diagnóstico preciso offline",
+      "detection": "YOLOv8n / YOLO11n (ONNX 480px) para localização de pragas e frutos no campo",
+      "segmentation": "U-Net++ MobileNetV2 (ONNX 288px + Pré-Crop PdI) para severidade foliar e DeepLabV3+ (224px) para maturação 6 classes",
+      "total_bundle_fp32_mb": 45.4
+    },
+    "environment": {
+      "torch_version": "2.8.0+cpu",
+      "onnx_version": "1.23.2",
+      "onnxruntime_version": "1.32.0",
+      "provider": "CPUExecutionProvider"
+    },
+    "elapsed_min": 1.8
+  },
+  "models": [
+    {
+      "key": "cls_mobilenetv3_128",
+      "label": "MobileNetV3-Small (128px)",
+      "pillar": "Classificação",
+      "img_size": 128,
+      "params_M": 1.52,
+      "quality_metric_name": "F1-Macro (Doenças 5-cls)",
+      "quality_metric_pct": 79.5,
+      "size_pt_mb": 6.22,
+      "size_onnx_fp32_mb": 6.1,
+      "pytorch_edge_mt": {
+        "mean_ms": 6.4,
+        "median_ms": 6.47,
+        "p95_ms": 7.16,
+        "fps": 156.19
+      },
+      "pytorch_mobile_1t": {
+        "mean_ms": 5.78,
+        "median_ms": 5.76,
+        "p95_ms": 6.02,
+        "fps": 173.11
+      },
+      "onnx_fp32_edge_mt": {
+        "mean_ms": 0.68,
+        "median_ms": 0.66,
+        "p95_ms": 0.84,
+        "fps": 1470.59
+      },
+      "onnx_fp32_mobile_1t": {
+        "mean_ms": 0.79,
+        "median_ms": 0.76,
+        "p95_ms": 1.0,
+        "fps": 1260.45
+      },
+      "speedup_edge_mt": 9.41,
+      "speedup_mobile_1t": 7.32,
+      "parity_fp32": {
+        "max_abs_diff": 1.955e-05,
+        "mean_abs_diff": 1.114e-05,
+        "cosine_sim": 1.0,
+        "decision_agreement": 1.0,
+        "onnx_checker_ok": true
+      },
+      "onnx_int8": {
+        "supported": true,
+        "size_mb": 1.7,
+        "compression_vs_fp32_pct": 72.2,
+        "edge_mt": {
+          "mean_ms": 5.15,
+          "median_ms": 5.49,
+          "p95_ms": 5.71,
+          "fps": 194.28
+        },
+        "mobile_1t": {
+          "mean_ms": 4.24,
+          "median_ms": 4.21,
+          "p95_ms": 4.44,
+          "fps": 235.99
+        },
+        "cosine_sim": 0.739782,
+        "max_abs_diff": 4.958418,
+        "agreement": 0.0
+      },
+      "deployment_tier": "Smartphone Tempo Real (CPU 1-core)",
+      "onnx_file": "cls_mobilenetv3_128_fp32.onnx"
+    },
+    {
+      "key": "cls_resnet18_192",
+      "label": "ResNet18 (192px)",
+      "pillar": "Classificação",
+      "img_size": 192,
+      "params_M": 11.18,
+      "quality_metric_name": "F1-Macro (Doenças 5-cls)",
+      "quality_metric_pct": 89.3,
+      "size_pt_mb": 44.79,
+      "size_onnx_fp32_mb": 44.71,
+      "pytorch_edge_mt": {
+        "mean_ms": 17.51,
+        "median_ms": 17.22,
+        "p95_ms": 19.89,
+        "fps": 57.1
+      },
+      "pytorch_mobile_1t": {
+        "mean_ms": 39.51,
+        "median_ms": 39.25,
+        "p95_ms": 42.23,
+        "fps": 25.31
+      },
+      "onnx_fp32_edge_mt": {
+        "mean_ms": 8.63,
+        "median_ms": 8.41,
+        "p95_ms": 10.31,
+        "fps": 115.84
+      },
+      "onnx_fp32_mobile_1t": {
+        "mean_ms": 29.94,
+        "median_ms": 30.21,
+        "p95_ms": 31.59,
+        "fps": 33.4
+      },
+      "speedup_edge_mt": 2.03,
+      "speedup_mobile_1t": 1.32,
+      "parity_fp32": {
+        "max_abs_diff": 1.103e-06,
+        "mean_abs_diff": 4.455e-07,
+        "cosine_sim": 1.0,
+        "decision_agreement": 1.0,
+        "onnx_checker_ok": true
+      },
+      "onnx_int8": {
+        "supported": true,
+        "size_mb": 11.23,
+        "compression_vs_fp32_pct": 74.9,
+        "edge_mt": {
+          "mean_ms": 11.97,
+          "median_ms": 12.13,
+          "p95_ms": 12.56,
+          "fps": 83.57
+        },
+        "mobile_1t": {
+          "mean_ms": 22.89,
+          "median_ms": 22.83,
+          "p95_ms": 23.66,
+          "fps": 43.69
+        },
+        "cosine_sim": 0.979308,
+        "max_abs_diff": 0.16549,
+        "agreement": 1.0
+      },
+      "deployment_tier": "Smartphone Interativo / Tablet",
+      "onnx_file": "cls_resnet18_192_fp32.onnx"
+    },
+    {
+      "key": "cls_efficientnet_b0_192",
+      "label": "EfficientNet-B0 (192px)",
+      "pillar": "Classificação",
+      "img_size": 192,
+      "params_M": 4.01,
+      "quality_metric_name": "F1-Macro (Doenças 5-cls)",
+      "quality_metric_pct": 88.3,
+      "size_pt_mb": 16.34,
+      "size_onnx_fp32_mb": 16.05,
+      "pytorch_edge_mt": {
+        "mean_ms": 20.08,
+        "median_ms": 19.85,
+        "p95_ms": 23.17,
+        "fps": 49.79
+      },
+      "pytorch_mobile_1t": {
+        "mean_ms": 24.07,
+        "median_ms": 22.13,
+        "p95_ms": 30.57,
+        "fps": 41.55
+      },
+      "onnx_fp32_edge_mt": {
+        "mean_ms": 4.66,
+        "median_ms": 4.67,
+        "p95_ms": 5.09,
+        "fps": 214.59
+      },
+      "onnx_fp32_mobile_1t": {
+        "mean_ms": 10.21,
+        "median_ms": 10.04,
+        "p95_ms": 11.31,
+        "fps": 97.99
+      },
+      "speedup_edge_mt": 4.31,
+      "speedup_mobile_1t": 2.36,
+      "parity_fp32": {
+        "max_abs_diff": 5.722e-06,
+        "mean_abs_diff": 3.099e-06,
+        "cosine_sim": 1.0,
+        "decision_agreement": 1.0,
+        "onnx_checker_ok": true
+      },
+      "onnx_int8": {
+        "supported": true,
+        "size_mb": 4.36,
+        "compression_vs_fp32_pct": 72.8,
+        "edge_mt": {
+          "mean_ms": 27.81,
+          "median_ms": 28.02,
+          "p95_ms": 33.5,
+          "fps": 35.96
+        },
+        "mobile_1t": {
+          "mean_ms": 28.59,
+          "median_ms": 28.56,
+          "p95_ms": 29.21,
+          "fps": 34.97
+        },
+        "cosine_sim": 0.217672,
+        "max_abs_diff": 2.189421,
+        "agreement": 0.0
+      },
+      "deployment_tier": "Smartphone Tempo Real (CPU 1-core)",
+      "onnx_file": "cls_efficientnet_b0_192_fp32.onnx"
+    },
+    {
+      "key": "det_yolov8n_480",
+      "label": "YOLOv8n (480px)",
+      "pillar": "Detecção",
+      "img_size": 480,
+      "params_M": 3.01,
+      "quality_metric_name": "mAP@50 (DeCafIA 480px)",
+      "quality_metric_pct": 79.2,
+      "size_pt_mb": 6.21,
+      "size_onnx_fp32_mb": 12.17,
+      "pytorch_edge_mt": {
+        "mean_ms": 36.16,
+        "median_ms": 35.69,
+        "p95_ms": 40.81,
+        "fps": 27.65
+      },
+      "pytorch_mobile_1t": {
+        "mean_ms": 72.09,
+        "median_ms": 71.8,
+        "p95_ms": 74.06,
+        "fps": 13.87
+      },
+      "onnx_fp32_edge_mt": {
+        "mean_ms": 18.27,
+        "median_ms": 18.16,
+        "p95_ms": 21.27,
+        "fps": 54.74
+      },
+      "onnx_fp32_mobile_1t": {
+        "mean_ms": 47.0,
+        "median_ms": 47.15,
+        "p95_ms": 49.17,
+        "fps": 21.28
+      },
+      "speedup_edge_mt": 1.98,
+      "speedup_mobile_1t": 1.53,
+      "parity_fp32": {
+        "max_abs_diff": 0.001129,
+        "mean_abs_diff": 1.485e-05,
+        "cosine_sim": 1.0,
+        "decision_agreement": 1.0,
+        "onnx_checker_ok": true
+      },
+      "onnx_int8": {
+        "supported": true,
+        "size_mb": 3.27,
+        "compression_vs_fp32_pct": 73.1,
+        "edge_mt": {
+          "mean_ms": 27.48,
+          "median_ms": 27.62,
+          "p95_ms": 28.65,
+          "fps": 36.39
+        },
+        "mobile_1t": {
+          "mean_ms": 51.19,
+          "median_ms": 51.0,
+          "p95_ms": 52.44,
+          "fps": 19.53
+        },
+        "cosine_sim": 0.999623,
+        "max_abs_diff": 116.314636,
+        "agreement": null
+      },
+      "deployment_tier": "Smartphone Tempo Real (CPU 1-core)",
+      "onnx_file": "det_yolov8n_480_fp32.onnx"
+    },
+    {
+      "key": "det_yolo11n_480",
+      "label": "YOLO11n (480px)",
+      "pillar": "Detecção",
+      "img_size": 480,
+      "params_M": 2.59,
+      "quality_metric_name": "mAP@50 (DeCafIA 480px)",
+      "quality_metric_pct": 79.0,
+      "size_pt_mb": 5.43,
+      "size_onnx_fp32_mb": 10.49,
+      "pytorch_edge_mt": {
+        "mean_ms": 37.52,
+        "median_ms": 37.57,
+        "p95_ms": 40.42,
+        "fps": 26.65
+      },
+      "pytorch_mobile_1t": {
+        "mean_ms": 68.82,
+        "median_ms": 68.46,
+        "p95_ms": 71.07,
+        "fps": 14.53
+      },
+      "onnx_fp32_edge_mt": {
+        "mean_ms": 16.15,
+        "median_ms": 15.88,
+        "p95_ms": 18.06,
+        "fps": 61.92
+      },
+      "onnx_fp32_mobile_1t": {
+        "mean_ms": 43.79,
+        "median_ms": 43.32,
+        "p95_ms": 46.6,
+        "fps": 22.84
+      },
+      "speedup_edge_mt": 2.32,
+      "speedup_mobile_1t": 1.57,
+      "parity_fp32": {
+        "max_abs_diff": 0.003906,
+        "mean_abs_diff": 1.851e-05,
+        "cosine_sim": 1.0,
+        "decision_agreement": 1.0,
+        "onnx_checker_ok": true
+      },
+      "onnx_int8": {
+        "supported": true,
+        "size_mb": 2.92,
+        "compression_vs_fp32_pct": 72.1,
+        "edge_mt": {
+          "mean_ms": 29.03,
+          "median_ms": 28.95,
+          "p95_ms": 31.46,
+          "fps": 34.44
+        },
+        "mobile_1t": {
+          "mean_ms": 48.96,
+          "median_ms": 48.98,
+          "p95_ms": 50.17,
+          "fps": 20.43
+        },
+        "cosine_sim": 0.996762,
+        "max_abs_diff": 395.908569,
+        "agreement": null
+      },
+      "deployment_tier": "Smartphone Tempo Real (CPU 1-core)",
+      "onnx_file": "det_yolo11n_480_fp32.onnx"
+    },
+    {
+      "key": "seg_unet_mnv2_224",
+      "label": "U-Net MNv2 (224px, 6-cls)",
+      "pillar": "Segmentação",
+      "img_size": 224,
+      "params_M": 6.63,
+      "quality_metric_name": "mIoU 6-cls (Cerejas)",
+      "quality_metric_pct": 48.9,
+      "size_pt_mb": 26.78,
+      "size_onnx_fp32_mb": 26.5,
+      "pytorch_edge_mt": {
+        "mean_ms": 36.49,
+        "median_ms": 36.41,
+        "p95_ms": 38.44,
+        "fps": 27.41
+      },
+      "pytorch_mobile_1t": {
+        "mean_ms": 80.0,
+        "median_ms": 79.74,
+        "p95_ms": 82.82,
+        "fps": 12.5
+      },
+      "onnx_fp32_edge_mt": {
+        "mean_ms": 16.83,
+        "median_ms": 16.65,
+        "p95_ms": 19.09,
+        "fps": 59.42
+      },
+      "onnx_fp32_mobile_1t": {
+        "mean_ms": 54.03,
+        "median_ms": 53.39,
+        "p95_ms": 60.19,
+        "fps": 18.51
+      },
+      "speedup_edge_mt": 2.17,
+      "speedup_mobile_1t": 1.48,
+      "parity_fp32": {
+        "max_abs_diff": 1.156e-05,
+        "mean_abs_diff": 5.977e-07,
+        "cosine_sim": 1.0,
+        "decision_agreement": 1.0,
+        "onnx_checker_ok": true
+      },
+      "onnx_int8": {
+        "supported": true,
+        "size_mb": 6.85,
+        "compression_vs_fp32_pct": 74.1,
+        "edge_mt": {
+          "mean_ms": 41.74,
+          "median_ms": 41.49,
+          "p95_ms": 44.88,
+          "fps": 23.96
+        },
+        "mobile_1t": {
+          "mean_ms": 68.66,
+          "median_ms": 68.73,
+          "p95_ms": 69.52,
+          "fps": 14.56
+        },
+        "cosine_sim": 0.992974,
+        "max_abs_diff": 1.297566,
+        "agreement": 1.0
+      },
+      "deployment_tier": "Smartphone Interativo / Tablet",
+      "onnx_file": "seg_unet_mnv2_224_fp32.onnx"
+    },
+    {
+      "key": "seg_deeplabv3p_rn18_224",
+      "label": "DeepLabV3+ RN18 (224px)",
+      "pillar": "Segmentação",
+      "img_size": 224,
+      "params_M": 12.33,
+      "quality_metric_name": "mIoU 6-cls (Cerejas)",
+      "quality_metric_pct": 56.2,
+      "size_pt_mb": 49.44,
+      "size_onnx_fp32_mb": 49.32,
+      "pytorch_edge_mt": {
+        "mean_ms": 36.77,
+        "median_ms": 36.27,
+        "p95_ms": 40.21,
+        "fps": 27.2
+      },
+      "pytorch_mobile_1t": {
+        "mean_ms": 93.17,
+        "median_ms": 93.05,
+        "p95_ms": 96.08,
+        "fps": 10.73
+      },
+      "onnx_fp32_edge_mt": {
+        "mean_ms": 18.42,
+        "median_ms": 17.37,
+        "p95_ms": 22.59,
+        "fps": 54.3
+      },
+      "onnx_fp32_mobile_1t": {
+        "mean_ms": 60.5,
+        "median_ms": 58.9,
+        "p95_ms": 66.72,
+        "fps": 16.53
+      },
+      "speedup_edge_mt": 2.0,
+      "speedup_mobile_1t": 1.54,
+      "parity_fp32": {
+        "max_abs_diff": 1.264e-05,
+        "mean_abs_diff": 6.602e-07,
+        "cosine_sim": 1.0,
+        "decision_agreement": 1.0,
+        "onnx_checker_ok": true
+      },
+      "onnx_int8": {
+        "supported": true,
+        "size_mb": 12.43,
+        "compression_vs_fp32_pct": 74.8,
+        "edge_mt": {
+          "mean_ms": 29.35,
+          "median_ms": 29.49,
+          "p95_ms": 30.62,
+          "fps": 34.07
+        },
+        "mobile_1t": {
+          "mean_ms": 59.46,
+          "median_ms": 59.59,
+          "p95_ms": 60.71,
+          "fps": 16.82
+        },
+        "cosine_sim": 0.999823,
+        "max_abs_diff": 0.356351,
+        "agreement": 1.0
+      },
+      "deployment_tier": "Smartphone Interativo / Tablet",
+      "onnx_file": "seg_deeplabv3p_rn18_224_fp32.onnx"
+    },
+    {
+      "key": "seg_unetpp_mnv2_288",
+      "label": "U-Net++ MNv2 (288px)",
+      "pillar": "Segmentação",
+      "img_size": 288,
+      "params_M": 4.29,
+      "quality_metric_name": "Dice Lesão (Severidade)",
+      "quality_metric_pct": 66.5,
+      "size_pt_mb": 17.45,
+      "size_onnx_fp32_mb": 17.14,
+      "pytorch_edge_mt": {
+        "mean_ms": 54.3,
+        "median_ms": 53.75,
+        "p95_ms": 58.7,
+        "fps": 18.42
+      },
+      "pytorch_mobile_1t": {
+        "mean_ms": 108.87,
+        "median_ms": 107.6,
+        "p95_ms": 118.43,
+        "fps": 9.19
+      },
+      "onnx_fp32_edge_mt": {
+        "mean_ms": 20.66,
+        "median_ms": 20.25,
+        "p95_ms": 23.44,
+        "fps": 48.4
+      },
+      "onnx_fp32_mobile_1t": {
+        "mean_ms": 63.52,
+        "median_ms": 62.41,
+        "p95_ms": 68.5,
+        "fps": 15.74
+      },
+      "speedup_edge_mt": 2.63,
+      "speedup_mobile_1t": 1.71,
+      "parity_fp32": {
+        "max_abs_diff": 4.649e-05,
+        "mean_abs_diff": 3.155e-06,
+        "cosine_sim": 1.0,
+        "decision_agreement": 1.0,
+        "onnx_checker_ok": true
+      },
+      "onnx_int8": {
+        "supported": true,
+        "size_mb": 4.53,
+        "compression_vs_fp32_pct": 73.6,
+        "edge_mt": {
+          "mean_ms": 61.83,
+          "median_ms": 61.94,
+          "p95_ms": 64.12,
+          "fps": 16.17
+        },
+        "mobile_1t": {
+          "mean_ms": 99.74,
+          "median_ms": 99.82,
+          "p95_ms": 102.03,
+          "fps": 10.03
+        },
+        "cosine_sim": -0.277618,
+        "max_abs_diff": 13.536276,
+        "agreement": 0.3749
+      },
+      "deployment_tier": "Smartphone Tempo Real (CPU 1-core)",
+      "onnx_file": "seg_unetpp_mnv2_288_fp32.onnx"
+    }
+  ],
+  "figure": "fig16_producao_onnx_edge.png"
+}

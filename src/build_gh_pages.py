@@ -188,6 +188,66 @@ def build_gh_pages() -> Path:
             f"<td>{v8['infer_ms_per_img']:.1f} / {v11['infer_ms_per_img']:.1f} ms</td></tr>"
         )
 
+    s8_pr_block = ""
+    s8_d = det_res.get("session8_br_480_and_pr_curves", {})
+    if s8_d and s8_d.get("pr_f1_curves_480px"):
+        pr_rows_html = []
+        for ds_k, ds_lbl in [
+            ("decafia_leaf_det", "DeCafIA (480px, 182 imgs teste)"),
+            ("agml_coffee_det", "AgML Frutos (480px, 96 imgs teste)"),
+            ("br_rust_miner_det", "Lavoura BR 100% (480px, 82 imgs teste)"),
+        ]:
+            m_map = s8_d["pr_f1_curves_480px"].get(ds_k, {}).get("models", {})
+            for m_k in ("YOLOv8n", "YOLO11n", "YOLOv8n_CLAHE"):
+                if m_k not in m_map:
+                    continue
+                mv = m_map[m_k]
+                op = mv["optimal_f1_point"]
+                pr_rows_html.append(
+                    f"<tr><td><strong>{ds_lbl}</strong></td><td>{m_k.replace('_', '+')}</td>"
+                    f"<td><strong>{_fmt_pct(mv['mAP50'])}</strong></td><td>{_fmt_pct(mv['mAP50_95'])}</td>"
+                    f"<td><strong>{_fmt_pct(op['f1'])}</strong></td><td>{op['conf']:.2f}</td>"
+                    f"<td>{_fmt_pct(op['precision'])} / {_fmt_pct(op['recall'])}</td></tr>"
+                )
+        s8_pr_block = (
+            "<h3 style='margin:1.3rem 0 0.5rem;color:var(--espresso);font-size:1.05rem;'>"
+            "Calibração Operacional via Curvas Precision-Recall e F1 × Confiança (Sessão 8 — 480px)</h3>"
+            "<div class='table-wrap'><table><thead><tr>"
+            "<th>Dataset</th><th>Modelo</th><th>mAP@50</th><th>mAP@50-95</th>"
+            "<th>F1 Ótimo</th><th>conf* Ótimo</th><th>P / R @ conf*</th>"
+            f"</tr></thead><tbody>{''.join(pr_rows_html)}</tbody></table></div>"
+        )
+
+    onnx_block_html = ""
+    onnx_p = RESULTS_DIR / "onnx_edge_benchmark.json"
+    if onnx_p.exists():
+        ob = json.loads(onnx_p.read_text(encoding="utf-8"))
+        os_sum = ob.get("summary", {})
+        ox_rows = []
+        for r in ob.get("models", []):
+            i8 = r.get("onnx_int8", {})
+            sz_i8 = f"{i8['size_mb']:.1f} MB (-{i8['compression_vs_fp32_pct']:.0f}%)" if i8.get("supported") else "—"
+            ox_rows.append(
+                f"<tr><td><strong>{r['label']}</strong></td><td>{r['pillar']}</td>"
+                f"<td>{r['size_onnx_fp32_mb']:.1f} MB</td><td>{sz_i8}</td>"
+                f"<td>{r['pytorch_edge_mt']['mean_ms']:.1f} ms</td>"
+                f"<td><strong>{r['onnx_fp32_edge_mt']['mean_ms']:.1f} ms ({r['onnx_fp32_edge_mt']['fps']:.1f} FPS)</strong></td>"
+                f"<td>{r['onnx_fp32_mobile_1t']['mean_ms']:.1f} ms ({r['onnx_fp32_mobile_1t']['fps']:.1f} FPS)</td>"
+                f"<td><strong>{r['speedup_edge_mt']:.2f}×</strong></td>"
+                f"<td>{r['deployment_tier']}</td></tr>"
+            )
+        onnx_block_html = (
+            f"<p style='font-size:0.9rem;color:var(--muted);margin-bottom:0.8rem;'>"
+            f"Exportação verificada (<code>onnx.checker</code> + paridade numérica) de <strong>{os_sum.get('n_models_exported', 8)} modelos reais</strong> "
+            f"dos 3 pilares: speedup médio de <strong>{os_sum.get('mean_speedup_edge_mt', 0):.2f}×</strong> em CPU Edge e "
+            f"<strong>{os_sum.get('mean_speedup_mobile_1t', 0):.2f}×</strong> em Mobile 1-Core; pacote completo dos 3 pilares "
+            f"(EfficientNet-B0 + YOLOv8n + U-Net++) em <strong>{os_sum.get('recommended_mobile_stack', {}).get('total_bundle_fp32_mb', 0):.1f} MB</strong> (FP32).</p>"
+            "<div class='table-wrap'><table><thead><tr>"
+            "<th>Modelo</th><th>Pilar</th><th>ONNX FP32</th><th>ONNX INT8</th><th>PyTorch Edge</th>"
+            "<th>ONNX Edge (ms / FPS)</th><th>ONNX 1-Core Mobile</th><th>Speedup</th><th>Perfil de Deploy</th>"
+            f"</tr></thead><tbody>{''.join(ox_rows)}</tbody></table></div>"
+        )
+
     seg_rows_html = f"""
       <tr><td><strong>Cerejas — Maturação (859 pares)</strong></td><td>IoU / Dice Binário (Fruto)</td>
           <td>{_fmt_pct(ch_seg['PdI_Classic']['iou_fg'])} / {_fmt_pct(ch_seg['PdI_Classic']['dice_fg'])}</td>
@@ -420,6 +480,7 @@ def build_gh_pages() -> Path:
         <button class="tab-btn active" onclick="openTab('tab-cls', this)">Pilar 1: Classificação ({len(cls_ds)})</button>
         <button class="tab-btn" onclick="openTab('tab-det', this)">Pilar 2: Detecção ({len(det_ds)})</button>
         <button class="tab-btn" onclick="openTab('tab-seg', this)">Pilar 3: Segmentação ({len(seg_ds)})</button>
+        <button class="tab-btn" onclick="openTab('tab-edge', this)">Produção ONNX / Edge</button>
         <button class="tab-btn" onclick="openTab('tab-loop', this)">Evolução Contínua (5h)</button>
       </div>
 
@@ -438,6 +499,7 @@ def build_gh_pages() -> Path:
           <thead><tr><th>Dataset (Hugging Face)</th><th>Imgs (Caixas)</th><th>YOLOv8n (mAP50 / 50-95)</th><th>YOLO11n (mAP50 / 50-95)</th><th>Latência v8 / v11</th></tr></thead>
           <tbody>{''.join(det_rows_html)}</tbody>
         </table></div>
+        {s8_pr_block}
       </div>
 
       <div id="tab-seg" class="tab-panel">
@@ -446,6 +508,10 @@ def build_gh_pages() -> Path:
           <tbody>{seg_rows_html}</tbody>
         </table></div>
         {seg_ref_block}
+      </div>
+
+      <div id="tab-edge" class="tab-panel">
+        {onnx_block_html or '<p>Benchmark ONNX pendente.</p>'}
       </div>
 
       <div id="tab-loop" class="tab-panel">

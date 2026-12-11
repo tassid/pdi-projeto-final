@@ -264,6 +264,58 @@ def build_article() -> tuple[Path, Path]:
                     f"F1 = **{_fmt_pct(bp['f1'])}** em `conf={bp['conf']:.2f}` (P={_fmt_pct(bp['precision'])}, R={_fmt_pct(bp['recall'])})."
                 )
 
+    # Dados dinâmicos da Sessão 8: Lavoura BR 100% (542 imgs, 480px) + Curvas Precision-Recall / F1×Confiança
+    s8_data = det_res.get("session8_br_480_and_pr_curves", {})
+    s8_headers = ["Dataset (480px)", "Modelo", "mAP@50", "mAP@50-95", "F1 Ótimo", "conf* Ótimo", "P / R @ conf*"]
+    s8_rows: List[List[str]] = []
+    s8_note = ""
+    if s8_data and s8_data.get("br_expansion") and s8_data.get("pr_f1_curves_480px"):
+        br_e = s8_data["br_expansion"]
+        br_b_pair = br_e.get("baseline_320px_paired_full_test", {})
+        br_r = br_e.get("refined_480px_542imgs", {})
+        bv8_p = br_b_pair.get("YOLOv8n", {})
+        rv8 = br_r.get("YOLOv8n", {})
+        rv11 = br_r.get("YOLO11n", {})
+        s8_note = (
+            f"Na **Sessão 8 (Lavoura Brasileira Ampliada + Curvas Precision-Recall)**, a auditoria completa dos "
+            f"3 arquivos Parquet de `br_rust_miner_det` identificou um achado metodológico crítico: o dataset original "
+            f"no Hugging Face encontra-se ordenado por classe, de modo que a amostragem sequencial inicial (260 imagens) "
+            f"continha quase exclusivamente `bicho_mineiro`, ocultando a classe `ferrugem` no teste e os rótulos "
+            f"tipográficos `'ferrugemw'`. Expandindo para **100% da base ({br_e['n_used_refined']} imagens, "
+            f"{br_e['total_boxes']} caixas: {br_e['box_counts'].get('bicho_mineiro', 0)} `bicho_mineiro` + "
+            f"{br_e['box_counts'].get('ferrugem', 0)} `ferrugem`)**, higienizando **{br_e['cleaned_typos']} rótulos "
+            f"`'ferrugemw' → 'ferrugem'` em {br_e['cleaned_typo_imgs']} imagens** e aplicando split estratificado 70/15/15 "
+            f"({br_e['splits'].get('train', 0)}/{br_e['splits'].get('val', 0)}/{br_e['splits'].get('test', 0)}), "
+            f"a avaliação pareada revelou que o baseline 320px/260 imgs atingia apenas **{_fmt_pct(bv8_p.get('mAP50', 0.0))}** "
+            f"de mAP@50 no teste completo (`ferrugem` AP@50 = {_fmt_pct(bv8_p.get('per_class_ap50', {}).get('ferrugem', 0.0))}). "
+            f"Após o treinamento progressivo de 14 épocas em 480px, **YOLOv8n** alcançou **{_fmt_pct(rv8.get('mAP50', 0.0))}** "
+            f"de mAP@50 (`mAP@50-95` **{_fmt_pct(rv8.get('mAP50_95', 0.0))}**; `bicho_mineiro` {_fmt_pct(rv8.get('per_class_ap50', {}).get('bicho_mineiro', 0.0))}, "
+            f"`ferrugem` {_fmt_pct(rv8.get('per_class_ap50', {}).get('ferrugem', 0.0))}) e **YOLO11n** atingiu "
+            f"**{_fmt_pct(rv11.get('mAP50', 0.0))}** (`mAP@50-95` **{_fmt_pct(rv11.get('mAP50_95', 0.0))}**; `bicho_mineiro` "
+            f"{_fmt_pct(rv11.get('per_class_ap50', {}).get('bicho_mineiro', 0.0))}, `ferrugem` {_fmt_pct(rv11.get('per_class_ap50', {}).get('ferrugem', 0.0))}). "
+            f"A Tabela abaixo consolida as curvas Precision-Recall e os limiares ótimos de confiança (`conf*`) para operação em campo nos 3 datasets."
+        )
+        for ds_k, ds_lbl in [
+            ("decafia_leaf_det", "DeCafIA (Doenças Campo)"),
+            ("agml_coffee_det", "AgML (Frutos Maturação)"),
+            ("br_rust_miner_det", "Lavoura BR 100% (542 imgs)"),
+        ]:
+            m_map = s8_data["pr_f1_curves_480px"].get(ds_k, {}).get("models", {})
+            for m_k in ("YOLOv8n", "YOLO11n", "YOLOv8n_CLAHE"):
+                if m_k not in m_map:
+                    continue
+                md_v = m_map[m_k]
+                op = md_v["optimal_f1_point"]
+                s8_rows.append([
+                    ds_lbl,
+                    m_k.replace("_", "+"),
+                    _fmt_pct(md_v["mAP50"]),
+                    _fmt_pct(md_v["mAP50_95"]),
+                    _fmt_pct(op["f1"]),
+                    f"{op['conf']:.2f}",
+                    f"{_fmt_pct(op['precision'])} / {_fmt_pct(op['recall'])}",
+                ])
+
     ch_seg = seg_ds["cherry_maturity_seg"]["models"]
     lf_seg = seg_ds["leaf_lesion_seg"]["models"]
 
@@ -604,6 +656,75 @@ def build_article() -> tuple[Path, Path]:
             "![Auditoria Quantitativa XAI: Curvas Deletion/Insertion, ResNet18 vs EfficientNet-B0 e LOFO PdI](../results/figures/fig13b_gradcam_fidelidade_e_arquiteturas.png)\n"
         )
 
+    # Dados dinâmicos da Sessão 9: Produção Edge/Mobile — Exportação ONNX, INT8 e Benchmark nos 3 Pilares
+    onnx_path = RESULTS_DIR / "onnx_edge_benchmark.json"
+    onnx_res = json.loads(onnx_path.read_text(encoding="utf-8")) if onnx_path.exists() else {}
+    onnx_headers = [
+        "Modelo (Resolução)",
+        "Pilar",
+        "Params",
+        "ONNX FP32 / INT8",
+        "PyTorch (ms)",
+        "ONNX Edge (ms / FPS)",
+        "ONNX 1-Core (ms / FPS)",
+        "Speedup (MT / 1T)",
+        "Perfil Edge/Mobile",
+    ]
+    onnx_rows: List[List[str]] = []
+    onnx_md_block = ""
+    onnx_table_placeholder = "__ONNX_EDGE_MD_TABLE__"
+    onnx_docx_intro = ""
+    onnx_docx_arch = ""
+    if onnx_res and onnx_res.get("models"):
+        os_sum = onnx_res["summary"]
+        for r in onnx_res["models"]:
+            i8 = r.get("onnx_int8", {})
+            sz_str = f"{r['size_onnx_fp32_mb']:.1f} / {i8['size_mb']:.1f} MB" if i8.get("supported") else f"{r['size_onnx_fp32_mb']:.1f} MB / —"
+            onnx_rows.append([
+                r["label"],
+                r["pillar"],
+                f"{r['params_M']:.2f}M",
+                sz_str,
+                f"{r['pytorch_edge_mt']['mean_ms']:.1f}",
+                f"{r['onnx_fp32_edge_mt']['mean_ms']:.1f} ms ({r['onnx_fp32_edge_mt']['fps']:.1f})",
+                f"{r['onnx_fp32_mobile_1t']['mean_ms']:.1f} ms ({r['onnx_fp32_mobile_1t']['fps']:.1f})",
+                f"{r['speedup_edge_mt']:.2f}× / {r['speedup_mobile_1t']:.2f}×",
+                r["deployment_tier"],
+            ])
+        max_diff_all = max(r["parity_fp32"]["max_abs_diff"] for r in onnx_res["models"])
+        min_cos_all = min(r["parity_fp32"]["cosine_sim"] for r in onnx_res["models"])
+        stack = os_sum.get("recommended_mobile_stack", {})
+        onnx_docx_intro = (
+            f"Para validar a viabilidade real de implantação em campo sem dependência de nuvem (Offline-First Edge/Mobile), "
+            f"a Sessão 9 exportou {os_sum['n_models_exported']} checkpoints reais treinados nos 3 pilares do projeto "
+            f"(Classificação, Detecção e Segmentação) para o formato padronizado ONNX (opset 17), verificando 100% dos "
+            f"grafos com onnx.checker e auditando a paridade numérica exata contra o PyTorch (diferença máxima global "
+            f"≤ {max_diff_all:.2e} e similaridade cosseno mínima ≥ {min_cos_all:.6f}). Os modelos foram medidos com "
+            f"Batch=1 em CPU Edge Multi-Thread (estação/mini-PC rural) e em modo 1-Thread (simulando smartphone Android/iOS "
+            f"restrito em CPU), além de compressão dinâmica INT8 (QUInt8)."
+        )
+        onnx_docx_arch = (
+            f"A migração para ONNX Runtime (FP32) entregou aceleração média de {os_sum['mean_speedup_edge_mt']:.2f}× em Edge "
+            f"(pico de {os_sum['max_speedup_edge_mt']:.2f}× no MobileNetV3) e de {os_sum['mean_speedup_mobile_1t']:.2f}× em CPU mobile "
+            f"1-core (pico de {os_sum['max_speedup_mobile_1t']:.2f}×), mantendo 100% de concordância nas decisões e todos os 8 modelos "
+            f"acima de 15 FPS em 1-core. A quantização dinâmica INT8 (QUInt8) reduziu o tamanho em disco em {os_sum['mean_int8_compression_pct']:.1f}% "
+            f"em média nos {os_sum['n_int8_supported']} modelos e preservou fidelidade em redes de convoluções padrão (ResNet18, DeepLabV3+, "
+            f"U-Net, YOLOv8n/11n; cosseno ≥ 0,979), mas degradou redes depthwise/Swish sem calibração (EfficientNet-B0, MobileNetV3, U-Net++), "
+            f"indicando que FP32/FP16 (ou PTQ estático calibrado) deve ser usado para redes depthwise em produção. Como arquitetura mobile "
+            f"offline-first recomendada para a cafeicultura: (1) Camada de Captura e Pré-Processamento PdI (OpenCV/C++ mobile) executa "
+            f"verificação de nitidez, recorte automático da folha (CIELAB/HSV) e triagem rápida; (2) Motor ONNX Runtime Mobile "
+            f"(NNAPI Android / CoreML iOS) embarca o pacote completo dos 3 pilares ({stack.get('total_bundle_fp32_mb', 0):.1f} MB "
+            f"em FP32 somando EfficientNet-B0 + YOLOv8n + U-Net++, todos ≥ 15 FPS em 1-core) com inferência local sem internet na "
+            f"lavoura e sincronização assíncrona de laudos georreferenciados (GPS + severidade + contagem de frutos)."
+        )
+        onnx_md_block = (
+            "\n### 4.7 Produção Edge/Mobile: Exportação ONNX, Compressão INT8 e Arquitetura Mobile (Sessão 9)\n\n"
+            f"{onnx_docx_intro}\n\n"
+            f"{onnx_table_placeholder}\n\n"
+            f"**Arquitetura Mobile Recomendada (Offline-First na Lavoura):** {onnx_docx_arch}\n\n"
+            "![Produção Edge/Mobile ONNX vs PyTorch nos 3 Pilares](../results/figures/fig16_producao_onnx_edge.png)\n"
+        )
+
     title = (
         "Processamento de Imagens e Visão Computacional na Cadeia Produtiva do Café: "
         "Um Benchmark Multi-Tarefa em Classificação, Detecção de Objetos e Segmentação Semântica "
@@ -773,6 +894,8 @@ def build_article() -> tuple[Path, Path]:
     if interp_md_block and interp_gc_rows:
         interp_md_block = interp_md_block.replace(interp_gc_placeholder, md_table(interp_gc_headers, interp_gc_rows))
         interp_md_block = interp_md_block.replace(interp_fam_placeholder, md_table(interp_fam_headers, interp_fam_rows))
+    if onnx_md_block and onnx_rows:
+        onnx_md_block = onnx_md_block.replace(onnx_table_placeholder, md_table(onnx_headers, onnx_rows))
 
     cat_headers = ["Dataset (Hugging Face)", "Tarefa", "Estágio", "Total HF", "Classes", "Status"]
     cat_rows = [
@@ -887,6 +1010,8 @@ Na inspeção qualitativa (`fig08_*`), nota-se que ambos os detectores compactos
 
 ![Detecção Real — DeCafIA](../results/figures/fig08_deteccao_decafia_leaf_det.png)
 
+{f"#### Lavoura Brasileira 100% (542 Imgs, 480px) e Curvas Precision-Recall / F1 × Confiança nos 3 Datasets (Sessão 8)\n\n{s8_note}\n\n{md_table(s8_headers, s8_rows)}\n\n![Curvas Precision-Recall e F1-Confiança nos 3 Datasets de Detecção](../results/figures/fig15_curvas_pr_deteccao.png)\n\n![Detecção Real 480px — Lavoura Brasileira Completa (Bicho-Mineiro e Ferrugem)](../results/figures/fig08_deteccao_br_rust_miner_det.png)" if s8_rows else ""}
+
 ### 4.4 Pilar 3 — Segmentação Semântica e Severidade Foliar (2 Datasets)
 
 A segmentação pixel a pixel conecta diretamente o processamento de imagens à agronomia quantitativa:
@@ -907,14 +1032,14 @@ Os resultados evidenciam três achados centrais:
 ![Segmentação Real — Lesões Foliares](../results/figures/fig11_segmentacao_lesoes_visuais.png)
 
 {f"#### Refinamento de Lesões Foliares (288px + Pré-Recorte PdI + U-Net++) e Curva de Severidade Real vs. Estimada (Sessão 7)\n\n{seg7_note}\n\n{md_table(seg7_headers, seg7_rows)}\n\n![Regressão de Severidade Foliar Real vs. Estimada e U-Net++ 288px](../results/figures/fig14_severidade_regressao.png)" if seg7_rows else ""}
-{cross_md_block}{interp_md_block}
+{cross_md_block}{interp_md_block}{onnx_md_block}
 ---
 
 ## 5. Limitações, Ameaças à Validade e Trabalhos Futuros
 
-- **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
+- **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 14 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
 - **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
-- **Interpretabilidade e implantação em campo:** A Seção 4.6 (Sessão 5) validou a explicabilidade visual (Grad-CAM/Grad-CAM++ com auditoria Deletion/Insertion e foco em lesões) e a importância dos 118 atributos de PdI, enquanto as Sessões 6–7 (Seção 4.4) elevaram a segmentação semântica para 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar). Como próximas etapas do plano contínuo, destacam-se a ampliação da lavoura brasileira com curvas Precision-Recall (Sessão 8), a exportação para ONNX com benchmark Edge/Mobile (Sessão 9) e a publicação na GitHub Page interativa (Sessão 10).
+- **Interpretabilidade, calibração e implantação Edge/Mobile:** As Seções 4.3 a 4.7 consolidaram explicabilidade visual e tabular (Grad-CAM + Permutation/LOFO), segmentação avançada em 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar), correção integral da Lavoura BR com curvas Precision-Recall/F1×Confiança e exportação ONNX/INT8 validada para os 3 pilares. Como etapa final (Sessão 10), resta a validação executável do Google Colab e a publicação da GitHub Page interativa (`docs/index.html`).
 
 ---
 
@@ -939,6 +1064,7 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
 11. INRIA / AGRISCIENCE FM. *Curated Coffee Vision Datasets on Hugging Face Hub* (DeCafIA, RoCoLe, JMuBEN, Cherry Maturity Segmentation, Rust & Leaf Miner). Hugging Face Hub, 2025–2026.
 12. CHEN, L.-C. et al. *Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation* (DeepLabV3+). ECCV, 2018.
 13. ZHOU, Z. et al. *UNet++: A Nested U-Net Architecture for Medical Image Segmentation*. DLMIA/MICCAI, 2018.
+14. ONNX / ONNX RUNTIME DEVELOPERS. *Open Neural Network Exchange (ONNX) & Cross-Platform High-Performance Inference Engine*. Linux Foundation AI & Data / Microsoft, 2019–2026.
 """
 
     md_path = DELIVERABLES_DIR / "Artigo_Visao_Computacional_Cafe_PdI.md"
@@ -1089,6 +1215,11 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         add_body(decafia_res_note.replace("**", "").strip())
         _add_figure(doc, FIGURES_DIR / "fig07c_decafia_480_clahe_por_classe.png", "Figura 7c — Refinamento do DeCafIA em 480px (550 imgs) com ablação CLAHE e evolução de AP@50 por doença (roya, coco, minador).")
     _add_figure(doc, FIGURES_DIR / "fig08_deteccao_decafia_leaf_det.png", "Figura 8 — Exemplos qualitativos reais (Ground Truth vs. Predição YOLO) na detecção de doenças foliares em campo (DeCafIA).")
+    if s8_rows:
+        add_body(s8_note.replace("**", "").replace("`", ""))
+        _add_styled_table(doc, s8_headers, s8_rows)
+        _add_figure(doc, FIGURES_DIR / "fig15_curvas_pr_deteccao.png", "Figura 15 — Curvas Precision-Recall (por classe e média) e F1 × Limiar de Confiança com ponto ótimo operacional nos 3 datasets de detecção em 480px (Sessão 8).")
+        _add_figure(doc, FIGURES_DIR / "fig08_deteccao_br_rust_miner_det.png", "Figura 8b — Exemplos qualitativos reais em 480px na Lavoura Brasileira 100% (bicho-mineiro e ferrugem após limpeza de rótulos).")
 
     add_heading_styled("4.4 Segmentação Semântica e Severidade Foliar (2 Datasets)", 2)
     add_body(
@@ -1126,13 +1257,21 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         _add_figure(doc, FIGURES_DIR / "fig13_gradcam_e_importancia_pdi.png", "Figura 13 — Interpretabilidade Visual (Grad-CAM na ResNet18-192 em folhas, cerejas e grão) e Top-20 atributos clássicos de PdI por Permutation Importance nos 5 estágios da cadeia do café.")
         _add_figure(doc, FIGURES_DIR / "fig13b_gradcam_fidelidade_e_arquiteturas.png", "Figura 13b — Auditoria Quantitativa XAI: (A) curvas Deletion e Insertion AUC; (B) foco espacial sobre o objeto In-Domain vs. Zero-Shot; (C) comparação visual ResNet18 vs. EfficientNet-B0 com máscara de lesão PdI; (D) ablação Leave-One-Family-Out (LOFO) de famílias PdI.")
 
+    if onnx_rows:
+        add_heading_styled("4.7 Produção Edge/Mobile: Exportação ONNX, Compressão INT8 e Arquitetura Mobile", 2)
+        add_body(onnx_docx_intro)
+        _add_styled_table(doc, onnx_headers, onnx_rows)
+        add_body(onnx_docx_arch, bold_prefix="Arquitetura Mobile Recomendada (Offline-First): ")
+        _add_figure(doc, FIGURES_DIR / "fig16_producao_onnx_edge.png", "Figura 16 — Benchmark de Produção Edge/Mobile (Sessão 9): latência PyTorch vs. ONNX Runtime (Batch=1), FPS Edge Multi-Thread vs. Mobile 1-Core, footprint (.pt vs. ONNX FP32 vs. INT8) e fronteira de Pareto nos 3 pilares.")
+
     add_heading_styled("5. Limitações e Trabalhos Futuros", 1)
     add_body(
-        "Os experimentos foram executados em CPU (16 núcleos) com orçamentos controlados de épocas (8–12) e "
-        "subamostragem estratificada nos conjuntos muito volumosos. O experimento Cross-Dataset (Seção 4.5) "
-        "quantificou o impacto do domain shift entre bases públicas e a Seção 4.6 validou a interpretabilidade "
-        "via Grad-CAM/Grad-CAM++ e Permutation Importance nos 118 atributos de PdI. Como trabalhos futuros imediatos, "
-        "destacam-se a ampliação da lavoura brasileira com curvas Precision-Recall, exportação ONNX/Edge com benchmark de latência e publicação da GitHub Page interativa."
+        "Os experimentos foram executados em CPU (16 núcleos) com orçamentos controlados de épocas (8–14) e "
+        "subamostragem estratificada nos conjuntos muito volumosos. As Seções 4.3 a 4.7 integraram a generalização "
+        "Cross-Dataset, a explicabilidade Grad-CAM e Permutation/LOFO, a segmentação avançada em 224–288px, a "
+        "curadoria completa da Lavoura BR com curvas Precision-Recall/F1 e a exportação ONNX/INT8 para Edge/Mobile. "
+        "Na etapa final (Sessão 10), o projeto será consolidado com validação executável do Google Colab e publicação "
+        "da GitHub Page interativa."
     )
 
     add_heading_styled("6. Conclusão", 1)
@@ -1161,6 +1300,7 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         "CHATTOPADHAY, A. et al. Grad-CAM++: Generalized Gradient-based Visual Explanations for Deep Convolutional Networks. IEEE WACV, 2018.",
         "CHEN, L.-C. et al. Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation (DeepLabV3+). ECCV, 2018.",
         "ZHOU, Z. et al. UNet++: A Nested U-Net Architecture for Medical Image Segmentation. DLMIA/MICCAI, 2018.",
+        "ONNX / ONNX RUNTIME DEVELOPERS. Open Neural Network Exchange (ONNX) & Cross-Platform High-Performance Inference Engine. Linux Foundation AI & Data / Microsoft, 2019–2026.",
     ]
     for r in refs:
         p = doc.add_paragraph(style="List Bullet")

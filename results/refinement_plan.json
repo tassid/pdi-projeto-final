@@ -73,14 +73,20 @@
     },
     {
       "id": 8,
-      "title": "Lavoura Brasileira (br_rust_miner_det) ampliada (450 imgs, 480px, 14 épocas) + Curvas Precision-Recall e F1-Confiança",
-      "status": "pending",
+      "title": "Lavoura Brasileira (br_rust_miner_det) ampliada (542 imgs = 100%, 480px, 14 épocas) + Curvas Precision-Recall e F1-Confiança",
+      "status": "done",
+      "completed_at": "2026-12-11T17:12:44-03:00",
+      "duration_min": 17.9,
+      "summary": "Auditoria dos 3 Parquets de br_rust_miner_det revelou ordenação por classe no Hugging Face (baseline 260 imgs em streaming continha quase só bicho_mineiro, deixando ferrugem com AP@50 0,26% no teste completo). Expansão para 100% da base (542 imgs / 3.487 caixas: 1.245 bicho_mineiro + 2.242 ferrugem), limpeza real de 37 rótulos tipográficos 'ferrugemw' -> 'ferrugem' em 29 imgs e split estratificado 70/15/15 (379/81/82): no teste completo pareado (82 imgs, 516 caixas), YOLOv8n saltou de 45,2% para 83,0% mAP@50 (+37,8 p.p.; mAP@50-95 33,4% -> 53,1%; bicho_mineiro 90,1% -> 96,4%, ferrugem 0,26% -> 69,6%, 10+4=14 ép.) e YOLO11n saltou de 46,1% para 82,5% mAP@50 (+36,4 p.p.; F1 ótimo 77,6% @ conf=0,19, Recall 80,7%). Curvas Precision-Recall e F1×Confiança (1.000 limiares) extraídas nos 3 datasets em 480px (DeCafIA F1 74,7% @ conf=0,18; AgML F1 25,8% @ conf=0,20; Lavoura BR F1 77,6% @ conf=0,19). Nova fig15_curvas_pr_deteccao.png e fig08_deteccao_br_rust_miner_det.png atualizada com ambas as classes.",
       "details": "Expandir br_rust_miner_det para 450 imagens em 480px (YOLOv8n vs. YOLO11n) e gerar curvas Precision-Recall e F1 por limiar de confiança nos 3 datasets de detecção (fig15_curvas_pr_deteccao.png)."
     },
     {
       "id": 9,
       "title": "Produção Edge/Mobile: Exportação ONNX + Benchmark de Tamanho, Latência e FPS (PyTorch vs. ONNX) para os 3 pilares",
-      "status": "pending",
+      "status": "done",
+      "completed_at": "2026-12-11T17:15:06-03:00",
+      "duration_min": 1.8,
+      "summary": "8 checkpoints reais dos 3 pilares exportados para ONNX (opset 17) e validados com onnx.checker (100% OK, cosine_sim=1,000000, concordância 100%, max_abs_diff <= 4,65e-05 em cls/seg e <= 3,91e-03 em YOLO): MobileNetV3-Small (6,40 -> 0,68 ms, 9,41×, 1.470,6 FPS Edge / 1.260,5 FPS 1T, 6,1 MB), EfficientNet-B0 (20,08 -> 4,66 ms, 4,31×, 214,6 / 98,0 FPS, 16,1 MB), ResNet18 (17,51 -> 8,63 ms, 2,03×, 115,8 / 33,4 FPS, 44,7 MB), YOLOv8n-480 (36,16 -> 18,27 ms, 1,98×, 54,7 / 21,3 FPS, 12,2 MB), YOLO11n-480 (37,52 -> 16,15 ms, 2,32×, 61,9 / 22,8 FPS, 10,5 MB), U-Net-224 (36,49 -> 16,83 ms, 2,17×, 59,4 / 18,5 FPS, 26,5 MB), DeepLabV3+-224 (36,77 -> 18,42 ms, 2,00×, 54,3 / 16,5 FPS, 49,3 MB) e U-Net++-288 (54,30 -> 20,66 ms, 2,63×, 48,4 / 15,7 FPS, 17,1 MB). Speedup médio ONNX: 3,36× Edge MT / 2,35× Mobile 1-Core (todos os 8 modelos >= 15 FPS em 1-core!). Quantização dinâmica INT8 (QUInt8) reduziu 73,4% em disco (preservando fidelidade em convs padrão ResNet18/DeepLabV3+/U-Net/YOLO, mas degradando redes depthwise/Swish sem PTQ estático). Bundle mobile offline 3 pilares (EffNet+YOLOv8n+U-Net++): 45,4 MB FP32. Nova fig16_producao_onnx_edge.png, results/onnx_edge_benchmark.json e seção/slide de arquitetura mobile.",
       "details": "Implementar src/export_onnx_bench.py exportando MobileNetV3, ResNet18, YOLOv8n, YOLO11n e U-Net para ONNX, medindo tamanho em MB, FPS e latência comparativa (fig16_producao_onnx_edge.png), com seção de arquitetura mobile no artigo e slides."
     },
     {
