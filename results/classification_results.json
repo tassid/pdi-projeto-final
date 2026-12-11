@@ -1,0 +1,2503 @@
+{
+  "datasets": {
+    "rust_multispec": {
+      "hf_id": "Project-AgML/coffee_rust_multispec_classification",
+      "short_title": "Ferrugem Multiespectral",
+      "stage": "Folha / Multiespectral",
+      "total_hf": 1120,
+      "n_train": 784,
+      "n_val": 168,
+      "n_test": 168,
+      "class_names": [
+        "NoRust",
+        "Rust"
+      ],
+      "class_distribution_test": {
+        "NoRust": 41,
+        "Rust": 127
+      },
+      "pdi_feature_dim": 118,
+      "models": {
+        "PdI_RandomForest": {
+          "accuracy": 0.875,
+          "f1_macro": 0.7897,
+          "f1_weighted": 0.8583,
+          "precision_macro": 0.9291,
+          "recall_macro": 0.7439,
+          "per_class_f1": {
+            "NoRust": 0.6557,
+            "Rust": 0.9236
+          },
+          "confusion_matrix": [
+            [
+              20,
+              21
+            ],
+            [
+              0,
+              127
+            ]
+          ],
+          "train_time_s": 5.81,
+          "infer_ms_per_img": 5.16
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.8274,
+          "f1_macro": 0.7716,
+          "f1_weighted": 0.8294,
+          "precision_macro": 0.7658,
+          "recall_macro": 0.7785,
+          "per_class_f1": {
+            "NoRust": 0.6588,
+            "Rust": 0.8845
+          },
+          "confusion_matrix": [
+            [
+              28,
+              13
+            ],
+            [
+              16,
+              111
+            ]
+          ],
+          "train_time_s": 5.59,
+          "infer_ms_per_img": 5.01
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.7798,
+          "f1_macro": 0.7172,
+          "f1_weighted": 0.7853,
+          "precision_macro": 0.7083,
+          "recall_macro": 0.7305,
+          "per_class_f1": {
+            "NoRust": 0.5843,
+            "Rust": 0.8502
+          },
+          "confusion_matrix": [
+            [
+              26,
+              15
+            ],
+            [
+              22,
+              105
+            ]
+          ],
+          "train_time_s": 39.37,
+          "infer_ms_per_img": 3.67,
+          "best_val_f1": 0.7229,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.575,
+              "val_acc": 0.4762,
+              "val_f1": 0.4687
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.4851,
+              "val_acc": 0.756,
+              "val_f1": 0.6665
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.4335,
+              "val_acc": 0.8274,
+              "val_f1": 0.7019
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.4274,
+              "val_acc": 0.756,
+              "val_f1": 0.7064
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.3932,
+              "val_acc": 0.4881,
+              "val_f1": 0.488
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.3521,
+              "val_acc": 0.7738,
+              "val_f1": 0.7229
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.3552,
+              "val_acc": 0.7202,
+              "val_f1": 0.6867
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.3305,
+              "val_acc": 0.75,
+              "val_f1": 0.7044
+            }
+          ]
+        },
+        "ResNet18": {
+          "accuracy": 0.8214,
+          "f1_macro": 0.7784,
+          "f1_weighted": 0.8284,
+          "precision_macro": 0.7628,
+          "recall_macro": 0.8076,
+          "per_class_f1": {
+            "NoRust": 0.6809,
+            "Rust": 0.876
+          },
+          "confusion_matrix": [
+            [
+              32,
+              9
+            ],
+            [
+              21,
+              106
+            ]
+          ],
+          "train_time_s": 107.86,
+          "infer_ms_per_img": 10.18,
+          "best_val_f1": 0.7812,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.6148,
+              "val_acc": 0.8155,
+              "val_f1": 0.6813
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.4304,
+              "val_acc": 0.7083,
+              "val_f1": 0.6899
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.3754,
+              "val_acc": 0.8452,
+              "val_f1": 0.7789
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.3048,
+              "val_acc": 0.8214,
+              "val_f1": 0.758
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.2989,
+              "val_acc": 0.8214,
+              "val_f1": 0.7812
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.2576,
+              "val_acc": 0.7857,
+              "val_f1": 0.7407
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.2843,
+              "val_acc": 0.7976,
+              "val_f1": 0.7521
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.2668,
+              "val_acc": 0.8036,
+              "val_f1": 0.7579
+            }
+          ]
+        }
+      },
+      "elapsed_total_s": 222.0
+    },
+    "bean_roast": {
+      "hf_id": "InriaXagriscienceFM/robusta_coffee_coffee_bean_resized_classification",
+      "short_title": "Torra de Grãos (Robusta)",
+      "stage": "Grão Torrado",
+      "total_hf": 1600,
+      "n_train": 984,
+      "n_val": 216,
+      "n_test": 400,
+      "class_names": [
+        "Dark",
+        "Green",
+        "Light",
+        "Medium"
+      ],
+      "class_distribution_test": {
+        "Dark": 100,
+        "Green": 100,
+        "Light": 100,
+        "Medium": 100
+      },
+      "pdi_feature_dim": 118,
+      "models": {
+        "PdI_RandomForest": {
+          "accuracy": 1.0,
+          "f1_macro": 1.0,
+          "f1_weighted": 1.0,
+          "precision_macro": 1.0,
+          "recall_macro": 1.0,
+          "per_class_f1": {
+            "Dark": 1.0,
+            "Green": 1.0,
+            "Light": 1.0,
+            "Medium": 1.0
+          },
+          "confusion_matrix": [
+            [
+              100,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              100,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              100,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              100
+            ]
+          ],
+          "train_time_s": 8.76,
+          "infer_ms_per_img": 5.41
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 1.0,
+          "f1_macro": 1.0,
+          "f1_weighted": 1.0,
+          "precision_macro": 1.0,
+          "recall_macro": 1.0,
+          "per_class_f1": {
+            "Dark": 1.0,
+            "Green": 1.0,
+            "Light": 1.0,
+            "Medium": 1.0
+          },
+          "confusion_matrix": [
+            [
+              100,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              100,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              100,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              100
+            ]
+          ],
+          "train_time_s": 8.52,
+          "infer_ms_per_img": 5.34
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.995,
+          "f1_macro": 0.995,
+          "f1_weighted": 0.995,
+          "precision_macro": 0.9951,
+          "recall_macro": 0.995,
+          "per_class_f1": {
+            "Dark": 0.9901,
+            "Green": 1.0,
+            "Light": 1.0,
+            "Medium": 0.9899
+          },
+          "confusion_matrix": [
+            [
+              100,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              100,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              100,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              98
+            ]
+          ],
+          "train_time_s": 36.81,
+          "infer_ms_per_img": 1.6,
+          "best_val_f1": 0.9768,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.5984,
+              "val_acc": 0.6481,
+              "val_f1": 0.5556
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.2994,
+              "val_acc": 0.6574,
+              "val_f1": 0.6225
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.2268,
+              "val_acc": 0.7778,
+              "val_f1": 0.7818
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.1728,
+              "val_acc": 0.8565,
+              "val_f1": 0.8583
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.174,
+              "val_acc": 0.9444,
+              "val_f1": 0.944
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.1154,
+              "val_acc": 0.9491,
+              "val_f1": 0.9496
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.0853,
+              "val_acc": 0.9722,
+              "val_f1": 0.9722
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.0932,
+              "val_acc": 0.9722,
+              "val_f1": 0.9723
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.0592,
+              "val_acc": 0.9769,
+              "val_f1": 0.9768
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.0785,
+              "val_acc": 0.9722,
+              "val_f1": 0.9723
+            }
+          ]
+        },
+        "ResNet18": {
+          "accuracy": 0.9975,
+          "f1_macro": 0.9975,
+          "f1_weighted": 0.9975,
+          "precision_macro": 0.9975,
+          "recall_macro": 0.9975,
+          "per_class_f1": {
+            "Dark": 0.995,
+            "Green": 1.0,
+            "Light": 1.0,
+            "Medium": 0.995
+          },
+          "confusion_matrix": [
+            [
+              100,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              100,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              100,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              99
+            ]
+          ],
+          "train_time_s": 69.51,
+          "infer_ms_per_img": 6.18,
+          "best_val_f1": 0.9907,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.3102,
+              "val_acc": 0.963,
+              "val_f1": 0.963
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.1003,
+              "val_acc": 0.8843,
+              "val_f1": 0.8787
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.0662,
+              "val_acc": 0.9815,
+              "val_f1": 0.9815
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.0542,
+              "val_acc": 0.9861,
+              "val_f1": 0.9861
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.0638,
+              "val_acc": 0.9815,
+              "val_f1": 0.9815
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.0364,
+              "val_acc": 0.9907,
+              "val_f1": 0.9907
+            }
+          ]
+        }
+      },
+      "elapsed_total_s": 130.9
+    },
+    "bean_quality": {
+      "hf_id": "Project-AgML/coffee_bean_quality_classification",
+      "short_title": "Qualidade/Peneira Grão",
+      "stage": "Grão Cru / Qualidade",
+      "total_hf": 464,
+      "n_train": 324,
+      "n_val": 70,
+      "n_test": 70,
+      "class_names": [
+        "A",
+        "AA",
+        "AAA",
+        "AB",
+        "Bits",
+        "Bulk",
+        "C",
+        "PB-I",
+        "PB-II"
+      ],
+      "class_distribution_test": {
+        "Bulk": 8,
+        "Bits": 8,
+        "C": 7,
+        "PB-II": 7,
+        "AA": 9,
+        "AB": 8,
+        "AAA": 8,
+        "A": 7,
+        "PB-I": 8
+      },
+      "pdi_feature_dim": 118,
+      "models": {
+        "PdI_RandomForest": {
+          "accuracy": 0.9571,
+          "f1_macro": 0.9569,
+          "f1_weighted": 0.957,
+          "precision_macro": 0.9607,
+          "recall_macro": 0.9563,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 0.9474,
+            "AAA": 1.0,
+            "AB": 0.9333,
+            "Bits": 1.0,
+            "Bulk": 0.9333,
+            "C": 1.0,
+            "PB-I": 0.9412,
+            "PB-II": 0.8571
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "train_time_s": 2.57,
+          "infer_ms_per_img": 5.66
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.9714,
+          "f1_macro": 0.9702,
+          "f1_weighted": 0.9714,
+          "precision_macro": 0.9702,
+          "recall_macro": 0.9702,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 1.0,
+            "AAA": 1.0,
+            "AB": 0.875,
+            "Bits": 1.0,
+            "Bulk": 1.0,
+            "C": 1.0,
+            "PB-I": 1.0,
+            "PB-II": 0.8571
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "train_time_s": 2.37,
+          "infer_ms_per_img": 5.12
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.7429,
+          "f1_macro": 0.738,
+          "f1_weighted": 0.7392,
+          "precision_macro": 0.7778,
+          "recall_macro": 0.7451,
+          "per_class_f1": {
+            "A": 0.9333,
+            "AA": 0.875,
+            "AAA": 0.7143,
+            "AB": 0.7273,
+            "Bits": 0.9333,
+            "Bulk": 0.625,
+            "C": 0.6667,
+            "PB-I": 0.5,
+            "PB-II": 0.6667
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              7,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              5,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              3,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              1,
+              0,
+              4
+            ]
+          ],
+          "train_time_s": 16.47,
+          "infer_ms_per_img": 1.65,
+          "best_val_f1": 0.7125,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 1.9711,
+              "val_acc": 0.1429,
+              "val_f1": 0.0544
+            },
+            {
+              "epoch": 2,
+              "train_loss": 1.4944,
+              "val_acc": 0.3,
+              "val_f1": 0.2052
+            },
+            {
+              "epoch": 3,
+              "train_loss": 1.2507,
+              "val_acc": 0.4143,
+              "val_f1": 0.3413
+            },
+            {
+              "epoch": 4,
+              "train_loss": 1.1445,
+              "val_acc": 0.2714,
+              "val_f1": 0.2148
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.8914,
+              "val_acc": 0.3571,
+              "val_f1": 0.2804
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.8366,
+              "val_acc": 0.5286,
+              "val_f1": 0.5215
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.8114,
+              "val_acc": 0.6714,
+              "val_f1": 0.6536
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.7274,
+              "val_acc": 0.6714,
+              "val_f1": 0.6462
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.7001,
+              "val_acc": 0.6857,
+              "val_f1": 0.6752
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.6468,
+              "val_acc": 0.7286,
+              "val_f1": 0.7125
+            }
+          ]
+        },
+        "ResNet18": {
+          "accuracy": 0.8429,
+          "f1_macro": 0.834,
+          "f1_weighted": 0.8353,
+          "precision_macro": 0.8682,
+          "recall_macro": 0.8413,
+          "per_class_f1": {
+            "A": 1.0,
+            "AA": 0.9474,
+            "AAA": 0.9333,
+            "AB": 0.8235,
+            "Bits": 1.0,
+            "Bulk": 0.5455,
+            "C": 0.7692,
+            "PB-I": 0.7368,
+            "PB-II": 0.75
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              7,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              1,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "train_time_s": 28.88,
+          "infer_ms_per_img": 5.69,
+          "best_val_f1": 0.8807,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 1.9683,
+              "val_acc": 0.4571,
+              "val_f1": 0.3771
+            },
+            {
+              "epoch": 2,
+              "train_loss": 1.3113,
+              "val_acc": 0.6571,
+              "val_f1": 0.6128
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.9113,
+              "val_acc": 0.7714,
+              "val_f1": 0.7515
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.711,
+              "val_acc": 0.8429,
+              "val_f1": 0.8445
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.6404,
+              "val_acc": 0.8429,
+              "val_f1": 0.8425
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.5603,
+              "val_acc": 0.8857,
+              "val_f1": 0.8807
+            }
+          ]
+        }
+      },
+      "elapsed_total_s": 99.4
+    },
+    "rocole_leaf": {
+      "hf_id": "InriaXagriscienceFM/rocole_robusta_coffee_leaf_kaggle_classification",
+      "short_title": "RoCoLe (Folha Robusta)",
+      "stage": "Folha / Fitossanidade",
+      "total_hf": 1560,
+      "n_train": 630,
+      "n_val": 135,
+      "n_test": 135,
+      "class_names": [
+        "healthy",
+        "red_spider_mite",
+        "rust"
+      ],
+      "class_distribution_test": {
+        "rust": 52,
+        "healthy": 69,
+        "red_spider_mite": 14
+      },
+      "pdi_feature_dim": 118,
+      "models": {
+        "PdI_RandomForest": {
+          "accuracy": 0.6444,
+          "f1_macro": 0.5158,
+          "f1_weighted": 0.622,
+          "precision_macro": 0.6458,
+          "recall_macro": 0.504,
+          "per_class_f1": {
+            "healthy": 0.732,
+            "red_spider_mite": 0.2353,
+            "rust": 0.58
+          },
+          "confusion_matrix": [
+            [
+              56,
+              0,
+              13
+            ],
+            [
+              6,
+              2,
+              6
+            ],
+            [
+              22,
+              1,
+              29
+            ]
+          ],
+          "train_time_s": 5.25,
+          "infer_ms_per_img": 5.78
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.6444,
+          "f1_macro": 0.5885,
+          "f1_weighted": 0.6483,
+          "precision_macro": 0.5797,
+          "recall_macro": 0.6021,
+          "per_class_f1": {
+            "healthy": 0.7259,
+            "red_spider_mite": 0.4375,
+            "rust": 0.6019
+          },
+          "confusion_matrix": [
+            [
+              49,
+              5,
+              15
+            ],
+            [
+              2,
+              7,
+              5
+            ],
+            [
+              15,
+              6,
+              31
+            ]
+          ],
+          "train_time_s": 5.04,
+          "infer_ms_per_img": 5.61
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.6667,
+          "f1_macro": 0.6131,
+          "f1_weighted": 0.668,
+          "precision_macro": 0.6029,
+          "recall_macro": 0.6324,
+          "per_class_f1": {
+            "healthy": 0.7626,
+            "red_spider_mite": 0.4848,
+            "rust": 0.5918
+          },
+          "confusion_matrix": [
+            [
+              53,
+              3,
+              13
+            ],
+            [
+              2,
+              8,
+              4
+            ],
+            [
+              15,
+              8,
+              29
+            ]
+          ],
+          "train_time_s": 22.93,
+          "infer_ms_per_img": 1.36,
+          "best_val_f1": 0.6396,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 1.2569,
+              "val_acc": 0.6148,
+              "val_f1": 0.3904
+            },
+            {
+              "epoch": 2,
+              "train_loss": 1.0231,
+              "val_acc": 0.6,
+              "val_f1": 0.4643
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.7933,
+              "val_acc": 0.6963,
+              "val_f1": 0.5394
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.7733,
+              "val_acc": 0.6593,
+              "val_f1": 0.4709
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.6597,
+              "val_acc": 0.6667,
+              "val_f1": 0.5542
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.646,
+              "val_acc": 0.7111,
+              "val_f1": 0.6265
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.534,
+              "val_acc": 0.6889,
+              "val_f1": 0.6134
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.5412,
+              "val_acc": 0.6815,
+              "val_f1": 0.6036
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.4486,
+              "val_acc": 0.7185,
+              "val_f1": 0.6396
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.4577,
+              "val_acc": 0.7037,
+              "val_f1": 0.6239
+            }
+          ]
+        },
+        "ResNet18": {
+          "accuracy": 0.7704,
+          "f1_macro": 0.6902,
+          "f1_weighted": 0.7691,
+          "precision_macro": 0.6912,
+          "recall_macro": 0.6921,
+          "per_class_f1": {
+            "healthy": 0.8531,
+            "red_spider_mite": 0.4828,
+            "rust": 0.7347
+          },
+          "confusion_matrix": [
+            [
+              61,
+              3,
+              5
+            ],
+            [
+              2,
+              7,
+              5
+            ],
+            [
+              11,
+              5,
+              36
+            ]
+          ],
+          "train_time_s": 41.37,
+          "infer_ms_per_img": 5.47,
+          "best_val_f1": 0.6267,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 1.3209,
+              "val_acc": 0.5333,
+              "val_f1": 0.4589
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.9192,
+              "val_acc": 0.5333,
+              "val_f1": 0.478
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.6913,
+              "val_acc": 0.6148,
+              "val_f1": 0.5115
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.5882,
+              "val_acc": 0.6667,
+              "val_f1": 0.5567
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.444,
+              "val_acc": 0.7037,
+              "val_f1": 0.5911
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.3758,
+              "val_acc": 0.7333,
+              "val_f1": 0.6267
+            }
+          ]
+        }
+      },
+      "elapsed_total_s": 106.9
+    },
+    "cherry_ripening": {
+      "hf_id": "InriaXagriscienceFM/arabica_coffee_cherry_coffee_bean_ripening_vid_classificatio",
+      "short_title": "Maturação de Cerejas",
+      "stage": "Fruto / Maturação",
+      "total_hf": 3795,
+      "n_train": 630,
+      "n_val": 135,
+      "n_test": 135,
+      "class_names": [
+        "Maduros",
+        "Pintones",
+        "Secos",
+        "Sobremaduros",
+        "Verdes"
+      ],
+      "class_distribution_test": {
+        "Pintones": 25,
+        "Sobremaduros": 20,
+        "Maduros": 40,
+        "Verdes": 20,
+        "Secos": 30
+      },
+      "pdi_feature_dim": 118,
+      "models": {
+        "PdI_RandomForest": {
+          "accuracy": 0.9556,
+          "f1_macro": 0.9567,
+          "f1_weighted": 0.9556,
+          "precision_macro": 0.9673,
+          "recall_macro": 0.9493,
+          "per_class_f1": {
+            "Maduros": 0.9412,
+            "Pintones": 0.9362,
+            "Secos": 0.9831,
+            "Sobremaduros": 0.9231,
+            "Verdes": 1.0
+          },
+          "confusion_matrix": [
+            [
+              40,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              22,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              29,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              20
+            ]
+          ],
+          "train_time_s": 4.31,
+          "infer_ms_per_img": 4.83
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.9481,
+          "f1_macro": 0.9492,
+          "f1_weighted": 0.9486,
+          "precision_macro": 0.9541,
+          "recall_macro": 0.9477,
+          "per_class_f1": {
+            "Maduros": 0.9398,
+            "Pintones": 0.9362,
+            "Secos": 0.9655,
+            "Sobremaduros": 0.9048,
+            "Verdes": 1.0
+          },
+          "confusion_matrix": [
+            [
+              39,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              22,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              28,
+              2,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              19,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              20
+            ]
+          ],
+          "train_time_s": 4.09,
+          "infer_ms_per_img": 4.56
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.9333,
+          "f1_macro": 0.9312,
+          "f1_weighted": 0.9321,
+          "precision_macro": 0.9466,
+          "recall_macro": 0.9233,
+          "per_class_f1": {
+            "Maduros": 0.9302,
+            "Pintones": 0.8889,
+            "Secos": 0.9667,
+            "Sobremaduros": 0.8947,
+            "Verdes": 0.9756
+          },
+          "confusion_matrix": [
+            [
+              40,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              20,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              29,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              17,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              20
+            ]
+          ],
+          "train_time_s": 21.39,
+          "infer_ms_per_img": 1.53,
+          "best_val_f1": 0.948,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.6963,
+              "val_acc": 0.6815,
+              "val_f1": 0.6574
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.4275,
+              "val_acc": 0.7481,
+              "val_f1": 0.7372
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.2891,
+              "val_acc": 0.8444,
+              "val_f1": 0.8399
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.2784,
+              "val_acc": 0.8,
+              "val_f1": 0.7872
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.1735,
+              "val_acc": 0.9259,
+              "val_f1": 0.9194
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.1304,
+              "val_acc": 0.9333,
+              "val_f1": 0.9296
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.13,
+              "val_acc": 0.9481,
+              "val_f1": 0.9441
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.1228,
+              "val_acc": 0.9481,
+              "val_f1": 0.945
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.0965,
+              "val_acc": 0.9333,
+              "val_f1": 0.9305
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.0911,
+              "val_acc": 0.9481,
+              "val_f1": 0.948
+            }
+          ]
+        },
+        "ResNet18": {
+          "accuracy": 0.9407,
+          "f1_macro": 0.9369,
+          "f1_weighted": 0.9405,
+          "precision_macro": 0.9408,
+          "recall_macro": 0.936,
+          "per_class_f1": {
+            "Maduros": 0.9639,
+            "Pintones": 0.9362,
+            "Secos": 0.931,
+            "Sobremaduros": 0.878,
+            "Verdes": 0.9756
+          },
+          "confusion_matrix": [
+            [
+              40,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              22,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              27,
+              3,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              20
+            ]
+          ],
+          "train_time_s": 40.54,
+          "infer_ms_per_img": 5.29,
+          "best_val_f1": 0.9465,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.5333,
+              "val_acc": 0.9481,
+              "val_f1": 0.9465
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.2448,
+              "val_acc": 0.9185,
+              "val_f1": 0.908
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.1709,
+              "val_acc": 0.9185,
+              "val_f1": 0.9214
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.1408,
+              "val_acc": 0.9185,
+              "val_f1": 0.9157
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.1255,
+              "val_acc": 0.9111,
+              "val_f1": 0.9043
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.0809,
+              "val_acc": 0.9111,
+              "val_f1": 0.907
+            }
+          ]
+        }
+      },
+      "elapsed_total_s": 83.3
+    },
+    "coffee_leaf_multi": {
+      "hf_id": "brainer-fp66/coffee-leaf-diseases",
+      "short_title": "Doenças Foliares (5 cls)",
+      "stage": "Folha / Fitossanidade",
+      "total_hf": 2164,
+      "n_train": 700,
+      "n_val": 200,
+      "n_test": 220,
+      "class_names": [
+        "Healthy",
+        "Miner",
+        "Phoma",
+        "Red Spider Mite",
+        "Rust"
+      ],
+      "class_distribution_test": {
+        "Red Spider Mite": 17,
+        "Phoma": 49,
+        "Miner": 49,
+        "Healthy": 53,
+        "Rust": 52
+      },
+      "pdi_feature_dim": 118,
+      "models": {
+        "PdI_RandomForest": {
+          "accuracy": 0.8364,
+          "f1_macro": 0.7671,
+          "f1_weighted": 0.8325,
+          "precision_macro": 0.7714,
+          "recall_macro": 0.7662,
+          "per_class_f1": {
+            "Healthy": 0.8246,
+            "Miner": 0.9485,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.3226,
+            "Rust": 0.74
+          },
+          "confusion_matrix": [
+            [
+              47,
+              0,
+              0,
+              4,
+              2
+            ],
+            [
+              0,
+              46,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              5,
+              6
+            ],
+            [
+              8,
+              2,
+              0,
+              5,
+              37
+            ]
+          ],
+          "train_time_s": 5.95,
+          "infer_ms_per_img": 5.27
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.8364,
+          "f1_macro": 0.7954,
+          "f1_weighted": 0.838,
+          "precision_macro": 0.795,
+          "recall_macro": 0.7976,
+          "per_class_f1": {
+            "Healthy": 0.8182,
+            "Miner": 0.9263,
+            "Phoma": 1.0,
+            "Red Spider Mite": 0.5,
+            "Rust": 0.7327
+          },
+          "confusion_matrix": [
+            [
+              45,
+              0,
+              0,
+              4,
+              4
+            ],
+            [
+              1,
+              44,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              9,
+              4
+            ],
+            [
+              7,
+              2,
+              0,
+              6,
+              37
+            ]
+          ],
+          "train_time_s": 5.73,
+          "infer_ms_per_img": 5.14
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.8273,
+          "f1_macro": 0.7954,
+          "f1_weighted": 0.8274,
+          "precision_macro": 0.7926,
+          "recall_macro": 0.8133,
+          "per_class_f1": {
+            "Healthy": 0.8468,
+            "Miner": 0.898,
+            "Phoma": 0.9796,
+            "Red Spider Mite": 0.5714,
+            "Rust": 0.6813
+          },
+          "confusion_matrix": [
+            [
+              47,
+              0,
+              0,
+              5,
+              1
+            ],
+            [
+              0,
+              44,
+              1,
+              0,
+              4
+            ],
+            [
+              1,
+              0,
+              48,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              12,
+              3
+            ],
+            [
+              8,
+              5,
+              0,
+              8,
+              31
+            ]
+          ],
+          "train_time_s": 25.79,
+          "infer_ms_per_img": 1.49,
+          "best_val_f1": 0.7822,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.9996,
+              "val_acc": 0.485,
+              "val_f1": 0.4156
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.6399,
+              "val_acc": 0.655,
+              "val_f1": 0.5765
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.5204,
+              "val_acc": 0.695,
+              "val_f1": 0.6183
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.5005,
+              "val_acc": 0.795,
+              "val_f1": 0.7258
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.382,
+              "val_acc": 0.775,
+              "val_f1": 0.727
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.2986,
+              "val_acc": 0.805,
+              "val_f1": 0.7621
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.293,
+              "val_acc": 0.82,
+              "val_f1": 0.7822
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.3127,
+              "val_acc": 0.83,
+              "val_f1": 0.7727
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.2187,
+              "val_acc": 0.83,
+              "val_f1": 0.7781
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.2276,
+              "val_acc": 0.83,
+              "val_f1": 0.7781
+            }
+          ]
+        },
+        "ResNet18": {
+          "accuracy": 0.8091,
+          "f1_macro": 0.7757,
+          "f1_weighted": 0.8214,
+          "precision_macro": 0.785,
+          "recall_macro": 0.7979,
+          "per_class_f1": {
+            "Healthy": 0.8269,
+            "Miner": 0.9184,
+            "Phoma": 0.9684,
+            "Red Spider Mite": 0.4615,
+            "Rust": 0.7033
+          },
+          "confusion_matrix": [
+            [
+              43,
+              0,
+              0,
+              10,
+              0
+            ],
+            [
+              0,
+              45,
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              2,
+              46,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              12,
+              3
+            ],
+            [
+              5,
+              2,
+              0,
+              13,
+              32
+            ]
+          ],
+          "train_time_s": 50.54,
+          "infer_ms_per_img": 5.64,
+          "best_val_f1": 0.8204,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.8895,
+              "val_acc": 0.705,
+              "val_f1": 0.6876
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.5215,
+              "val_acc": 0.76,
+              "val_f1": 0.7394
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.3942,
+              "val_acc": 0.715,
+              "val_f1": 0.6941
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.321,
+              "val_acc": 0.82,
+              "val_f1": 0.7924
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.2715,
+              "val_acc": 0.845,
+              "val_f1": 0.8204
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.2023,
+              "val_acc": 0.84,
+              "val_f1": 0.8003
+            }
+          ]
+        }
+      },
+      "elapsed_total_s": 185.6
+    },
+    "jmuben_leaf": {
+      "hf_id": "InriaXagriscienceFM/arabica_coffee_jmuben_coffee_kaggle_classification",
+      "short_title": "JMuBEN (Folha Arábica)",
+      "stage": "Folha / Fitossanidade",
+      "total_hf": 58549,
+      "n_train": 630,
+      "n_val": 135,
+      "n_test": 135,
+      "class_names": [
+        "Cerscospora",
+        "Healthy",
+        "Leaf rust",
+        "Miner",
+        "Phoma"
+      ],
+      "class_distribution_test": {
+        "Miner": 39,
+        "Healthy": 44,
+        "Phoma": 15,
+        "Leaf rust": 20,
+        "Cerscospora": 17
+      },
+      "pdi_feature_dim": 118,
+      "models": {
+        "PdI_RandomForest": {
+          "accuracy": 0.9926,
+          "f1_macro": 0.9882,
+          "f1_weighted": 0.9926,
+          "precision_macro": 0.9905,
+          "recall_macro": 0.9867,
+          "per_class_f1": {
+            "Cerscospora": 1.0,
+            "Healthy": 1.0,
+            "Leaf rust": 0.9756,
+            "Miner": 1.0,
+            "Phoma": 0.9655
+          },
+          "confusion_matrix": [
+            [
+              17,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              44,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              20,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              39,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              14
+            ]
+          ],
+          "train_time_s": 4.79,
+          "infer_ms_per_img": 5.36
+        },
+        "PdI_SVM_RBF": {
+          "accuracy": 0.9852,
+          "f1_macro": 0.9792,
+          "f1_weighted": 0.9852,
+          "precision_macro": 0.9771,
+          "recall_macro": 0.9815,
+          "per_class_f1": {
+            "Cerscospora": 1.0,
+            "Healthy": 1.0,
+            "Leaf rust": 0.9756,
+            "Miner": 0.987,
+            "Phoma": 0.9333
+          },
+          "confusion_matrix": [
+            [
+              17,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              44,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              20,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              38,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              14
+            ]
+          ],
+          "train_time_s": 4.56,
+          "infer_ms_per_img": 5.08
+        },
+        "MobileNetV3_Small": {
+          "accuracy": 0.9704,
+          "f1_macro": 0.9656,
+          "f1_weighted": 0.9704,
+          "precision_macro": 0.9653,
+          "recall_macro": 0.9664,
+          "per_class_f1": {
+            "Cerscospora": 0.9714,
+            "Healthy": 1.0,
+            "Leaf rust": 0.9744,
+            "Miner": 0.9487,
+            "Phoma": 0.9333
+          },
+          "confusion_matrix": [
+            [
+              17,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              44,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              19,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              37,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              14
+            ]
+          ],
+          "train_time_s": 20.98,
+          "infer_ms_per_img": 1.26,
+          "best_val_f1": 0.9442,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.6215,
+              "val_acc": 0.7481,
+              "val_f1": 0.7181
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.262,
+              "val_acc": 0.8963,
+              "val_f1": 0.8694
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.1775,
+              "val_acc": 0.9111,
+              "val_f1": 0.8824
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.1982,
+              "val_acc": 0.9111,
+              "val_f1": 0.8819
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.1245,
+              "val_acc": 0.9407,
+              "val_f1": 0.9234
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.0464,
+              "val_acc": 0.9556,
+              "val_f1": 0.9442
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.0743,
+              "val_acc": 0.9556,
+              "val_f1": 0.9442
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.0473,
+              "val_acc": 0.9556,
+              "val_f1": 0.9442
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.0299,
+              "val_acc": 0.9556,
+              "val_f1": 0.9442
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.0354,
+              "val_acc": 0.9556,
+              "val_f1": 0.9411
+            }
+          ]
+        },
+        "ResNet18": {
+          "accuracy": 0.9704,
+          "f1_macro": 0.9593,
+          "f1_weighted": 0.9704,
+          "precision_macro": 0.9588,
+          "recall_macro": 0.9615,
+          "per_class_f1": {
+            "Cerscospora": 0.9714,
+            "Healthy": 1.0,
+            "Leaf rust": 0.9474,
+            "Miner": 0.9744,
+            "Phoma": 0.9032
+          },
+          "confusion_matrix": [
+            [
+              17,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              44,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              18,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              38,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              14
+            ]
+          ],
+          "train_time_s": 43.08,
+          "infer_ms_per_img": 5.54,
+          "best_val_f1": 0.9727,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.404,
+              "val_acc": 0.963,
+              "val_f1": 0.9547
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.1422,
+              "val_acc": 0.9481,
+              "val_f1": 0.9375
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.1097,
+              "val_acc": 0.9556,
+              "val_f1": 0.9494
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.1272,
+              "val_acc": 0.963,
+              "val_f1": 0.9494
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.074,
+              "val_acc": 0.963,
+              "val_f1": 0.9531
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.0742,
+              "val_acc": 0.9778,
+              "val_f1": 0.9727
+            }
+          ]
+        }
+      },
+      "elapsed_total_s": 99.5
+    }
+  },
+  "ablations": {
+    "multispectral_rust": {
+      "Somente_RGB_PdI": {
+        "accuracy": 0.8274,
+        "f1_macro": 0.7716,
+        "f1_weighted": 0.8294,
+        "precision_macro": 0.7658,
+        "recall_macro": 0.7785,
+        "per_class_f1": {
+          "NoRust": 0.6588,
+          "Rust": 0.8845
+        },
+        "confusion_matrix": [
+          [
+            28,
+            13
+          ],
+          [
+            16,
+            111
+          ]
+        ],
+        "feature_dim": 118
+      },
+      "Somente_Multiespectral_5Bandas": {
+        "accuracy": 0.8452,
+        "f1_macro": 0.808,
+        "f1_weighted": 0.8513,
+        "precision_macro": 0.7903,
+        "recall_macro": 0.8398,
+        "per_class_f1": {
+          "NoRust": 0.7234,
+          "Rust": 0.8926
+        },
+        "confusion_matrix": [
+          [
+            34,
+            7
+          ],
+          [
+            19,
+            108
+          ]
+        ],
+        "feature_dim": 45
+      },
+      "Fusao_RGB_Mais_Multiespectral": {
+        "accuracy": 0.8512,
+        "f1_macro": 0.8031,
+        "f1_weighted": 0.8529,
+        "precision_macro": 0.7966,
+        "recall_macro": 0.8107,
+        "per_class_f1": {
+          "NoRust": 0.7059,
+          "Rust": 0.9004
+        },
+        "confusion_matrix": [
+          [
+            30,
+            11
+          ],
+          [
+            14,
+            113
+          ]
+        ],
+        "feature_dim": 163
+      }
+    },
+    "clahe_preprocessing": {
+      "bean_roast_pdi_svm": {
+        "label": "Torra de Grãos (Robusta)\n(PdI-SVM)",
+        "raw_f1": 1.0,
+        "clahe_f1": 1.0,
+        "raw_acc": 1.0,
+        "clahe_acc": 1.0
+      },
+      "bean_roast_mobilenet": {
+        "label": "Torra de Grãos (Robusta)\n(MobileNetV3)",
+        "raw_f1": 0.995,
+        "clahe_f1": 0.985,
+        "raw_acc": 0.995,
+        "clahe_acc": 0.985
+      },
+      "coffee_leaf_multi_pdi_svm": {
+        "label": "Doenças Foliares (5 cls)\n(PdI-SVM)",
+        "raw_f1": 0.7954,
+        "clahe_f1": 0.7842,
+        "raw_acc": 0.8364,
+        "clahe_acc": 0.8182
+      },
+      "coffee_leaf_multi_mobilenet": {
+        "label": "Doenças Foliares (5 cls)\n(MobileNetV3)",
+        "raw_f1": 0.7954,
+        "clahe_f1": 0.7927,
+        "raw_acc": 0.8273,
+        "clahe_acc": 0.8227
+      }
+    }
+  }
+}

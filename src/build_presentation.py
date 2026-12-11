@@ -1,0 +1,549 @@
+"""Gera apresentação PowerPoint (.pptx) profissional em formato Widescreen 16:9 com dados e figuras reais."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
+
+import numpy as np
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Inches, Pt
+
+from config import DELIVERABLES_DIR, DET_EPOCHS, DET_IMG_SIZE, FIGURES_DIR, RESULTS_DIR
+
+# Paleta de cores inspirada no café e na agronomia
+C_ESPRESSO = RGBColor(59, 35, 20)
+C_ROAST = RGBColor(111, 78, 55)
+C_CARAMEL = RGBColor(182, 115, 50)
+C_CREAM = RGBColor(250, 246, 240)
+C_WHITE = RGBColor(255, 255, 255)
+C_LEAF = RGBColor(46, 125, 50)
+C_CHERRY = RGBColor(185, 28, 28)
+C_DARK = RGBColor(30, 41, 59)
+C_MUTED = RGBColor(100, 116, 139)
+C_BORDER = RGBColor(226, 217, 206)
+
+
+def _fmt_pct(v: float) -> str:
+    return f"{v * 100:.1f}%"
+
+
+def _set_slide_bg(slide, color: RGBColor) -> None:
+    bg = slide.background
+    fill = bg.fill
+    fill.solid()
+    fill.fore_color.rgb = color
+
+
+def _add_header(slide, title: str, subtitle: str = "", page_num: int = 0) -> None:
+    # Faixa superior fina
+    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.14))
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = C_ESPRESSO
+    bar.line.fill.background()
+
+    tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.26), Inches(11.6), Inches(0.65))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
+    p = tf.paragraphs[0]
+    r = p.add_run()
+    r.text = title
+    r.font.name = "Calibri"
+    r.font.size = Pt(24)
+    r.font.bold = True
+    r.font.color.rgb = C_ESPRESSO
+
+    if subtitle:
+        p2 = tf.add_paragraph()
+        r2 = p2.add_run()
+        r2.text = subtitle
+        r2.font.name = "Calibri"
+        r2.font.size = Pt(12)
+        r2.font.color.rgb = C_MUTED
+
+    # Rodapé discreto
+    ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.12), Inches(12.2), Inches(0.28))
+    ftf = ft.text_frame
+    ftf.margin_left = ftf.margin_top = ftf.margin_right = ftf.margin_bottom = 0
+    fp = ftf.paragraphs[0]
+    fr = fp.add_run()
+    fr.text = f"Processamento de Imagens (PdI) — Cadeia Produtiva do Café (Hugging Face Hub)   |   Slide {page_num}"
+    fr.font.name = "Calibri"
+    fr.font.size = Pt(9.5)
+    fr.font.color.rgb = C_MUTED
+    fp.alignment = PP_ALIGN.RIGHT
+
+
+def _add_card(
+    slide,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    title: str,
+    value: str,
+    desc: str = "",
+    accent: RGBColor = C_ROAST,
+    fill_color: RGBColor = C_WHITE,
+) -> None:
+    box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
+    box.fill.solid()
+    box.fill.fore_color.rgb = fill_color
+    box.line.color.rgb = C_BORDER
+    box.line.width = Pt(1.0)
+
+    # Barra lateral de acento
+    strip = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top + 0.08), Inches(0.09), Inches(height - 0.16))
+    strip.fill.solid()
+    strip.fill.fore_color.rgb = accent
+    strip.line.fill.background()
+
+    tb = slide.shapes.add_textbox(Inches(left + 0.2), Inches(top + 0.10), Inches(width - 0.3), Inches(height - 0.18))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
+
+    p0 = tf.paragraphs[0]
+    r0 = p0.add_run()
+    r0.text = title.upper()
+    r0.font.name = "Calibri"
+    r0.font.size = Pt(10)
+    r0.font.bold = True
+    r0.font.color.rgb = C_MUTED
+
+    p1 = tf.add_paragraph()
+    p1.space_before = Pt(3)
+    r1 = p1.add_run()
+    r1.text = value
+    r1.font.name = "Calibri"
+    r1.font.size = Pt(22)
+    r1.font.bold = True
+    r1.font.color.rgb = accent
+
+    if desc:
+        p2 = tf.add_paragraph()
+        p2.space_before = Pt(3)
+        r2 = p2.add_run()
+        r2.text = desc
+        r2.font.name = "Calibri"
+        r2.font.size = Pt(10.5)
+        r2.font.color.rgb = C_DARK
+
+
+def _add_bullets(slide, left: float, top: float, width: float, height: float, items: List[Tuple[str, str]], font_size: float = 12.5) -> None:
+    tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
+    for idx, (bold_part, normal_part) in enumerate(items):
+        p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
+        p.space_after = Pt(7)
+        rb = p.add_run()
+        rb.text = f"• {bold_part}: " if bold_part else "• "
+        rb.font.name = "Calibri"
+        rb.font.size = Pt(font_size)
+        rb.font.bold = True
+        rb.font.color.rgb = C_ESPRESSO
+
+        rn = p.add_run()
+        rn.text = normal_part
+        rn.font.name = "Calibri"
+        rn.font.size = Pt(font_size)
+        rn.font.color.rgb = C_DARK
+
+
+def _add_picture_fit(slide, img_path: Path, left: float, top: float, max_w: float, max_h: float) -> None:
+    if not img_path.exists():
+        return
+    from PIL import Image
+    with Image.open(img_path) as im:
+        iw, ih = im.size
+    ratio = min(max_w / iw, max_h / ih)
+    w = iw * ratio
+    h = ih * ratio
+    x = left + (max_w - w) / 2.0
+    y = top + (max_h - h) / 2.0
+    slide.shapes.add_picture(str(img_path), Inches(x), Inches(y), width=Inches(w), height=Inches(h))
+
+
+def _add_table(slide, left: float, top: float, width: float, height: float, headers: List[str], rows: List[List[str]], font_size: float = 10.0) -> None:
+    shape = slide.shapes.add_table(1 + len(rows), len(headers), Inches(left), Inches(top), Inches(width), Inches(height))
+    tbl = shape.table
+    for c_idx, h in enumerate(headers):
+        cell = tbl.cell(0, c_idx)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = C_ESPRESSO
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = cell.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.CENTER if c_idx > 0 else PP_ALIGN.LEFT
+        r = p.add_run()
+        r.text = h
+        r.font.name = "Calibri"
+        r.font.size = Pt(font_size)
+        r.font.bold = True
+        r.font.color.rgb = C_WHITE
+
+    for r_idx, row_vals in enumerate(rows):
+        bg = C_CREAM if r_idx % 2 == 1 else C_WHITE
+        is_last_summary = (r_idx == len(rows) - 1) and ("Média" in row_vals[0])
+        if is_last_summary:
+            bg = RGBColor(238, 229, 218)
+        for c_idx, val in enumerate(row_vals):
+            cell = tbl.cell(r_idx + 1, c_idx)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = bg
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER if c_idx > 0 else PP_ALIGN.LEFT
+            r = p.add_run()
+            r.text = str(val)
+            r.font.name = "Calibri"
+            r.font.size = Pt(font_size - 0.3)
+            r.font.bold = is_last_summary or (c_idx == 0)
+            r.font.color.rgb = C_ESPRESSO if is_last_summary else C_DARK
+
+
+def build_presentation() -> Path:
+    cat = json.loads((RESULTS_DIR / "catalog_datasets.json").read_text(encoding="utf-8"))
+    cls_res = json.loads((RESULTS_DIR / "classification_results.json").read_text(encoding="utf-8"))
+    det_res = json.loads((RESULTS_DIR / "detection_results.json").read_text(encoding="utf-8"))
+    seg_res = json.loads((RESULTS_DIR / "segmentation_results.json").read_text(encoding="utf-8"))
+
+    cls_ds = cls_res["datasets"]
+    det_ds = det_res["datasets"]
+    seg_ds = seg_res["datasets"]
+    n_exec = len(cls_ds) + len(det_ds) + len(seg_ds)
+
+    mean_cls = {
+        m: float(np.mean([d["models"][m]["f1_macro"] for d in cls_ds.values() if m in d["models"]]))
+        for m in ("PdI_RandomForest", "PdI_SVM_RBF", "MobileNetV3_Small", "ResNet18")
+    }
+    mean_v8 = float(np.mean([d["models"]["YOLOv8n"]["mAP50"] for d in det_ds.values()]))
+    mean_v11 = float(np.mean([d["models"]["YOLO11n"]["mAP50"] for d in det_ds.values()]))
+    ch_seg = seg_ds["cherry_maturity_seg"]["models"]
+    lf_seg = seg_ds["leaf_lesion_seg"]["models"]
+
+    prs = Presentation()
+    prs.slide_width = Inches(13.333)
+    prs.slide_height = Inches(7.5)
+    blank = prs.slide_layouts[6]
+
+    # =========================================================================
+    # SLIDE 1: CAPA
+    # =========================================================================
+    s1 = prs.slides.add_slide(blank)
+    _set_slide_bg(s1, C_ESPRESSO)
+
+    # Faixa decorativa lateral
+    accent_bar = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(0.35), Inches(7.5))
+    accent_bar.fill.solid()
+    accent_bar.fill.fore_color.rgb = C_CARAMEL
+    accent_bar.line.fill.background()
+
+    # Tag superior
+    tag = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.95), Inches(1.05), Inches(5.3), Inches(0.45))
+    tag.fill.solid()
+    tag.fill.fore_color.rgb = C_ROAST
+    tag.line.fill.background()
+    tp = tag.text_frame.paragraphs[0]
+    tp.alignment = PP_ALIGN.CENTER
+    tr = tp.add_run()
+    tr.text = "PROCESSAMENTO DE IMAGENS (PdI) • PROF. PEDRO"
+    tr.font.name = "Calibri"
+    tr.font.size = Pt(12)
+    tr.font.bold = True
+    tr.font.color.rgb = C_CREAM
+
+    tb = s1.shapes.add_textbox(Inches(0.95), Inches(1.85), Inches(11.4), Inches(2.5))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run()
+    r.text = "Visão Computacional e PdI na\nCadeia Produtiva do Café"
+    r.font.name = "Calibri"
+    r.font.size = Pt(42)
+    r.font.bold = True
+    r.font.color.rgb = C_WHITE
+
+    p2 = tf.add_paragraph()
+    p2.space_before = Pt(16)
+    r2 = p2.add_run()
+    r2.text = (
+        f"Benchmark multi-tarefa em Classificação, Detecção de Objetos e Segmentação Semântica\n"
+        f"utilizando {n_exec} datasets públicos do Hugging Face Hub (PdI Clássico vs. Deep Learning)"
+    )
+    r2.font.name = "Calibri"
+    r2.font.size = Pt(18)
+    r2.font.color.rgb = RGBColor(235, 224, 210)
+
+    # 3 cartões de resumo na capa
+    cover_cards = [
+        ("CLASSIFICAÇÃO", f"{len(cls_ds)} Datasets", "Folhas, cerejas, grão cru e torra", C_CARAMEL),
+        ("DETECÇÃO", f"{len(det_ds)} Datasets", "YOLOv8n vs. YOLO11n em lavoura", C_CHERRY),
+        ("SEGMENTAÇÃO", f"{len(seg_ds)} Datasets", "Maturação 6 cls + Severidade foliar", C_LEAF),
+    ]
+    for i, (ct, cv, cd, col) in enumerate(cover_cards):
+        _add_card(s1, 0.95 + i * 3.95, 5.15, 3.65, 1.45, ct, cv, cd, accent=col, fill_color=C_CREAM)
+
+    # =========================================================================
+    # SLIDE 2: CONTEXTO E OBJETIVOS
+    # =========================================================================
+    s2 = prs.slides.add_slide(blank)
+    _set_slide_bg(s2, C_CREAM)
+    _add_header(s2, "Contexto e Objetivos na Cafeicultura de Precisão", "Por que integrar PdI clássico e Deep Learning em toda a cadeia do café?", 2)
+
+    _add_card(s2, 0.55, 1.15, 3.9, 1.85, "1. Folha e Fitossanidade", "Diagnóstico Precoce", "Ferrugem, bicho-mineiro, phoma, cercosporiose, ácaro-vermelho e olho-de-galo.", C_LEAF)
+    _add_card(s2, 4.72, 1.15, 3.9, 1.85, "2. Fruto / Cereja na Lavoura", "Ponto de Colheita", "Detecção e segmentação dos 5 estágios (verde, cana, cereja, passa e seco).", C_CHERRY)
+    _add_card(s2, 8.88, 1.15, 3.9, 1.85, "3. Grão Cru e Torra", "Padronização Comercial", "Classificação por peneira/defeitos, espécie (Arábica vs. Robusta) e grau de torra.", C_ESPRESSO)
+
+    _add_bullets(s2, 0.65, 3.35, 12.0, 3.5, [
+        ("Cobertura máxima no Hugging Face", f"Levantamento sistemático de {cat['total_cataloged']} repositórios públicos de café, com execução ponta a ponta de {n_exec} datasets distintos."),
+        ("Três pilares da Visão Computacional", f"Classificação ({len(cls_ds)} datasets), Detecção de Objetos ({len(det_ds)} datasets) e Segmentação Semântica ({len(seg_ds)} datasets) no mesmo repositório."),
+        ("Comparativo científico justo", "PdI clássico (118 atributos RGB/HSV/CIELAB/LBP/ExG + RF/SVM; Otsu+Morfologia) contra MobileNetV3, ResNet18, YOLOv8n/11n, U-Net e FPN."),
+        ("Rigor metodológico de PdI", "Limpeza real de rótulos ruidosos, split agrupado por leaf_id sem vazamento e estudos de ablação (multiespectral 5 bandas e CLAHE)."),
+    ], font_size=13.5)
+
+    # =========================================================================
+    # SLIDE 3: ECOSSISTEMA DE DATASETS NO HUGGING FACE
+    # =========================================================================
+    s3 = prs.slides.add_slide(blank)
+    _set_slide_bg(s3, C_WHITE)
+    _add_header(s3, "Inventário Sistemático de Datasets de Café no Hugging Face", f"{cat['total_cataloged']} bases mapeadas → {n_exec} executadas em 4 estágios da cadeia cafeeira", 3)
+    _add_picture_fit(s3, FIGURES_DIR / "fig01_ecossistema_datasets_cafe.png", 0.45, 1.05, 12.4, 5.85)
+
+    # =========================================================================
+    # SLIDE 4: LISTA DE PROCESSOS (P1 a P10)
+    # =========================================================================
+    s4 = prs.slides.add_slide(blank)
+    _set_slide_bg(s4, C_CREAM)
+    _add_header(s4, "Lista de Processos — Pipeline Unificado (P1 a P10)", "38 subprocessos auditáveis formalizados em LISTA_DE_PROCESSOS.md", 4)
+
+    procs = [
+        ("P1 • Levantamento HF", "Busca API, validação de esquemas e deduplicação (17→13 bases).", C_ESPRESSO),
+        ("P2 • Ingestão e Limpeza", "Parquet consolidado (zero HTTP 429), RGB padronizado, fix 'ferrugemw'→'ferrugem'.", C_ROAST),
+        ("P3 • EDA e Auditoria", "Volumetria, resoluções (224px–4000px) e verificação de máscaras [0..5].", C_CARAMEL),
+        ("P4 • Pré-processamento PdI", "INTER_AREA / INTER_NEAREST, CLAHE em CIELAB (L*) e data augmentation.", C_LEAF),
+        ("P5 • Split sem Vazamento", "Splits oficiais, estratificação 70/15/15 e GroupShuffleSplit por leaf_id.", C_LEAF),
+        ("P6 • PdI Clássico", "118 atributos (HSV/Lab/LBP/Sobel/ExG) + RF/SVM; Otsu + Morfologia.", C_CARAMEL),
+        ("P7 • Deep Learning", "MobileNetV3, ResNet18, YOLOv8n vs. YOLO11n, U-Net e FPN.", C_CHERRY),
+        ("P8 • Ablações de PdI", "RGB vs. 5 bandas multiespectrais e efeito pareado do CLAHE.", C_ROAST),
+        ("P9 • Avaliação Completa", "F1-Macro, Matrizes, mAP@50/95, IoU/Dice, MAE Severidade e latência CPU.", C_ESPRESSO),
+        ("P10 • Entregáveis", "JSONs reais, figuras 240 DPI, Notebook, Artigo (.docx/.md) e Slides (.pptx).", C_ESPRESSO),
+    ]
+    for idx, (pt, pd_txt, col) in enumerate(procs):
+        col_i = idx % 2
+        row_i = idx // 2
+        left = 0.55 + col_i * 6.25
+        top = 1.12 + row_i * 1.16
+        box = s4.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(5.95), Inches(1.02))
+        box.fill.solid()
+        box.fill.fore_color.rgb = C_WHITE
+        box.line.color.rgb = C_BORDER
+        strip = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top + 0.08), Inches(0.10), Inches(0.86))
+        strip.fill.solid()
+        strip.fill.fore_color.rgb = col
+        strip.line.fill.background()
+        tb = s4.shapes.add_textbox(Inches(left + 0.22), Inches(top + 0.08), Inches(5.6), Inches(0.86))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
+        p0 = tf.paragraphs[0]
+        r0 = p0.add_run()
+        r0.text = pt
+        r0.font.name = "Calibri"
+        r0.font.size = Pt(12.5)
+        r0.font.bold = True
+        r0.font.color.rgb = col
+        p1 = tf.add_paragraph()
+        r1 = p1.add_run()
+        r1.text = pd_txt
+        r1.font.name = "Calibri"
+        r1.font.size = Pt(10.8)
+        r1.font.color.rgb = C_DARK
+
+    # =========================================================================
+    # SLIDE 5: DEMONSTRAÇÃO VISUAL DE PdI CLÁSSICO
+    # =========================================================================
+    s5 = prs.slides.add_slide(blank)
+    _set_slide_bg(s5, C_WHITE)
+    _add_header(s5, "Processamento de Imagens (PdI) Clássico Aplicado ao Café", "Vetor interpretável de 118 atributos: Cor (RGB/HSV/CIELAB) + Textura (LBP/Sobel) + Índices Agronômicos", 5)
+    _add_picture_fit(s5, FIGURES_DIR / "fig02_pipeline_pdi_visual.png", 0.45, 1.05, 12.4, 4.95)
+    _add_bullets(s5, 0.65, 6.08, 12.0, 0.95, [
+        ("Índices espectrais", "ExG = 2g−r−b (vigor foliar), ExR = 1,4r−g (maturação/lesão), NGRDI e VARI + razões cromáticas para ferrugem e torra."),
+    ], font_size=11.5)
+
+    # =========================================================================
+    # SLIDE 6: PILAR 1 — TABELA DE CLASSIFICAÇÃO (8 DATASETS)
+    # =========================================================================
+    s6 = prs.slides.add_slide(blank)
+    _set_slide_bg(s6, C_CREAM)
+    _add_header(s6, f"Pilar 1 — Classificação de Imagens ({len(cls_ds)} Datasets de Café)", "Comparativo de F1-Macro (%) no conjunto de teste entre 2 métodos de PdI e 2 CNNs pré-treinadas", 6)
+
+    cls_headers = ["Dataset (Estágio)", "Cls", "PdI-RF", "PdI-SVM", "MobileNetV3", "ResNet18"]
+    cls_rows = []
+    for k, d in cls_ds.items():
+        m = d["models"]
+        cls_rows.append([
+            d["short_title"],
+            str(len(d["class_names"])),
+            _fmt_pct(m["PdI_RandomForest"]["f1_macro"]),
+            _fmt_pct(m["PdI_SVM_RBF"]["f1_macro"]),
+            _fmt_pct(m["MobileNetV3_Small"]["f1_macro"]),
+            _fmt_pct(m["ResNet18"]["f1_macro"]),
+        ])
+    cls_rows.append([
+        f"Média Geral ({len(cls_ds)} datasets)",
+        "—",
+        _fmt_pct(mean_cls["PdI_RandomForest"]),
+        _fmt_pct(mean_cls["PdI_SVM_RBF"]),
+        _fmt_pct(mean_cls["MobileNetV3_Small"]),
+        _fmt_pct(mean_cls["ResNet18"]),
+    ])
+    _add_table(s6, 0.55, 1.15, 12.2, 4.3, cls_headers, cls_rows, font_size=11.0)
+
+    _add_card(s6, 0.55, 5.68, 2.9, 1.25, "PdI Random Forest", _fmt_pct(mean_cls["PdI_RandomForest"]), "F1-Macro médio (118 feat.)", C_CARAMEL)
+    _add_card(s6, 3.65, 5.68, 2.9, 1.25, "PdI SVM (RBF)", _fmt_pct(mean_cls["PdI_SVM_RBF"]), "Líder na média geral (rápido)", C_ROAST)
+    _add_card(s6, 6.75, 5.68, 2.9, 1.25, "MobileNetV3-Small", _fmt_pct(mean_cls["MobileNetV3_Small"]), "Leve para campo/mobile", C_LEAF)
+    _add_card(s6, 9.85, 5.68, 2.9, 1.25, "ResNet18 (TL)", _fmt_pct(mean_cls["ResNet18"]), "Líder em campo natural (RoCoLe)", C_ESPRESSO)
+
+    # =========================================================================
+    # SLIDE 7: PILAR 1 — GRÁFICO COMPARATIVO DE CLASSIFICAÇÃO
+    # =========================================================================
+    s7 = prs.slides.add_slide(blank)
+    _set_slide_bg(s7, C_WHITE)
+    _add_header(s7, "Classificação: PdI Clássico vs. Deep Learning por Dataset", "F1-Macro no teste em todas as etapas da cadeia cafeeira", 7)
+    _add_picture_fit(s7, FIGURES_DIR / "fig03_classificacao_comparativo_geral.png", 0.4, 1.05, 12.5, 5.95)
+
+    # =========================================================================
+    # SLIDE 8: PILAR 1 — MATRIZES DE CONFUSÃO
+    # =========================================================================
+    s8 = prs.slides.add_slide(blank)
+    _set_slide_bg(s8, C_WHITE)
+    _add_header(s8, "Análise de Erros — Matrizes de Confusão Reais", "Principais confusões ocorrem entre estágios adjacentes de maturação e sintomas foliares parecidos", 8)
+    _add_picture_fit(s8, FIGURES_DIR / "fig05_matrizes_confusao_classificacao.png", 0.7, 1.02, 11.9, 6.0)
+
+    # =========================================================================
+    # SLIDE 9: ABLAÇÕES DE PdI (MULTIESPECTRAL E CLAHE)
+    # =========================================================================
+    s9 = prs.slides.add_slide(blank)
+    _set_slide_bg(s9, C_WHITE)
+    _add_header(s9, "Estudos de Ablação em Processamento de Imagens (PdI)", "Impacto das 5 bandas multiespectrais na ferrugem e do pré-processamento CLAHE em CIELAB", 9)
+    _add_picture_fit(s9, FIGURES_DIR / "fig04_classificacao_ablacoes_pdi.png", 0.45, 1.08, 12.4, 4.75)
+    _add_bullets(s9, 0.65, 5.90, 12.0, 1.15, [
+        ("Lição de PdI", "Bandas multiespectrais capturam estresse fisiológico antes de alterações fortes no visível; já o CLAHE equaliza luminância (L*) e deve ser evitado quando o brilho absoluto define a classe (ex.: grau de torra)."),
+    ], font_size=11.8)
+
+    # =========================================================================
+    # SLIDE 10: CUSTO-BENEFÍCIO COMPUTACIONAL
+    # =========================================================================
+    s10 = prs.slides.add_slide(blank)
+    _set_slide_bg(s10, C_WHITE)
+    _add_header(s10, "Custo-Benefício: Precisão vs. Latência em CPU", "Avaliação executada sem concorrência em CPU (16 núcleos) para decisão de implantação", 10)
+    _add_picture_fit(s10, FIGURES_DIR / "fig06_classificacao_tradeoff_latencia.png", 0.45, 1.08, 12.4, 5.8)
+
+    # =========================================================================
+    # SLIDE 11: PILAR 2 — DETECÇÃO DE OBJETOS (COMPARATIVO YOLO)
+    # =========================================================================
+    s11 = prs.slides.add_slide(blank)
+    _set_slide_bg(s11, C_CREAM)
+    _add_header(s11, "Pilar 2 — Detecção de Objetos em Cafezais (3 Datasets)", f"Comparativo YOLOv8n vs. YOLO11n ({DET_EPOCHS} épocas, {DET_IMG_SIZE}px) com limpeza de rótulos ('ferrugemw'→'ferrugem')", 11)
+    _add_picture_fit(s11, FIGURES_DIR / "fig07_deteccao_comparativo_yolo.png", 0.45, 1.05, 12.4, 4.45)
+
+    det_headers = ["Dataset", "Imgs (Caixas)", "YOLOv8n mAP@50", "YOLO11n mAP@50", "YOLOv8n P / R", "YOLO11n P / R"]
+    det_rows = []
+    for k, d in det_ds.items():
+        v8, v11 = d["models"]["YOLOv8n"], d["models"]["YOLO11n"]
+        det_rows.append([
+            d["short_title"],
+            f"{d['n_used']} ({d['total_boxes']})",
+            _fmt_pct(v8["mAP50"]),
+            _fmt_pct(v11["mAP50"]),
+            f"{_fmt_pct(v8['precision'])} / {_fmt_pct(v8['recall'])}",
+            f"{_fmt_pct(v11['precision'])} / {_fmt_pct(v11['recall'])}",
+        ])
+    _add_table(s11, 0.55, 5.60, 12.2, 1.42, det_headers, det_rows, font_size=9.8)
+
+    # =========================================================================
+    # SLIDE 12: PILAR 2 — EXEMPLOS QUALITATIVOS DE DETECÇÃO
+    # =========================================================================
+    s12 = prs.slides.add_slide(blank)
+    _set_slide_bg(s12, C_WHITE)
+    _add_header(s12, "Detecção de Objetos — Inspeção Qualitativa Real", "Ground Truth (topo) vs. Predição YOLO (base) em doenças foliares (DeCafIA) e frutos de café", 12)
+    _add_picture_fit(s12, FIGURES_DIR / "fig08_deteccao_decafia_leaf_det.png", 0.35, 1.08, 6.25, 5.85)
+    _add_picture_fit(s12, FIGURES_DIR / "fig08_deteccao_agml_coffee_det.png", 6.72, 1.08, 6.25, 5.85)
+
+    # =========================================================================
+    # SLIDE 13: PILAR 3 — SEGMENTAÇÃO SEMÂNTICA E SEVERIDADE
+    # =========================================================================
+    s13 = prs.slides.add_slide(blank)
+    _set_slide_bg(s13, C_CREAM)
+    _add_header(s13, "Pilar 3 — Segmentação Semântica e Severidade Foliar", "PdI Clássico (Otsu/CIELAB/Morfologia) vs. U-Net (MobileNetV2) vs. FPN (ResNet18)", 13)
+    _add_picture_fit(s13, FIGURES_DIR / "fig09_segmentacao_comparativo.png", 0.45, 1.02, 12.4, 4.55)
+
+    _add_card(
+        s13, 0.55, 5.72, 3.9, 1.25, "Cerejas — Melhor mIoU (6 cls)",
+        _fmt_pct(max(ch_seg["UNet_MobileNetV2"]["mIoU"], ch_seg["FPN_ResNet18"]["mIoU"])),
+        "Segmentação simultânea dos 5 estágios de maturação", C_CHERRY,
+    )
+    _add_card(
+        s13, 4.72, 5.72, 3.9, 1.25, "Lesões — Melhor Dice Foliar",
+        _fmt_pct(max(lf_seg["UNet_MobileNetV2"]["dice_fg"], lf_seg["FPN_ResNet18"]["dice_fg"])),
+        "Split agrupado por leaf_id (zero vazamento)", C_LEAF,
+    )
+    _add_card(
+        s13, 8.88, 5.72, 3.9, 1.25, "MAE Severidade Foliar",
+        f"{min(lf_seg['UNet_MobileNetV2']['area_mae_pct'], lf_seg['FPN_ResNet18']['area_mae_pct']):.2f} p.p.",
+        f"vs. {lf_seg['PdI_Classic']['area_mae_pct']:.2f} p.p. no PdI Clássico (Otsu/Lab)", C_ESPRESSO,
+    )
+
+    # =========================================================================
+    # SLIDE 14: PILAR 3 — VISUAL CEREJAS (6 CLASSES)
+    # =========================================================================
+    s14 = prs.slides.add_slide(blank)
+    _set_slide_bg(s14, C_WHITE)
+    _add_header(s14, "Segmentação Visual — Maturação de Cerejas de Café (6 Classes)", "Comparação lado a lado: Original | Máscara Real | PdI Clássico | U-Net | FPN", 14)
+    _add_picture_fit(s14, FIGURES_DIR / "fig10_segmentacao_cerejas_visuais.png", 0.4, 1.05, 12.5, 5.95)
+
+    # =========================================================================
+    # SLIDE 15: PILAR 3 — VISUAL LESÕES FOLIARES E SEVERIDADE
+    # =========================================================================
+    s15 = prs.slides.add_slide(blank)
+    _set_slide_bg(s15, C_WHITE)
+    _add_header(s15, "Segmentação Visual — Lesões Foliares e Cálculo de Severidade", "Isolamento pixel a pixel de ferrugem e olho-de-galo para estimativa da % de área afetada", 15)
+    _add_picture_fit(s15, FIGURES_DIR / "fig11_segmentacao_lesoes_visuais.png", 0.4, 1.05, 12.5, 5.95)
+
+    # =========================================================================
+    # SLIDE 16: SÍNTESE, RECOMENDAÇÕES E ENTREGÁVEIS
+    # =========================================================================
+    s16 = prs.slides.add_slide(blank)
+    _set_slide_bg(s16, C_CREAM)
+    _add_header(s16, "Síntese Comparativa, Conclusões e Próximos Passos", "Quando escolher PdI Clássico vs. Deep Learning na cadeia produtiva do café", 16)
+
+    rec_headers = ["Cenário Aplicado", "Tarefa", "Abordagem Recomendada", "Justificativa Experimental"]
+    rec_rows = [
+        ["Inspeção controlada de torra / cor", "Classificação", "PdI Clássico (SVM-RBF) ou MobileNetV3", "Alta precisão cromática, baixíssima latência e interpretabilidade"],
+        ["Diagnóstico foliar em campo (mobile)", "Classificação", "MobileNetV3-Small / ResNet18 (TL)", "Maior robustez a fundo natural, sombra e sobreposição de sintomas"],
+        ["Sensoriamento multiespectral (drone)", "Classificação", "Fusão RGB + Bandas Espectrais", "Captura assinatura fisiológica da ferrugem além do espectro visível"],
+        ["Contagem de frutos e pragas na planta", "Detecção", "YOLOv8n / YOLO11n (export ONNX)", "Localização rápida em tempo real com múltiplas instâncias por quadro"],
+        ["Severidade foliar (%) e maturação", "Segmentação", "U-Net (MobileNetV2) / FPN (ResNet18)", "Supera drasticamente Otsu/Lab em fundos complexos e reduz MAE de área"],
+    ]
+    _add_table(s16, 0.55, 1.15, 12.2, 3.35, rec_headers, rec_rows, font_size=10.5)
+
+    _add_bullets(s16, 0.65, 4.78, 12.0, 2.2, [
+        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter, Lista de Processos (10 macroprocessos), Artigo (.docx/.md) e Apresentação (.pptx)."),
+        ("Próximos passos", "Treino estendido em GPU CUDA (640px, 50–100 épocas), avaliação cross-dataset (BRACOL → JMuBEN/RoCoLe) e quantização INT8 para smartphone offline."),
+    ], font_size=12.5)
+
+    out_path = DELIVERABLES_DIR / "Apresentacao_Visao_Computacional_Cafe_PdI.pptx"
+    prs.save(str(out_path))
+    print(f"Apresentação salva em {out_path}")
+    return out_path
+
+
+if __name__ == "__main__":
+    build_presentation()

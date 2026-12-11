@@ -1,0 +1,131 @@
+"""Gera a Lista Completa de Processos (LISTA_DE_PROCESSOS.md) integrada aos resultados reais."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from config import (
+    BASE_DIR,
+    CLS_EPOCHS_FINETUNE,
+    CLS_EPOCHS_HEAD,
+    CLS_IMG_SIZE,
+    DELIVERABLES_DIR,
+    DET_EPOCHS,
+    DET_IMG_SIZE,
+    RESULTS_DIR,
+    SEG_EPOCHS,
+    SEG_IMG_SIZE,
+)
+
+
+def build_process_list() -> Path:
+    cat = json.loads((RESULTS_DIR / "catalog_datasets.json").read_text(encoding="utf-8"))
+    cls_res = json.loads((RESULTS_DIR / "classification_results.json").read_text(encoding="utf-8"))
+    det_res = json.loads((RESULTS_DIR / "detection_results.json").read_text(encoding="utf-8"))
+    seg_res = json.loads((RESULTS_DIR / "segmentation_results.json").read_text(encoding="utf-8"))
+
+    n_cls = len(cls_res["datasets"])
+    n_det = len(det_res["datasets"])
+    n_seg = len(seg_res["datasets"])
+
+    # Monta tabela dinâmica de inventário
+    inv_rows = []
+    for i, d in enumerate(cat["datasets"], 1):
+        status = "Executado" if d["included_in_experiments"] else "Catalogado"
+        inv_rows.append(
+            f"| {i} | `{d['hf_id']}` | {d['task'].capitalize()} | {d['stage']} | "
+            f"{d['num_samples_total']:,}".replace(",", ".")
+            + f" | {d['num_classes']} | **{status}** | {d['inclusion_note']} |"
+        )
+    inv_table = "\n".join(inv_rows)
+
+    md = f"""# Lista Completa de Processos — Visão Computacional e PdI na Cadeia Produtiva do Café
+
+Este documento formaliza **todos os macroprocessos e subprocessos** executados no projeto de Processamento de Imagens (PdI) e Visão Computacional com datasets públicos de café do **Hugging Face Hub** ({cat['total_cataloged']} datasets catalogados; **{n_cls + n_det + n_seg} datasets executados**: {n_cls} de classificação, {n_det} de detecção de objetos e {n_seg} de segmentação semântica).
+
+---
+
+## Fluxograma Geral do Pipeline
+
+```mermaid
+flowchart TD
+    P1["P1. Levantamento Sistemático no Hugging Face Hub (17 datasets de café)"]
+    P2["P2. Ingestão, Padronização RGB/Mask/BBox e Limpeza de Rótulos"]
+    P3["P3. Análise Exploratória (EDA) e Auditoria de Qualidade"]
+    P4["P4. Pré-processamento de PdI (CLAHE CIELAB, Redimensionamento, Normalização)"]
+    P5["P5. Particionamento Estratificado e Agrupado por leaf_id (Zero Vazamento)"]
+    P6A["P6A. Pilar Classificação (8 datasets): PdI-RF, PdI-SVM, MobileNetV3, ResNet18"]
+    P6B["P6B. Pilar Detecção (3 datasets): YOLOv8n vs. YOLO11n"]
+    P6C["P6C. Pilar Segmentação (2 datasets): PdI Otsu/Lab vs. U-Net vs. FPN"]
+    P7["P7. Estudos de Ablação de PdI (Multiespectral 5 Bandas + CLAHE)"]
+    P8["P8. Avaliação Quantitativa, Análise de Erros e Latência em CPU"]
+    P9["P9. Geração de Figuras Científicas, Notebook, Artigo (.docx/.md) e Slides (.pptx)"]
+    P10["P10. Empacotamento Reprodutível e Verificação Final dos Entregáveis"]
+
+    P1 --> P2 --> P3 --> P4 --> P5
+    P5 --> P6A
+    P5 --> P6B
+    P5 --> P6C
+    P6A --> P7
+    P6B --> P7
+    P6C --> P8
+    P7 --> P8 --> P9 --> P10
+```
+
+---
+
+## Matriz Detalhada de Macroprocessos e Subprocessos
+
+| Código | Macroprocesso | Subprocesso | Entradas | Método / Implementação | Saídas | Critério de Validação |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **P1.1** | Levantamento no Hugging Face | Busca sistemática multi-termo | API pública HF (`coffee`, `arabica`, `coffea`, `bracol`, `jmuben`, `rust`, `bean`, `cherry`) | `src/catalog.py` + consulta API REST | Lista bruta de repositórios de visão | Exclusão de datasets privados, restritos (*gated*) e fora do agro (cafeterias/OCR) |
+| **P1.2** | Levantamento no Hugging Face | Inspeção de metadados e esquemas | Endpoints `/info` e `/first-rows` | Verificação de colunas (`image`, `label`, `objects`, `mask`, `bands`) | `results/catalog_datasets.json` | 100% dos datasets selecionados com esquema e splits validados |
+| **P1.3** | Levantamento no Hugging Face | Deduplicação e triagem | 17 datasets candidatos | Seleção do espelho mais compacto (JMuBEN 752 MB vs. 1,75 GB) e separação de não rotulados | 13 datasets executáveis + 4 catalogados | Cobertura completa da cadeia: Folha → Lavoura → Cereja → Grão Cru → Torra |
+| **P2.1** | Ingestão e Limpeza | Carregamento unificado Parquet / ImageFolder / Snapshot | IDs do Hugging Face | `datasets.load_dataset`, `streaming=True` e `snapshot_download` (`src/data_loader.py`) | Imagens RGB `uint8` + alvos padronizados | Zero arquivos corrompidos ou canais alfa/CMYK inesperados |
+| **P2.2** | Ingestão e Limpeza | Padronização Parquet e prevenção de HTTP 429 | Repositórios com milhares de JPGs soltos (`turasa22`, `bracol`) | Uso de ramificações `refs/convert/parquet` (1 requisição) e seleção de bases Parquet com splits oficiais (`brainer-fp66`) | Ingestão estável sem bloqueio de rate-limit | Zero falhas HTTP 429 na replicação do pipeline |
+| **P2.3** | Ingestão e Limpeza | Saneamento de erros de anotação | Rótulos do dataset brasileiro de lavoura | Unificação do erro tipográfico `'ferrugemw' -> 'ferrugem'` | 2 classes limpas (`bicho_mineiro`, `ferrugem`) | Eliminação de classe espúria antes do treino YOLO |
+| **P2.4** | Ingestão e Limpeza | Conversão de *bounding boxes* COCO → YOLO | Caixas `[x, y, w, h]` em pixels | Recorte aos limites da imagem, filtragem de caixas degeneradas (`<0,4%`) e normalização `[xc, yc, w, h]` | `dataset.yaml` + arquivos `.txt` YOLO | Conferência visual com Ground Truth renderizado (`fig08_*`) |
+| **P2.5** | Ingestão e Limpeza | Decodificação de tensores multiespectrais | Colunas `bands`, `bands_shape`, `bands_dtype` | Reconstrução `np.frombuffer` (`uint8`/`uint16`) e normalização para `[0, 1]` | Vetor espectral de 5 bandas + razões normalizadas | Sem `NaN`/`Inf` e descarte automático de fundo preto |
+| **P3.1** | Análise Exploratória (EDA) | Auditoria de volumetria e resoluções | Todos os 13 datasets | Contagem por split, classe e faixa de resolução (`224×224` até `4000×2250`) | Estatísticas nos JSONs + `fig01_ecossistema_datasets_cafe.png` | Verificação de desbalanceamento severo entre classes |
+| **P3.2** | Análise Exploratória (EDA) | Inspeção de máscaras de segmentação | Máscaras `'L'` de cerejas e lesões | Verificação de valores únicos (`[0..5]` em cerejas; `[0, 255]` em lesões) | Mapeamento exato classe↔pixel | Garantia de interpolação `INTER_NEAREST` ao redimensionar máscaras |
+| **P4.1** | Pré-processamento de PdI | Padronização geométrica | Imagens de resoluções heterogêneas | `cv2.INTER_AREA` para imagens e `cv2.INTER_NEAREST` para máscaras | `{CLS_IMG_SIZE}×{CLS_IMG_SIZE}` (classif.), `{DET_IMG_SIZE}×{DET_IMG_SIZE}` (YOLO), `{SEG_IMG_SIZE}×{SEG_IMG_SIZE}` (segm.) | Preservação de proporção nas *bboxes* e integridade de rótulos pixel a pixel |
+| **P4.2** | Pré-processamento de PdI | Normalização fotométrica (CLAHE em CIELAB) | Imagens RGB em iluminação de campo | Conversão RGB→CIELAB, `CLAHE(clipLimit=2.0, tileGridSize=8×8)` apenas no canal `L*` | Imagens realçadas sem distorcer matiz (`a*`, `b*`) | Avaliado por ablação controlada (`fig04` e detecção DeCafIA) |
+| **P4.3** | Pré-processamento de PdI | *Data Augmentation* controlado | Split de treino apenas | Espelhamento H/V, rotação (±15° / 90°), *ColorJitter* moderado, mosaico YOLO | Maior robustez a ângulo e iluminação solar | Nunca aplicado em validação ou teste |
+| **P5.1** | Particionamento | Preservação de splits oficiais | Datasets com coluna `split` (`bean_roast`, `decafia`, `cherry_maturity_seg`) | Uso estrito do conjunto `test` oficial para avaliação final | Splits reproduzíveis (`SEED=42`) | Zero vazamento entre treino e teste |
+| **P5.2** | Particionamento | Amostragem e divisão estratificada 70/15/15 | Datasets sem split oficial ou massivos (`JMuBEN` 58k) | `StratifiedShuffleSplit` com teto balanceado documentado | Proporções de classe mantidas nos 3 splits | Todas as classes presentes no conjunto de teste |
+| **P5.3** | Particionamento | Divisão agrupada por indivíduo (`leaf_id`) | Folhas com face adaxial e abaxial (`pg26038`) | `GroupShuffleSplit` agrupado por `leaf_id` | Mesma folha nunca aparece no treino e no teste | Elimina otimismo artificial por correlação de faces da folha |
+| **P6.1** | PdI Clássico (Atributos) | Descritores de cor (RGB, HSV, CIELAB) | Imagem RGB `128×128` | Estatísticas RGB (12), histogramas HSV (32) e CIELAB + momentos (30) | 74 atributos cromáticos | Captura clorose, maturação (verde→cereja→seco) e perfil de torra |
+| **P6.2** | PdI Clássico (Textura) | Textura e bordas (LBP + Sobel + Laplaciano) | Imagem em tons de cinza | LBP 8-vizinhos vetorizado (16 bins) + magnitude Sobel + variância Laplaciana (4) | 20 atributos estruturais | Diferencia rugosidade de grãos, galerias de bicho-mineiro e pústulas |
+| **P6.3** | PdI Clássico (Agronomia) | Índices espectrais agronômicos | Canais RGB e HSV normalizados | `ExG`, `ExR`, `NGRDI`, `VARI` (média, DP, p10/p50/p90) + frações amarelo/verde/vermelho/escuro | 24 atributos agronômicos (total **118** atributos) | Interpretabilidade agronômica direta (`fig02_pipeline_pdi_visual.png`) |
+| **P6.4** | PdI Clássico (Modelos) | Classificadores tabulares balanceados | Matriz de 118 atributos padronizada | Random Forest (200 árvores, `class_weight='balanced'`) e SVM-RBF (`StandardScaler`, `C=10`) | Métricas de teste e latência em CPU | Baseline clássico rápido e interpretável |
+| **P6.5** | PdI Clássico (Segmentação) | Limiarização de Otsu + CIELAB + Morfologia | Folhas com lesão e frutos de café | Canal `a*`/croma CIELAB + Otsu automático + abertura/fechamento morfológico elíptico | Máscaras binárias sem treinamento supervisionado | Tempo de inferência sub-5 ms/imagem |
+| **P7.1** | Deep Learning — Classificação | *Transfer Learning* leve (MobileNetV3-Small) | 8 datasets de classificação | Pesos ImageNet, descongelamento dos últimos 3 blocos + cabeça linear, `CrossEntropyLoss` ponderada, `AdamW`, `CosineAnnealingLR` | Melhor checkpoint por `val_f1` + métricas de teste | Foco em implantação embarcada/mobile no campo |
+| **P7.2** | Deep Learning — Classificação | *Transfer Learning* residual (ResNet18) | 8 datasets de classificação | Pesos ImageNet, fine-tuning de `layer4` + `fc`, mesmo protocolo de aumento e otimização | Melhor checkpoint por `val_f1` + métricas de teste | Referência convolucional de maior capacidade |
+| **P7.3** | Deep Learning — Detecção | Detectores de estágio único (YOLOv8n vs. YOLO11n) | 3 datasets de detecção em formato YOLO | Treinamento supervisionado ({DET_EPOCHS} épocas, `imgsz={DET_IMG_SIZE}`) com pesos pré-treinados COCO | `mAP@50`, `mAP@50-95`, `P`, `R`, `AP50/classe`, latência | Comparação entre duas gerações de detectores |
+| **P7.4** | Deep Learning — Segmentação | Arquiteturas Encoder-Decoder (U-Net vs. FPN) | 2 datasets de segmentação (`{SEG_IMG_SIZE}×{SEG_IMG_SIZE}`) | `U-Net (MobileNetV2)` e `FPN (ResNet18)` com perda composta `0.5·(B)CE + 0.5·DiceLoss` ({SEG_EPOCHS} épocas) | `mIoU`, `IoU`, `Dice`, acurácia/pixel e erro de severidade | Comparação justa em segmentação binária e multiclasse (6 níveis) |
+| **P8.1** | Ablações de PdI | Efeito espectral na ferrugem | Dataset multiespectral (`rust_multispec`) | SVM-RBF com: (a) só RGB, (b) só 5 bandas multiespectrais, (c) fusão RGB+Multiespectral | Tabela e `fig04` (Painel A) | Quantifica o ganho do sensoriamento multiespectral |
+| **P8.2** | Ablações de PdI | Efeito do CLAHE em classificação e detecção | `bracol_leaf`, `bean_roast` e `decafia_leaf_det` | Comparação pareada Crua vs. CLAHE (mesmo split e mesma semente) | `fig04` (Painel B) + métricas em `detection_results.json` | Avalia quando realce local ajuda ou atrapalha cor absoluta (ex.: torra) |
+| **P9.1** | Avaliação e Diagnóstico | Métricas quantitativas e custo-benefício | Predições no conjunto `test` intocado | Acurácia, F1-Macro, Matriz de Confusão, mAP@50/50-95, IoU, Dice, MAE de severidade (p.p.), latência (ms) | JSONs estruturados em `results/` | Avaliação completa sem cherry-picking |
+| **P9.2** | Avaliação e Diagnóstico | Inspeção qualitativa e análise de erros | Amostras reais de teste | Mosaicos GT vs. Predição em detecção e segmentação + matrizes de confusão | `fig05`, `fig08_*`, `fig10`, `fig11` | Identificação visual de falsos positivos, oclusões e confusões entre classes vizinhas |
+| **P10.1** | Entregáveis e Reprodutibilidade | Automação documental e empacotamento | Resultados JSON + figuras 240 DPI | Scripts `build_process_list.py`, `build_notebook.py`, `build_article.py`, `build_presentation.py` | Notebook `.ipynb`, Artigo `.docx`/`.md`, Slides `.pptx`, `cafe_pdi_fontes.zip` | 100% dos números nos documentos extraídos automaticamente dos JSONs reais |
+
+---
+
+## Inventário Completo de Datasets Públicos de Café Levantados no Hugging Face
+
+| # | Repositório Hugging Face | Tarefa | Estágio | Amostras | Classes | Status | Observação |
+| :-: | :--- | :--- | :--- | ---: | :-: | :-: | :--- |
+{inv_table}
+"""
+
+    out_root = BASE_DIR / "LISTA_DE_PROCESSOS.md"
+    out_deliv = DELIVERABLES_DIR / "Lista_de_Processos_Cafe_PdI.md"
+    out_root.write_text(md, encoding="utf-8")
+    out_deliv.write_text(md, encoding="utf-8")
+    print(f"Lista de processos salva em:\n  - {out_root}\n  - {out_deliv}")
+    return out_deliv
+
+
+if __name__ == "__main__":
+    build_process_list()

@@ -1,0 +1,464 @@
+{
+  "datasets": {
+    "cherry_maturity_seg": {
+      "hf_id": "InriaXagriscienceFM/arabica_coffee_coffee_fruit_maturity_cherry_segmentatio_dete",
+      "short_title": "Cerejas por Maturação (6 cls)",
+      "total_hf": 859,
+      "n_train": 600,
+      "n_val": 174,
+      "n_test": 85,
+      "class_names": [
+        "Fundo",
+        "Verde",
+        "Cana",
+        "Cereja",
+        "Passa",
+        "Seco"
+      ],
+      "split_note": "Splits oficiais do Hugging Face.",
+      "models": {
+        "PdI_Classic": {
+          "iou_fg": 0.2252,
+          "dice_fg": 0.3676,
+          "precision_fg": 0.246,
+          "recall_fg": 0.7268,
+          "pixel_acc": 0.5811,
+          "area_mae_pct": 34.18,
+          "infer_ms_per_img": 2.01,
+          "train_time_s": 0.0
+        },
+        "UNet_MobileNetV2": {
+          "mIoU": 0.4599,
+          "mIoU_fg_classes": 0.3615,
+          "macro_Dice": 0.5627,
+          "pixel_acc": 0.9339,
+          "per_class_iou": {
+            "Fundo": 0.9519,
+            "Verde": 0.1936,
+            "Cana": 0.0004,
+            "Cereja": 0.5091,
+            "Passa": 0.408,
+            "Seco": 0.6966
+          },
+          "per_class_dice": {
+            "Fundo": 0.9753,
+            "Verde": 0.3244,
+            "Cana": 0.0008,
+            "Cereja": 0.6747,
+            "Passa": 0.5795,
+            "Seco": 0.8212
+          },
+          "binary_fg_metrics": {
+            "iou_fg": 0.7783,
+            "dice_fg": 0.8753,
+            "precision_fg": 0.8878,
+            "recall_fg": 0.8632,
+            "pixel_acc": 0.9588,
+            "area_mae_pct": 1.77
+          },
+          "train_time_s": 285.93,
+          "infer_ms_per_img": 23.1,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.6979,
+              "val_mIoU": 0.2593,
+              "val_dice": 0.3228
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.4406,
+              "val_mIoU": 0.3891,
+              "val_dice": 0.4733
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.3907,
+              "val_mIoU": 0.4124,
+              "val_dice": 0.4963
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.3633,
+              "val_mIoU": 0.4099,
+              "val_dice": 0.4949
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.353,
+              "val_mIoU": 0.4436,
+              "val_dice": 0.5361
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.3263,
+              "val_mIoU": 0.461,
+              "val_dice": 0.5646
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.3148,
+              "val_mIoU": 0.4879,
+              "val_dice": 0.5945
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.3058,
+              "val_mIoU": 0.4962,
+              "val_dice": 0.5996
+            }
+          ]
+        },
+        "FPN_ResNet18": {
+          "mIoU": 0.4712,
+          "mIoU_fg_classes": 0.3782,
+          "macro_Dice": 0.6048,
+          "pixel_acc": 0.919,
+          "per_class_iou": {
+            "Fundo": 0.9364,
+            "Verde": 0.2625,
+            "Cana": 0.1875,
+            "Cereja": 0.4634,
+            "Passa": 0.3727,
+            "Seco": 0.6048
+          },
+          "per_class_dice": {
+            "Fundo": 0.9672,
+            "Verde": 0.4159,
+            "Cana": 0.3158,
+            "Cereja": 0.6333,
+            "Passa": 0.543,
+            "Seco": 0.7537
+          },
+          "binary_fg_metrics": {
+            "iou_fg": 0.7117,
+            "dice_fg": 0.8316,
+            "precision_fg": 0.8542,
+            "recall_fg": 0.81,
+            "pixel_acc": 0.945,
+            "area_mae_pct": 1.98
+          },
+          "train_time_s": 201.67,
+          "infer_ms_per_img": 23.35,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.8165,
+              "val_mIoU": 0.2443,
+              "val_dice": 0.3153
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.509,
+              "val_mIoU": 0.3191,
+              "val_dice": 0.3934
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.4351,
+              "val_mIoU": 0.3791,
+              "val_dice": 0.4826
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.3985,
+              "val_mIoU": 0.4262,
+              "val_dice": 0.5425
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.3681,
+              "val_mIoU": 0.4393,
+              "val_dice": 0.5566
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.3432,
+              "val_mIoU": 0.4593,
+              "val_dice": 0.5783
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.3364,
+              "val_mIoU": 0.4445,
+              "val_dice": 0.5621
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.3337,
+              "val_mIoU": 0.4537,
+              "val_dice": 0.5717
+            }
+          ]
+        }
+      },
+      "showcase_figure": "fig10_segmentacao_cerejas_visuais.png"
+    },
+    "leaf_lesion_seg": {
+      "hf_id": "cchery2001/pg26038-coffee-leaf-samples",
+      "short_title": "Lesões Foliares e Severidade",
+      "total_hf": 100,
+      "n_train": 68,
+      "n_val": 16,
+      "n_test": 16,
+      "class_names": [
+        "Fundo/Sadia",
+        "Lesao"
+      ],
+      "split_note": "Split agrupado por leaf_id (50 folhas únicas; 0 vazamento entre faces adaxial/abaxial).",
+      "models": {
+        "PdI_Classic": {
+          "iou_fg": 0.3208,
+          "dice_fg": 0.4858,
+          "precision_fg": 0.7222,
+          "recall_fg": 0.366,
+          "pixel_acc": 0.9967,
+          "area_mae_pct": 0.26,
+          "infer_ms_per_img": 7.93,
+          "train_time_s": 0.0
+        },
+        "UNet_MobileNetV2": {
+          "iou_fg": 0.3658,
+          "dice_fg": 0.5357,
+          "precision_fg": 0.6455,
+          "recall_fg": 0.4578,
+          "pixel_acc": 0.9966,
+          "area_mae_pct": 0.22,
+          "train_time_s": 120.58,
+          "infer_ms_per_img": 43.21,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.8457,
+              "val_iou": 0.0048,
+              "val_dice": 0.0095
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.7431,
+              "val_iou": 0.0203,
+              "val_dice": 0.0399
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.7106,
+              "val_iou": 0.0108,
+              "val_dice": 0.0213
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.6477,
+              "val_iou": 0.0278,
+              "val_dice": 0.0541
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.6376,
+              "val_iou": 0.0191,
+              "val_dice": 0.0375
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.602,
+              "val_iou": 0.0399,
+              "val_dice": 0.0768
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.598,
+              "val_iou": 0.0279,
+              "val_dice": 0.0542
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.5777,
+              "val_iou": 0.0528,
+              "val_dice": 0.1004
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.5218,
+              "val_iou": 0.0119,
+              "val_dice": 0.0236
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.5087,
+              "val_iou": 0.0679,
+              "val_dice": 0.1271
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.4588,
+              "val_iou": 0.1906,
+              "val_dice": 0.3201
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.4306,
+              "val_iou": 0.001,
+              "val_dice": 0.0019
+            },
+            {
+              "epoch": 13,
+              "train_loss": 0.3995,
+              "val_iou": 0.1879,
+              "val_dice": 0.3163
+            },
+            {
+              "epoch": 14,
+              "train_loss": 0.3627,
+              "val_iou": 0.2485,
+              "val_dice": 0.3981
+            },
+            {
+              "epoch": 15,
+              "train_loss": 0.3304,
+              "val_iou": 0.2775,
+              "val_dice": 0.4345
+            },
+            {
+              "epoch": 16,
+              "train_loss": 0.3655,
+              "val_iou": 0.2781,
+              "val_dice": 0.4352
+            },
+            {
+              "epoch": 17,
+              "train_loss": 0.3369,
+              "val_iou": 0.2795,
+              "val_dice": 0.4369
+            },
+            {
+              "epoch": 18,
+              "train_loss": 0.3696,
+              "val_iou": 0.2819,
+              "val_dice": 0.4399
+            }
+          ]
+        },
+        "FPN_ResNet18": {
+          "iou_fg": 0.0805,
+          "dice_fg": 0.149,
+          "precision_fg": 0.0962,
+          "recall_fg": 0.3303,
+          "pixel_acc": 0.9838,
+          "area_mae_pct": 1.42,
+          "train_time_s": 86.1,
+          "infer_ms_per_img": 35.4,
+          "history": [
+            {
+              "epoch": 1,
+              "train_loss": 0.9624,
+              "val_iou": 0.0,
+              "val_dice": 0.0
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.8156,
+              "val_iou": 0.0192,
+              "val_dice": 0.0377
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.7231,
+              "val_iou": 0.0028,
+              "val_dice": 0.0056
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.6946,
+              "val_iou": 0.0222,
+              "val_dice": 0.0434
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.7833,
+              "val_iou": 0.0332,
+              "val_dice": 0.0643
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.711,
+              "val_iou": 0.0426,
+              "val_dice": 0.0817
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.6863,
+              "val_iou": 0.0247,
+              "val_dice": 0.0482
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.6856,
+              "val_iou": 0.0491,
+              "val_dice": 0.0936
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.6744,
+              "val_iou": 0.0558,
+              "val_dice": 0.1057
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.6461,
+              "val_iou": 0.062,
+              "val_dice": 0.1168
+            },
+            {
+              "epoch": 11,
+              "train_loss": 0.6605,
+              "val_iou": 0.05,
+              "val_dice": 0.0952
+            },
+            {
+              "epoch": 12,
+              "train_loss": 0.6763,
+              "val_iou": 0.0281,
+              "val_dice": 0.0546
+            },
+            {
+              "epoch": 13,
+              "train_loss": 0.6847,
+              "val_iou": 0.0759,
+              "val_dice": 0.1411
+            },
+            {
+              "epoch": 14,
+              "train_loss": 0.6217,
+              "val_iou": 0.0393,
+              "val_dice": 0.0755
+            },
+            {
+              "epoch": 15,
+              "train_loss": 0.6265,
+              "val_iou": 0.034,
+              "val_dice": 0.0657
+            },
+            {
+              "epoch": 16,
+              "train_loss": 0.6065,
+              "val_iou": 0.081,
+              "val_dice": 0.1498
+            },
+            {
+              "epoch": 17,
+              "train_loss": 0.6317,
+              "val_iou": 0.0919,
+              "val_dice": 0.1683
+            },
+            {
+              "epoch": 18,
+              "train_loss": 0.6167,
+              "val_iou": 0.0923,
+              "val_dice": 0.169
+            }
+          ]
+        }
+      },
+      "showcase_figure": "fig11_segmentacao_lesoes_visuais.png"
+    }
+  }
+}
