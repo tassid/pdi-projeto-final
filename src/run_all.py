@@ -53,6 +53,7 @@ from src.visualize import (
     plot_confusion_matrices_grid,
     plot_dataset_ecosystem,
     plot_detection_comparison,
+    plot_final_5h_synthesis,
     plot_pdi_pipeline_demo,
     plot_segmentation_comparison,
 )
@@ -433,6 +434,16 @@ def run_visualize_stage() -> None:
     if seg_p.exists():
         seg_res = json.loads(seg_p.read_text(encoding="utf-8"))
         plot_segmentation_comparison(seg_res, FIGURES_DIR / "fig09_segmentacao_comparativo.png")
+
+    required_s10 = [
+        RESULTS_DIR / "classification_refined.json",
+        RESULTS_DIR / "segmentation_refined.json",
+        RESULTS_DIR / "cross_dataset_results.json",
+        RESULTS_DIR / "onnx_edge_benchmark.json",
+        RESULTS_DIR / "refinement_plan.json",
+    ]
+    if all(p.exists() for p in required_s10):
+        plot_final_5h_synthesis(RESULTS_DIR, FIGURES_DIR / "fig17_evolucao_5h_sintese_final.png")
 
     print(">>> Figuras geradas com sucesso!", flush=True)
 

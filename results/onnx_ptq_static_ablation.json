@@ -1,0 +1,272 @@
+{
+  "session": 10,
+  "method": "ONNX Runtime Static PTQ (QuantFormat.QDQ, Activation=QUInt8, Weight=QInt8 per-channel, MinMax on held-out val)",
+  "elapsed_min": 2.03,
+  "summary": {
+    "n_models_evaluated": 6,
+    "mean_delta_dynamic_int8_pp": -18.8,
+    "mean_delta_static_ptq_int8_pp": -13.01,
+    "mean_compression_static_pct": 72.3
+  },
+  "models": [
+    {
+      "key": "cls_mobilenetv3_128",
+      "short_label": "MobileNetV3\n(128px)",
+      "label": "MobileNetV3 (128px)",
+      "pillar": "Classificação",
+      "metric_name": "F1-Macro (Doenças 5-cls)",
+      "calib_samples": 48,
+      "test_samples": 220,
+      "fp32": {
+        "size_mb": 6.1,
+        "test_metric_pct": 68.88,
+        "edge_mt": {
+          "mean_ms": 0.67,
+          "median_ms": 0.64,
+          "fps": 1486.8
+        }
+      },
+      "dynamic_int8": {
+        "size_mb": 1.7,
+        "compression_vs_fp32_pct": 72.2,
+        "test_metric_pct": 25.21,
+        "delta_vs_fp32_pp": -43.67,
+        "agreement_vs_fp32_pct": 46.82
+      },
+      "static_ptq_int8": {
+        "size_mb": 1.87,
+        "compression_vs_fp32_pct": 69.3,
+        "test_metric_pct": 17.88,
+        "delta_vs_fp32_pp": -51.0,
+        "recovery_vs_dynamic_pp": -7.33,
+        "agreement_vs_fp32_pct": 32.27,
+        "edge_mt": {
+          "mean_ms": 1.0,
+          "median_ms": 0.99,
+          "fps": 995.1
+        },
+        "mobile_1t": {
+          "mean_ms": 1.02,
+          "median_ms": 0.94,
+          "fps": 982.5
+        }
+      }
+    },
+    {
+      "key": "cls_efficientnet_b0_192",
+      "short_label": "EfficientNet-B0\n(192px)",
+      "label": "EfficientNet-B0 (192px)",
+      "pillar": "Classificação",
+      "metric_name": "F1-Macro (Doenças 5-cls)",
+      "calib_samples": 48,
+      "test_samples": 220,
+      "fp32": {
+        "size_mb": 16.05,
+        "test_metric_pct": 89.17,
+        "edge_mt": {
+          "mean_ms": 4.75,
+          "median_ms": 4.86,
+          "fps": 210.5
+        }
+      },
+      "dynamic_int8": {
+        "size_mb": 4.36,
+        "compression_vs_fp32_pct": 72.8,
+        "test_metric_pct": 25.46,
+        "delta_vs_fp32_pp": -63.71,
+        "agreement_vs_fp32_pct": 41.36
+      },
+      "static_ptq_int8": {
+        "size_mb": 4.89,
+        "compression_vs_fp32_pct": 69.5,
+        "test_metric_pct": 62.76,
+        "delta_vs_fp32_pp": -26.4,
+        "recovery_vs_dynamic_pp": 37.31,
+        "agreement_vs_fp32_pct": 65.91,
+        "edge_mt": {
+          "mean_ms": 4.34,
+          "median_ms": 4.41,
+          "fps": 230.2
+        },
+        "mobile_1t": {
+          "mean_ms": 7.47,
+          "median_ms": 7.44,
+          "fps": 133.9
+        }
+      }
+    },
+    {
+      "key": "cls_resnet18_192",
+      "short_label": "ResNet18\n(192px)",
+      "label": "ResNet18 (192px)",
+      "pillar": "Classificação",
+      "metric_name": "F1-Macro (Doenças 5-cls)",
+      "calib_samples": 48,
+      "test_samples": 220,
+      "fp32": {
+        "size_mb": 44.71,
+        "test_metric_pct": 84.64,
+        "edge_mt": {
+          "mean_ms": 8.59,
+          "median_ms": 8.91,
+          "fps": 116.4
+        }
+      },
+      "dynamic_int8": {
+        "size_mb": 11.23,
+        "compression_vs_fp32_pct": 74.9,
+        "test_metric_pct": 85.76,
+        "delta_vs_fp32_pp": 1.11,
+        "agreement_vs_fp32_pct": 99.09
+      },
+      "static_ptq_int8": {
+        "size_mb": 11.3,
+        "compression_vs_fp32_pct": 74.7,
+        "test_metric_pct": 85.75,
+        "delta_vs_fp32_pp": 1.11,
+        "recovery_vs_dynamic_pp": -0.0,
+        "agreement_vs_fp32_pct": 95.45,
+        "edge_mt": {
+          "mean_ms": 3.58,
+          "median_ms": 3.53,
+          "fps": 279.4
+        },
+        "mobile_1t": {
+          "mean_ms": 13.25,
+          "median_ms": 13.33,
+          "fps": 75.4
+        }
+      }
+    },
+    {
+      "key": "seg_unet_mnv2_224",
+      "short_label": "U-Net MNv2\n(224px 6-cls)",
+      "label": "U-Net MNv2 (224px 6-cls)",
+      "pillar": "Segmentação",
+      "metric_name": "mIoU 6-cls (Cerejas)",
+      "calib_samples": 48,
+      "test_samples": 85,
+      "fp32": {
+        "size_mb": 26.5,
+        "test_metric_pct": 47.78,
+        "edge_mt": {
+          "mean_ms": 17.33,
+          "median_ms": 17.05,
+          "fps": 57.7
+        }
+      },
+      "dynamic_int8": {
+        "size_mb": 6.85,
+        "compression_vs_fp32_pct": 74.1,
+        "test_metric_pct": 44.6,
+        "delta_vs_fp32_pp": -3.18,
+        "agreement_vs_fp32_pct": 97.34
+      },
+      "static_ptq_int8": {
+        "size_mb": 7.06,
+        "compression_vs_fp32_pct": 73.4,
+        "test_metric_pct": 46.94,
+        "delta_vs_fp32_pp": -0.84,
+        "recovery_vs_dynamic_pp": 2.33,
+        "agreement_vs_fp32_pct": 97.65,
+        "edge_mt": {
+          "mean_ms": 13.09,
+          "median_ms": 12.73,
+          "fps": 76.4
+        },
+        "mobile_1t": {
+          "mean_ms": 31.9,
+          "median_ms": 31.7,
+          "fps": 31.3
+        }
+      }
+    },
+    {
+      "key": "seg_deeplabv3p_rn18_224",
+      "short_label": "DeepLabV3+\n(224px 6-cls)",
+      "label": "DeepLabV3+ (224px 6-cls)",
+      "pillar": "Segmentação",
+      "metric_name": "mIoU 6-cls (Cerejas)",
+      "calib_samples": 48,
+      "test_samples": 85,
+      "fp32": {
+        "size_mb": 49.32,
+        "test_metric_pct": 53.17,
+        "edge_mt": {
+          "mean_ms": 18.28,
+          "median_ms": 17.82,
+          "fps": 54.7
+        }
+      },
+      "dynamic_int8": {
+        "size_mb": 12.43,
+        "compression_vs_fp32_pct": 74.8,
+        "test_metric_pct": 52.92,
+        "delta_vs_fp32_pp": -0.25,
+        "agreement_vs_fp32_pct": 99.36
+      },
+      "static_ptq_int8": {
+        "size_mb": 12.53,
+        "compression_vs_fp32_pct": 74.6,
+        "test_metric_pct": 52.29,
+        "delta_vs_fp32_pp": -0.88,
+        "recovery_vs_dynamic_pp": -0.63,
+        "agreement_vs_fp32_pct": 98.34,
+        "edge_mt": {
+          "mean_ms": 8.59,
+          "median_ms": 8.53,
+          "fps": 116.4
+        },
+        "mobile_1t": {
+          "mean_ms": 33.18,
+          "median_ms": 32.66,
+          "fps": 30.1
+        }
+      }
+    },
+    {
+      "key": "seg_unetpp_mnv2_288",
+      "short_label": "U-Net++ MNv2\n(288px Lesão)",
+      "label": "U-Net++ MNv2 (288px Lesão)",
+      "pillar": "Segmentação",
+      "metric_name": "Dice Lesão (Pré-Crop)",
+      "calib_samples": 16,
+      "test_samples": 16,
+      "fp32": {
+        "size_mb": 17.14,
+        "test_metric_pct": 67.32,
+        "edge_mt": {
+          "mean_ms": 21.37,
+          "median_ms": 21.02,
+          "fps": 46.8
+        }
+      },
+      "dynamic_int8": {
+        "size_mb": 4.53,
+        "compression_vs_fp32_pct": 73.6,
+        "test_metric_pct": 64.23,
+        "delta_vs_fp32_pp": -3.09,
+        "agreement_vs_fp32_pct": 99.9
+      },
+      "static_ptq_int8": {
+        "size_mb": 4.73,
+        "compression_vs_fp32_pct": 72.4,
+        "test_metric_pct": 67.28,
+        "delta_vs_fp32_pp": -0.05,
+        "recovery_vs_dynamic_pp": 3.05,
+        "agreement_vs_fp32_pct": 99.99,
+        "edge_mt": {
+          "mean_ms": 20.13,
+          "median_ms": 19.7,
+          "fps": 49.7
+        },
+        "mobile_1t": {
+          "mean_ms": 50.94,
+          "median_ms": 50.02,
+          "fps": 19.6
+        }
+      }
+    }
+  ],
+  "figure": "fig16b_onnx_ptq_static_vs_dynamic.png"
+}

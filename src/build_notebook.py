@@ -1,13 +1,14 @@
 """Gera dois Jupyter Notebooks reproduzíveis:
 1) notebooks/cafe_pdi_pipeline_completo.ipynb (execução local integrada ao pacote src/)
-2) deliverables/Cafe_PdI_Colab_Demo.ipynb (100% autocontido para Google Colab: pip install,
-   GPU/CPU automático, demonstração ao vivo dos 3 pilares direto do Hugging Face e gráficos
-   reais dos 13 datasets sem depender de nenhum arquivo local).
+2) deliverables/Cafe_PdI_Colab_Demo.ipynb (100% autocontido para Google Colab: pip install
+   inteligente, GPU/CPU automático, demonstração ao vivo dos 3 pilares direto do Hugging Face,
+   Grad-CAM, exportação ONNX ao vivo e gráficos reais dos 12 datasets sem depender de arquivos locais).
 """
 
 from __future__ import annotations
 
 import json
+import pprint
 from pathlib import Path
 
 import nbformat as nbf
@@ -197,8 +198,19 @@ def build_local_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         cells.append(nbf.v4.new_markdown_cell("\n".join(onnx_lines)))
         cells.append(nbf.v4.new_code_cell(
             "if (FIGS / 'fig16_producao_onnx_edge.png').exists():\n"
-            "    display(Image(filename=str(FIGS / 'fig16_producao_onnx_edge.png'), width=940))"
+            "    display(Image(filename=str(FIGS / 'fig16_producao_onnx_edge.png'), width=940))\n"
+            "if (FIGS / 'fig16b_onnx_ptq_static_vs_dynamic.png').exists():\n"
+            "    display(Image(filename=str(FIGS / 'fig16b_onnx_ptq_static_vs_dynamic.png'), width=940))\n"
+            "if (FIGS / 'fig17_evolucao_5h_sintese_final.png').exists():\n"
+            "    display(Image(filename=str(FIGS / 'fig17_evolucao_5h_sintese_final.png'), width=960))"
         ))
+
+    cells.append(nbf.v4.new_markdown_cell(
+        "## 9. Portal Interativo e Repositório Reprodutível\n\n"
+        "- **GitHub Page Interativa:** [https://tassid.github.io/pdi-projeto-final/](https://tassid.github.io/pdi-projeto-final/)\n"
+        "- **Repositório GitHub:** [https://github.com/tassid/pdi-projeto-final](https://github.com/tassid/pdi-projeto-final)\n"
+        "- **Abrir Demo no Google Colab:** [Cafe_PdI_Colab_Demo.ipynb](https://colab.research.google.com/github/tassid/pdi-projeto-final/blob/main/notebooks/Cafe_PdI_Colab_Demo.ipynb)"
+    ))
 
     nb["cells"] = cells
     nb["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
@@ -364,21 +376,67 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
                 "Speedup_Edge": r["speedup_edge_mt"],
             })
 
+    det_pr_rows_colab = []
+    s8_d = det_res.get("session8_br_480_and_pr_curves", {})
+    if s8_d and s8_d.get("pr_f1_curves_480px"):
+        for ds_k, ds_lbl in [
+            ("decafia_leaf_det", "DeCafIA (480px)"),
+            ("agml_coffee_det", "AgML Frutos (480px)"),
+            ("br_rust_miner_det", "Lavoura BR 100% (480px)"),
+        ]:
+            m_map = s8_d["pr_f1_curves_480px"].get(ds_k, {}).get("models", {})
+            for m_k in ("YOLOv8n", "YOLO11n", "YOLOv8n_CLAHE"):
+                if m_k not in m_map:
+                    continue
+                mv = m_map[m_k]
+                op = mv["optimal_f1_point"]
+                det_pr_rows_colab.append({
+                    "Dataset": ds_lbl,
+                    "Modelo": m_k.replace("_", "+"),
+                    "mAP50_pct": round(mv["mAP50"] * 100, 1),
+                    "mAP50_95_pct": round(mv["mAP50_95"] * 100, 1),
+                    "F1_Otimo_pct": round(op["f1"] * 100, 1),
+                    "Conf_Otimo": round(op["conf"], 2),
+                    "Prec_Otimo_pct": round(op["precision"] * 100, 1),
+                    "Rec_Otimo_pct": round(op["recall"] * 100, 1),
+                })
+
     cells.append(nbf.v4.new_markdown_cell(
         "# ☕ Processamento de Imagens (PdI) e Visão Computacional na Cadeia Produtiva do Café — Demonstração Google Colab\n\n"
         "**Disciplina:** Processamento de Imagens (PdI) — Prof. Pedro  \n"
+        "**Portal Interativo (GitHub Page):** [https://tassid.github.io/pdi-projeto-final/](https://tassid.github.io/pdi-projeto-final/)  \n"
+        "**Repositório Oficial:** [https://github.com/tassid/pdi-projeto-final](https://github.com/tassid/pdi-projeto-final)  \n\n"
         "**Como usar no Google Colab:**\n"
-        "1. Faça upload apenas deste arquivo `.ipynb` no [Google Colab](https://colab.research.google.com/) (recomendado ativar *Ambiente de execução → Alterar tipo de ambiente → GPU T4*, mas também roda em CPU).\n"
+        "1. Clique em **Abrir no Colab** pelo repositório/portal ou faça upload deste arquivo `.ipynb` no [Google Colab](https://colab.research.google.com/) (recomendado ativar *Ambiente de execução → Alterar tipo de ambiente → GPU T4*, mas também roda integralmente em CPU).\n"
         "2. Execute **Ambiente de execução → Executar tudo** (`Ctrl+F9`).\n"
-        f"3. O notebook é **100% autocontido**: instala pacotes, carrega datasets reais direto do **Hugging Face Hub**, demonstra ao vivo o pipeline clássico de **PdI**, executa demonstrações reais dos **3 pilares (Classificação, Detecção e Segmentação)** e plota os resultados consolidados dos **{len(cls_res['datasets']) + len(det_res['datasets']) + len(seg_res['datasets'])} datasets executados**.\n\n"
-        "> 💡 **Dica de apresentação:** Mantenha `DEMO_RAPIDA = True` para executar ao vivo em sala (~3 minutos em GPU T4). Altere para `False` para treinar com mais épocas."
+        f"3. O notebook é **100% autocontido e validado ponta a ponta**: instala apenas pacotes ausentes, carrega datasets reais direto do **Hugging Face Hub**, demonstra ao vivo o pipeline clássico de **PdI**, executa demonstrações reais dos **3 pilares (Classificação, Detecção e Segmentação)**, **Grad-CAM (XAI)** e **exportação ONNX**, além de plotar os resultados consolidados dos **{len(cls_res['datasets']) + len(det_res['datasets']) + len(seg_res['datasets'])} datasets executados**.\n\n"
+        "> 💡 **Dica de apresentação:** Mantenha `DEMO_RAPIDA = True` para executar ao vivo em ~2–3 minutos (GPU T4 ou CPU). Altere para `False` para treinar com mais épocas."
     ))
 
-    # Célula 1: Instalação e ambiente
+    # Célula 1: Instalação inteligente e ambiente
     cells.append(nbf.v4.new_markdown_cell("## 0. Configuração do Ambiente (Google Colab / GPU ou CPU)"))
     cells.append(nbf.v4.new_code_cell(
-        "# Instala dependências necessárias no Google Colab (em ambiente local, já estarão presentes)\n"
-        "!pip install -q datasets huggingface_hub ultralytics segmentation-models-pytorch opencv-python-headless scikit-learn matplotlib seaborn pandas\n\n"
+        "# Instala automaticamente apenas os pacotes ausentes (rápido localmente e 100% autocontido no Google Colab)\n"
+        "import importlib.util, subprocess, sys\n"
+        "REQUIRED_PKGS = [\n"
+        "    ('datasets', 'datasets'),\n"
+        "    ('huggingface_hub', 'huggingface_hub'),\n"
+        "    ('ultralytics', 'ultralytics'),\n"
+        "    ('segmentation_models_pytorch', 'segmentation-models-pytorch'),\n"
+        "    ('cv2', 'opencv-python-headless'),\n"
+        "    ('sklearn', 'scikit-learn'),\n"
+        "    ('matplotlib', 'matplotlib'),\n"
+        "    ('seaborn', 'seaborn'),\n"
+        "    ('pandas', 'pandas'),\n"
+        "    ('onnx', 'onnx'),\n"
+        "    ('onnxruntime', 'onnxruntime'),\n"
+        "]\n"
+        "missing = [pip_name for mod_name, pip_name in REQUIRED_PKGS if importlib.util.find_spec(mod_name) is None]\n"
+        "if missing:\n"
+        "    print('Instalando pacotes ausentes:', missing)\n"
+        "    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', *missing])\n"
+        "else:\n"
+        "    print('Todas as dependências já estão instaladas.')\n\n"
         "import os, time, json, warnings\n"
         "warnings.filterwarnings('ignore')\n"
         "os.environ['HF_HUB_DISABLE_XET'] = '1'\n\n"
@@ -399,38 +457,42 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "from sklearn.metrics import accuracy_score, f1_score, confusion_matrix\n"
         "from datasets import load_dataset\n\n"
         "SEED = 42\n"
-        "DEMO_RAPIDA = True  # True = execução ao vivo em ~3 min no Colab; False = treino estendido\n"
+        "DEMO_RAPIDA = True  # True = execução ao vivo em ~2-3 min no Colab; False = treino estendido\n"
         "DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\n"
         "np.random.seed(SEED)\n"
         "torch.manual_seed(SEED)\n"
         "print(f'PyTorch {torch.__version__} | Dispositivo: {DEVICE}', torch.cuda.get_device_name(0) if torch.cuda.is_available() else '(CPU)')"
     ))
 
-    # Célula 2: Lista de Processos + Inventário dos 13 datasets
+    # Célula 2: Lista de Processos + Inventário dos 12 datasets
     cells.append(nbf.v4.new_markdown_cell(
         "## 1. Metodologia, Lista de Processos (P1–P10) e Catálogo Hugging Face\n\n"
-        "O projeto seguiu **10 macroprocessos auditáveis**:\n"
+        "O projeto seguiu **10 macroprocessos auditáveis** ao longo de **10 sessões de melhoria contínua (5h)**:\n"
         f"- **P1.** Levantamento sistemático no Hugging Face Hub (**{cat['total_cataloged']} bases catalogadas → {len(cls_res['datasets']) + len(det_res['datasets']) + len(seg_res['datasets'])} executadas** cobrindo Folha, Lavoura, Cereja, Grão Cru e Torra).\n"
-        "- **P2.** Ingestão padronizada em Parquet (evitando erro HTTP 429), conversão COCO→YOLO e limpeza real de rótulos (`'ferrugemw' → 'ferrugem'`).\n"
+        "- **P2.** Ingestão padronizada em Parquet (evitando erro HTTP 429), conversão COCO→YOLO e limpeza real de 37 rótulos tipográficos (`'ferrugemw' → 'ferrugem'`).\n"
         "- **P3.** Análise Exploratória (EDA): volumetria, resoluções (`224×224` a `4000×2250`) e validação de máscaras (`[0..5]` e `[0, 255]`).\n"
-        "- **P4.** Pré-processamento de PdI: redimensionamento (`INTER_AREA`/`INTER_NEAREST`), **CLAHE no canal L\\* (CIELAB)** e *data augmentation* apenas no treino.\n"
+        "- **P4.** Pré-processamento de PdI: redimensionamento (`INTER_AREA`/`INTER_NEAREST`), **CLAHE no canal L\\* (CIELAB)**, pré-recorte foliar automático e *data augmentation* apenas no treino.\n"
         "- **P5.** Particionamento sem vazamento (`SEED=42`): splits oficiais, estratificação 70/15/15 e `GroupShuffleSplit` por `leaf_id`.\n"
         "- **P6.** PdI Clássico: **118 atributos** (RGB, HSV, CIELAB, LBP, Sobel/Laplaciano, `ExG/ExR/NGRDI/VARI`) + RF/SVM e segmentação Otsu/CIELAB/Morfologia.\n"
-        "- **P7.** Deep Learning: **MobileNetV3-Small**, **ResNet18**, **YOLOv8n vs. YOLO11n**, **U-Net (MobileNetV2)** e **FPN (ResNet18)**.\n"
-        "- **P8.** Estudos de Ablação de PdI: **5 bandas multiespectrais vs. RGB** e **CLAHE vs. imagem crua**.\n"
-        "- **P9.** Avaliação quantitativa, qualitativa (matrizes, mosaicos) e custo-benefício de latência (`ms/imagem`).\n"
-        "- **P10.** Empacotamento reproduzível (fontes, notebook Colab, artigo `.docx`/`.md`, apresentação `.pptx`)."
+        "- **P7.** Deep Learning: **MobileNetV3-Small**, **ResNet18**, **EfficientNet-B0**, **Ensemble PdI+CNN**, **YOLOv8n vs. YOLO11n (480px)**, **U-Net**, **FPN**, **DeepLabV3+ (224px)** e **U-Net++ (288px)**.\n"
+        "- **P8.** Estudos de Ablação de PdI (Multiespectral 5 Bandas + CLAHE), **Cross-Dataset (Zero-Shot / LODO / Few-Shot)** e **Interpretabilidade (Grad-CAM + Permutation/LOFO)**.\n"
+        "- **P9.** Curvas Precision-Recall/F1×Confiança, análise de erros e **Exportação ONNX / INT8** validada para Edge/Mobile.\n"
+        "- **P10.** Reprodutibilidade total: validação executável do Colab, artigo `.docx`/`.md`, slides `.pptx`, lista de processos e **GitHub Page interativa** (`https://tassid.github.io/pdi-projeto-final/`)."
     ))
 
+    def _py_literal(obj) -> str:
+        return pprint.pformat(obj, width=120, sort_dicts=False)
+
     cells.append(nbf.v4.new_code_cell(
-        f"BENCHMARK_CLS = pd.DataFrame({json.dumps(cls_summary_rows, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_CLS_192 = pd.DataFrame({json.dumps(cls_ref_rows, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_CROSS = pd.DataFrame({json.dumps(cross_rows_colab, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_XAI_PDI = pd.DataFrame({json.dumps(xai_rows_colab, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_DET = pd.DataFrame({json.dumps(det_summary_rows, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_SEG = pd.DataFrame({json.dumps(seg_summary_rows, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_SEG_REFINED = pd.DataFrame({json.dumps(seg_ref_rows_colab, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_ONNX_EDGE = pd.DataFrame({json.dumps(onnx_rows_colab, ensure_ascii=False, indent=2)})\n\n"
+        f"BENCHMARK_CLS = pd.DataFrame({_py_literal(cls_summary_rows)})\n"
+        f"BENCHMARK_CLS_192 = pd.DataFrame({_py_literal(cls_ref_rows)})\n"
+        f"BENCHMARK_CROSS = pd.DataFrame({_py_literal(cross_rows_colab)})\n"
+        f"BENCHMARK_XAI_PDI = pd.DataFrame({_py_literal(xai_rows_colab)})\n"
+        f"BENCHMARK_DET = pd.DataFrame({_py_literal(det_summary_rows)})\n"
+        f"BENCHMARK_DET_PR = pd.DataFrame({_py_literal(det_pr_rows_colab)})\n"
+        f"BENCHMARK_SEG = pd.DataFrame({_py_literal(seg_summary_rows)})\n"
+        f"BENCHMARK_SEG_REFINED = pd.DataFrame({_py_literal(seg_ref_rows_colab)})\n"
+        f"BENCHMARK_ONNX_EDGE = pd.DataFrame({_py_literal(onnx_rows_colab)})\n\n"
         f"print('=== RESUMO CONSOLIDADO — CLASSIFICAÇÃO ({len(cls_res['datasets'])} DATASETS, F1-MACRO %) ===')\n"
         "display(BENCHMARK_CLS)\n"
         "if len(BENCHMARK_CLS_192):\n"
@@ -442,8 +504,11 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "if len(BENCHMARK_XAI_PDI):\n"
         "    print('\\n=== INTERPRETABILIDADE PdI (TOP-15 ATRIBUTOS POR PERMUTATION IMPORTANCE — SESSÃO 5) ===')\n"
         "    display(BENCHMARK_XAI_PDI)\n"
-        "print('\\n=== RESUMO CONSOLIDADO — DETECÇÃO DE OBJETOS (3 DATASETS, mAP %) ===')\n"
+        "print('\\n=== RESUMO CONSOLIDADO — DETECÇÃO DE OBJETOS (3 DATASETS, 480px, mAP %) ===')\n"
         "display(BENCHMARK_DET)\n"
+        "if len(BENCHMARK_DET_PR):\n"
+        "    print('\\n=== CALIBRAÇÃO OPERACIONAL PR / F1 × CONFIANÇA (SESSÃO 8 — 480px) ===')\n"
+        "    display(BENCHMARK_DET_PR)\n"
         "print('\\n=== RESUMO CONSOLIDADO — SEGMENTAÇÃO SEMÂNTICA (2 DATASETS) ===')\n"
         "display(BENCHMARK_SEG)\n"
         "if len(BENCHMARK_SEG_REFINED):\n"
@@ -535,7 +600,7 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "svm.fit(X_tr, y[tr_i])\n"
         "pred_svm = svm.predict(X_te)\n"
         "print(f'[AO VIVO] PdI Clássico (118 feat.) + SVM-RBF -> Acc: {accuracy_score(y[te_i], pred_svm)*100:.1f}% | F1-Macro: {f1_score(y[te_i], pred_svm, average=\"macro\")*100:.1f}%')\n\n"
-        "# Gráfico consolidado dos 8 datasets do benchmark completo\n"
+        "# Gráfico consolidado dos 7 datasets do benchmark completo\n"
         "fig, ax = plt.subplots(figsize=(13.5, 5.2))\n"
         "x = np.arange(len(BENCHMARK_CLS)); w = 0.2\n"
         "for idx, (col, lbl, clr) in enumerate([('PdI_RF_F1','PdI-RF','#B67332'), ('PdI_SVM_F1','PdI-SVM','#6F4E37'), ('MobileNetV3_F1','MobileNetV3','#2E7D32'), ('ResNet18_F1','ResNet18','#3B2314')]):\n"
@@ -678,6 +743,52 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "    ax.set_xlabel('Latência Média Batch=1 em CPU (ms — menor é melhor)')\n"
         "    ax.set_title('Produção Edge/Mobile (Sessão 9) — Latência PyTorch vs. ONNX nos 3 Pilares', fontweight='bold')\n"
         "    ax.grid(axis='x', alpha=0.35); ax.legend(); plt.tight_layout(); plt.show()"
+    ))
+
+    # Célula 8: Demo ao vivo de Exportação ONNX & Paridade Numérica (Sessão 9)
+    cells.append(nbf.v4.new_markdown_cell(
+        "## 7. Demonstração Ao Vivo — Exportação ONNX, Paridade Numérica e Speedup (Sessão 9)\n"
+        "Exporta um classificador **MobileNetV3-Small** para formato **ONNX (opset 17)** em tempo real, valida o grafo com `onnx.checker`, "
+        "confere a paridade numérica máxima (`max_abs_diff` e similaridade de cosseno) e mede o speedup PyTorch vs. ONNX Runtime em `Batch=1`."
+    ))
+    cells.append(nbf.v4.new_code_cell(
+        "import inspect, tempfile, onnx, onnxruntime as ort\n\n"
+        "mn_demo = models.mobilenet_v3_small(weights=models.MobileNet_V3_Small_Weights.DEFAULT).cpu().eval()\n"
+        "dummy_x = torch.randn(1, 3, 128, 128)\n"
+        "with tempfile.TemporaryDirectory() as tmpd:\n"
+        "    onnx_fp = os.path.join(tmpd, 'mobilenetv3_demo.onnx')\n"
+        "    export_kw = dict(opset_version=17, input_names=['input'], output_names=['logits'], dynamic_axes={'input': {0: 'batch'}, 'logits': {0: 'batch'}})\n"
+        "    if 'dynamo' in inspect.signature(torch.onnx.export).parameters:\n"
+        "        export_kw['dynamo'] = False\n"
+        "    torch.onnx.export(mn_demo, dummy_x, onnx_fp, **export_kw)\n"
+        "    onnx.checker.check_model(onnx.load(onnx_fp))\n"
+        "    size_mb = os.path.getsize(onnx_fp) / (1024 * 1024)\n\n"
+        "    with torch.no_grad():\n"
+        "        y_pt = mn_demo(dummy_x).numpy()\n"
+        "    sess = ort.InferenceSession(onnx_fp, providers=['CPUExecutionProvider'])\n"
+        "    y_ox = sess.run(None, {'input': dummy_x.numpy()})[0]\n"
+        "    max_diff = float(np.max(np.abs(y_pt - y_ox)))\n"
+        "    cos_sim = float(np.dot(y_pt.ravel(), y_ox.ravel()) / (np.linalg.norm(y_pt) * np.linalg.norm(y_ox) + 1e-12))\n\n"
+        "    # Benchmark rápido Batch=1 (warmup + 40 iterações)\n"
+        "    for _ in range(5):\n"
+        "        with torch.no_grad(): mn_demo(dummy_x)\n"
+        "        sess.run(None, {'input': dummy_x.numpy()})\n"
+        "    t0 = time.perf_counter()\n"
+        "    with torch.no_grad():\n"
+        "        for _ in range(40): mn_demo(dummy_x)\n"
+        "    pt_ms = (time.perf_counter() - t0) * 1000 / 40\n"
+        "    t0 = time.perf_counter()\n"
+        "    for _ in range(40): sess.run(None, {'input': dummy_x.numpy()})\n"
+        "    ox_ms = (time.perf_counter() - t0) * 1000 / 40\n"
+        "    print(f'[AO VIVO ONNX] Grafo válido ({size_mb:.2f} MB) | max_abs_diff={max_diff:.2e} | cos_sim={cos_sim:.6f}')\n"
+        "    print(f'[AO VIVO ONNX] PyTorch CPU: {pt_ms:.2f} ms ({1000/pt_ms:.1f} FPS) -> ONNX Runtime: {ox_ms:.2f} ms ({1000/ox_ms:.1f} FPS) | Speedup: {pt_ms/ox_ms:.2f}x')"
+    ))
+
+    cells.append(nbf.v4.new_markdown_cell(
+        "---\n"
+        "### Portal Interativo, Artigo e Apresentação Completa\n"
+        "- 🌐 **GitHub Page Interativa (todos os gráficos, tabelas e simulador Mobile ONNX):** [https://tassid.github.io/pdi-projeto-final/](https://tassid.github.io/pdi-projeto-final/)\n"
+        "- 📂 **Repositório Completo (fontes, JSONs e entregáveis `.docx`/`.pptx`):** [https://github.com/tassid/pdi-projeto-final](https://github.com/tassid/pdi-projeto-final)"
     ))
 
     nb["cells"] = cells

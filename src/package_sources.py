@@ -10,7 +10,7 @@ from config import BASE_DIR, DELIVERABLES_DIR
 
 def package_sources() -> Path:
     out_zip = DELIVERABLES_DIR / "cafe_pdi_fontes.zip"
-    include_top = ["README.md", "requirements.txt", "config.py", "LISTA_DE_PROCESSOS.md"]
+    include_top = ["README.md", "requirements.txt", "config.py", "LISTA_DE_PROCESSOS.md", "docs/index.html"]
     include_dirs = ["src", "notebooks", "results"]
 
     with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:

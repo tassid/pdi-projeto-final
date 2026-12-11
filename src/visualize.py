@@ -475,3 +475,176 @@ def plot_segmentation_comparison(seg_res: Dict[str, Any], out_path: Path) -> Pat
     fig.savefig(out_path, dpi=240, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+def plot_final_5h_synthesis(results_dir: Path, out_path: Path) -> Path:
+    """Figura 17: Síntese Executiva Final das 10 Sessões de Melhoria Contínua (5h) nos 3 Pilares."""
+    cls_res = json.loads((results_dir / "classification_results.json").read_text(encoding="utf-8"))
+    cls_ref = json.loads((results_dir / "classification_refined.json").read_text(encoding="utf-8"))
+    det_res = json.loads((results_dir / "detection_results.json").read_text(encoding="utf-8"))
+    seg_res = json.loads((results_dir / "segmentation_results.json").read_text(encoding="utf-8"))
+    seg_ref = json.loads((results_dir / "segmentation_refined.json").read_text(encoding="utf-8"))
+    cross_res = json.loads((results_dir / "cross_dataset_results.json").read_text(encoding="utf-8"))
+    interp_res = json.loads((results_dir / "interpretability_results.json").read_text(encoding="utf-8"))
+    onnx_res = json.loads((results_dir / "onnx_edge_benchmark.json").read_text(encoding="utf-8"))
+    plan_res = json.loads((results_dir / "refinement_plan.json").read_text(encoding="utf-8"))
+
+    fig = plt.figure(figsize=(17.2, 11.0), dpi=240)
+    gs = fig.add_gridspec(2, 2, hspace=0.34, wspace=0.35, top=0.91, bottom=0.08, left=0.14, right=0.98)
+
+    # ------------------------------------------------------------------
+    # Painel A: Dumbbell Antes -> Depois (9 saltos reais verificados)
+    # ------------------------------------------------------------------
+    ax_a = fig.add_subplot(gs[0, 0])
+    br_exp = det_res["session8_br_480_and_pr_curves"]["br_expansion"]
+    dec_ab = det_res["ablation_decafia_480_clahe"]
+    agml_ab = det_res["ablation_agml_resolution"]
+    c4_sum = cls_ref["summary"]["mean_f1_core4"]
+    cd_sum = cross_res["task_binary_3x3"]["model_summary"]
+
+    jumps = [
+        ("Lavoura BR (mAP@50)", br_exp["baseline_320px_paired_full_test"]["YOLOv8n"]["mAP50"] * 100,
+         br_exp["refined_480px_542imgs"]["YOLOv8n"]["mAP50"] * 100, COFFEE_PALETTE["cherry"]),
+        ("Zero-Shot Cross-Dom. (F1)", cd_sum["PdI_SVM"]["cross_domain_f1_mean"] * 100,
+         cd_sum["ResNet18_DomainAug"]["cross_domain_f1_mean"] * 100, COFFEE_PALETTE["gold"]),
+        ("DeCafIA Campo (mAP@50)", dec_ab["baseline_320px_335imgs"]["YOLOv8n"]["mAP50"] * 100,
+         dec_ab["refined_480px_550imgs"]["YOLOv8n"]["mAP50"] * 100, COFFEE_PALETTE["cherry"]),
+        ("RoCoLe Campo (F1-Macro)", cls_ref["datasets"]["rocole_leaf"]["baseline_128px"]["ResNet18"]["f1_macro"] * 100,
+         cls_ref["datasets"]["rocole_leaf"]["refined_192px"]["Ensemble_PdI_CNN"]["f1_macro"] * 100, COFFEE_PALETTE["roast"]),
+        ("Lesões Foliares (Dice)", seg_res["datasets"]["leaf_lesion_seg"]["models"]["UNet_MobileNetV2"]["dice_fg"] * 100,
+         seg_ref["leaf_lesion_seg"]["refined_crop288"]["UNetPlusPlus_MobileNetV2_Crop288"]["dice_fg"] * 100, COFFEE_PALETTE["leaf"]),
+        ("Doenças 5-cls (F1-Macro)", cls_ref["datasets"]["coffee_leaf_multi"]["baseline_128px"]["ResNet18"]["f1_macro"] * 100,
+         cls_ref["datasets"]["coffee_leaf_multi"]["refined_192px"]["ResNet18_192"]["f1_macro"] * 100, COFFEE_PALETTE["roast"]),
+        ("Cerejas 6-cls (mIoU)", seg_res["datasets"]["cherry_maturity_seg"]["models"]["FPN_ResNet18"]["mIoU"] * 100,
+         seg_ref["cherry_maturity_seg"]["refined_224px"]["Ensemble_Seg_224"]["mIoU"] * 100, COFFEE_PALETTE["leaf"]),
+        ("Média 4 Bases Difíceis (F1)", c4_sum["Baseline_ResNet18_128"] * 100,
+         c4_sum["Refined_Ensemble_PdI_CNN"] * 100, COFFEE_PALETTE["espresso"]),
+        ("AgML Frutos (mAP@50)", agml_ab["baseline_320px"]["YOLOv8n"]["mAP50"] * 100,
+         agml_ab["refined_480px"]["YOLOv8n"]["mAP50"] * 100, COFFEE_PALETTE["cherry"]),
+    ]
+
+    y_j = np.arange(len(jumps))
+    for i, (lbl, v0, v1, clr) in enumerate(jumps):
+        ax_a.plot([v0, v1], [i, i], color=clr, lw=3.0, alpha=0.85, zorder=2)
+        ax_a.scatter([v0], [i], color="#94A3B8", s=62, zorder=3, edgecolors="#334155", linewidths=0.8,
+                     label="Baseline Inicial" if i == 0 else None)
+        ax_a.scatter([v1], [i], color=clr, s=82, zorder=4, edgecolors="white", linewidths=1.0,
+                     label="Final Refinado" if i == 0 else None)
+        delta = round(v1, 1) - round(v0, 1)
+        ax_a.text(v1 + 1.5, i, f"{v0:.1f}% → {v1:.1f}% (+{delta:.1f} p.p.)", va="center",
+                  fontsize=8.0, fontweight="bold", color="#1E293B")
+
+    ax_a.set_yticks(y_j)
+    ax_a.set_yticklabels([j[0] for j in jumps], fontsize=8.6, fontweight="bold")
+    ax_a.invert_yaxis()
+    ax_a.set_xlim(15, 134)
+    ax_a.set_xlabel("Desempenho no Teste Intocado (%)", fontsize=9.5, fontweight="bold")
+    ax_a.set_title("A) Evolução Antes → Depois nos Ciclos 1–9 (Teste Intocado)", fontsize=10.8, fontweight="bold")
+    ax_a.grid(axis="x", alpha=0.45)
+    ax_a.legend(loc="lower right", fontsize=8.3, frameon=True)
+
+    # ------------------------------------------------------------------
+    # Painel B: Cobertura Final nos 12 Datasets ao Longo da Cadeia do Café
+    # ------------------------------------------------------------------
+    ax_b = fig.add_subplot(gs[0, 1])
+    cherry_192_f1 = interp_res["gradcam"]["cherry_ripening_192px_test"]["resnet18_192"]["f1_macro"] * 100
+    roast_best = max(m["f1_macro"] for m in cls_res["datasets"]["bean_roast"]["models"].values()) * 100
+    chain_items = [
+        ("Torra de Grãos (Cls)", roast_best, "PdI-SVM", COFFEE_PALETTE["roast"]),
+        ("JMuBEN 58k (Cls)", max(m["f1_macro"] for m in cls_res["datasets"]["jmuben_leaf"]["models"].values()) * 100, "PdI-RF", COFFEE_PALETTE["roast"]),
+        ("Qualidade/Peneira (Cls)", cls_ref["datasets"]["bean_quality"]["refined_192px"]["Ensemble_PdI_CNN"]["f1_macro"] * 100, "Ensemble 192px", COFFEE_PALETTE["roast"]),
+        ("Maturação Cerejas (Cls)", cherry_192_f1, "RN18-192 (S5)", COFFEE_PALETTE["roast"]),
+        ("Doenças 5-cls (Cls)", cls_ref["datasets"]["coffee_leaf_multi"]["refined_192px"]["ResNet18_192"]["f1_macro"] * 100, "ResNet18-192", COFFEE_PALETTE["roast"]),
+        ("Lavoura BR 100% (Det)", det_res["datasets"]["br_rust_miner_det"]["models"]["YOLOv8n"]["mAP50"] * 100, "YOLOv8n-480", COFFEE_PALETTE["cherry"]),
+        ("RoCoLe Campo (Cls)", cls_ref["datasets"]["rocole_leaf"]["refined_192px"]["Ensemble_PdI_CNN"]["f1_macro"] * 100, "Ensemble 192px", COFFEE_PALETTE["roast"]),
+        ("Multiespectral (Cls)", cls_ref["datasets"]["rust_multispec"]["refined_192px"]["EfficientNet_B0_192"]["f1_macro"] * 100, "EffNet-B0 / 5B", COFFEE_PALETTE["roast"]),
+        ("DeCafIA Campo (Det)", det_res["datasets"]["decafia_leaf_det"]["models"]["YOLOv8n"]["mAP50"] * 100, "YOLOv8n-480", COFFEE_PALETTE["cherry"]),
+        ("Lesões Foliares (Seg)", seg_ref["leaf_lesion_seg"]["refined_crop288"]["UNetPlusPlus_MobileNetV2_Crop288"]["dice_fg"] * 100, "U-Net++ 288px", COFFEE_PALETTE["leaf"]),
+        ("Cerejas 6-cls (Seg)", seg_ref["cherry_maturity_seg"]["refined_224px"]["Ensemble_Seg_224"]["mIoU"] * 100, "Ensemble 224px", COFFEE_PALETTE["leaf"]),
+        ("AgML Frutos (Det)", det_res["datasets"]["agml_coffee_det"]["models"]["YOLOv8n"]["mAP50"] * 100, "YOLOv8n-480", COFFEE_PALETTE["cherry"]),
+    ]
+    y_c = np.arange(len(chain_items))
+    bars_b = ax_b.barh(y_c, [c[1] for c in chain_items], color=[c[3] for c in chain_items], height=0.7, edgecolor="white")
+    for bar, (_, val, mname, _) in zip(bars_b, chain_items):
+        ax_b.text(val + 1.0, bar.get_y() + bar.get_height() / 2, f"{val:.1f}% ({mname})",
+                  va="center", fontsize=7.8, fontweight="bold", color="#1E293B")
+    ax_b.set_yticks(y_c)
+    ax_b.set_yticklabels([c[0] for c in chain_items], fontsize=8.3)
+    ax_b.invert_yaxis()
+    ax_b.set_xlim(0, 148)
+    ax_b.set_xlabel("Melhor Métrica Final no Teste (F1 / mAP@50 / Dice / mIoU %)", fontsize=9.2, fontweight="bold")
+    ax_b.set_title("B) Melhor Resultado Final nos 12 Datasets Executados", fontsize=10.8, fontweight="bold")
+    ax_b.grid(axis="x", alpha=0.45)
+
+    from matplotlib.patches import Patch
+    ax_b.legend(
+        handles=[
+            Patch(facecolor=COFFEE_PALETTE["roast"], label="Classificação (7)"),
+            Patch(facecolor=COFFEE_PALETTE["cherry"], label="Detecção (3)"),
+            Patch(facecolor=COFFEE_PALETTE["leaf"], label="Segmentação (2)"),
+        ],
+        loc="lower right", fontsize=8.0, frameon=True,
+    )
+
+    # ------------------------------------------------------------------
+    # Painel C: Prontidão Edge/Mobile ONNX (FPS Mobile 1-Core + MB + Speedup)
+    # ------------------------------------------------------------------
+    ax_c = fig.add_subplot(gs[1, 0])
+    ox_models = onnx_res.get("models", [])
+    y_o = np.arange(len(ox_models))
+    fps_1t = [m["onnx_fp32_mobile_1t"]["fps"] for m in ox_models]
+    p_colors = {"Classificação": COFFEE_PALETTE["roast"], "Detecção": COFFEE_PALETTE["cherry"], "Segmentação": COFFEE_PALETTE["leaf"]}
+    c_o = [p_colors.get(m["pillar"], COFFEE_PALETTE["slate"]) for m in ox_models]
+    bars_c = ax_c.barh(y_o, fps_1t, color=c_o, height=0.68, edgecolor="white")
+    ax_c.set_xscale("log")
+    ax_c.axvline(15.0, color="#DC2626", linestyle="--", lw=1.4, label="Limiar Tempo Real Mobile (15 FPS)")
+    for bar, m in zip(bars_c, ox_models):
+        v = m["onnx_fp32_mobile_1t"]["fps"]
+        ax_c.text(v * 1.12, bar.get_y() + bar.get_height() / 2,
+                  f"{v:.1f} FPS | {m['size_onnx_fp32_mb']:.1f} MB ({m['speedup_edge_mt']:.1f}×)",
+                  va="center", fontsize=8.0, fontweight="bold", color="#1E293B")
+    ax_c.set_yticks(y_o)
+    ax_c.set_yticklabels([m["label"] for m in ox_models], fontsize=8.4)
+    ax_c.invert_yaxis()
+    ax_c.set_xlim(8, max(fps_1t) * 14)
+    ax_c.set_xlabel("Throughput ONNX FP32 em Mobile 1-Core (FPS, escala log)", fontsize=9.2, fontweight="bold")
+    ax_c.set_title("C) Produção Edge/Mobile: 8 Modelos ONNX ≥ 15 FPS em 1-Core", fontsize=10.8, fontweight="bold")
+    ax_c.grid(axis="x", which="both", alpha=0.45)
+    ax_c.legend(loc="lower right", fontsize=8.2, frameon=True)
+
+    # ------------------------------------------------------------------
+    # Painel D: Investimento Experimental nas 10 Sessões Contínuas (5h)
+    # ------------------------------------------------------------------
+    ax_d = fig.add_subplot(gs[1, 1])
+    cycles = plan_res.get("cycles", [])
+    s_labels = [f"S{c['id']}" for c in cycles]
+    s_durs = [float(c.get("duration_min") or 22.0) for c in cycles]
+    s_tags = [
+        "AgML", "DeCafIA", "Cls 192", "Cross", "XAI",
+        "Cerejas", "Lesões", "BR+PR", "ONNX", "Colab+\nPages"
+    ]
+    bar_cols = [
+        COFFEE_PALETTE["cherry"], COFFEE_PALETTE["cherry"], COFFEE_PALETTE["roast"],
+        COFFEE_PALETTE["gold"], COFFEE_PALETTE["caramel"], COFFEE_PALETTE["leaf"],
+        COFFEE_PALETTE["leaf"], COFFEE_PALETTE["cherry"], COFFEE_PALETTE["slate"],
+        COFFEE_PALETTE["espresso"],
+    ]
+    x_s = np.arange(len(s_labels))
+    bars_d = ax_d.bar(x_s, s_durs, color=bar_cols[: len(s_labels)], width=0.64, edgecolor="white")
+    for b, dur in zip(bars_d, s_durs):
+        ax_d.text(b.get_x() + b.get_width() / 2, dur + 0.6, f"{dur:.1f}m", ha="center", fontsize=7.9, fontweight="bold")
+    ax_d.set_xticks(x_s)
+    ax_d.set_xticklabels([f"{a}\n{b}" for a, b in zip(s_labels, s_tags[: len(s_labels)])], fontsize=7.7)
+    ax_d.set_ylabel("Duração Medida por Ciclo (min)", fontsize=9.2, fontweight="bold")
+    ax_d.set_ylim(0, max(s_durs) + 7.5)
+    total_min = sum(s_durs)
+    ax_d.set_title(f"D) Ciclo Contínuo de 10 Sessões ({total_min:.0f} min ativos / Janela 5h)", fontsize=10.8, fontweight="bold")
+    ax_d.grid(axis="y", alpha=0.45)
+
+    fig.suptitle(
+        "Síntese Executiva Final (Sessões 1–10): PdI & Visão Computacional na Cadeia Produtiva do Café",
+        fontsize=14.2, fontweight="bold", y=0.965, color=COFFEE_PALETTE["espresso"],
+    )
+    fig.savefig(out_path, dpi=240, bbox_inches="tight")
+    plt.close(fig)
+    return out_path

@@ -1,0 +1,55 @@
+{
+  "audited_at": "2026-12-11T17:43:43-03:00",
+  "passed": true,
+  "issue_count": 0,
+  "issues": [],
+  "json_files_count": 11,
+  "figures_count": 26,
+  "docs_audit": {
+    "index_exists": true,
+    "size_kb": 85.8,
+    "nojekyll_exists": true,
+    "local_refs_checked": 52,
+    "missing_local_refs": [],
+    "docs_png_count": 26,
+    "docs_webp_thumb_count": 26
+  },
+  "deliverables": {
+    "Artigo_Visao_Computacional_Cafe_PdI.docx": {
+      "exists": true,
+      "size_mb": 25.97
+    },
+    "Artigo_Visao_Computacional_Cafe_PdI.md": {
+      "exists": true,
+      "size_mb": 0.04
+    },
+    "Apresentacao_Visao_Computacional_Cafe_PdI.pptx": {
+      "exists": true,
+      "size_mb": 31.86
+    },
+    "Cafe_PdI_Colab_Demo.ipynb": {
+      "exists": true,
+      "size_mb": 0.04
+    },
+    "Lista_de_Processos_Cafe_PdI.md": {
+      "exists": true,
+      "size_mb": 0.02
+    },
+    "cafe_pdi_fontes.zip": {
+      "exists": true,
+      "size_mb": 34.6
+    }
+  },
+  "stale_text_hits": {},
+  "notebooks_validation_summary": {
+    "all_passed": true,
+    "colab_elapsed_s": 120.51,
+    "colab_code_cells": 8,
+    "colab_images": 8,
+    "colab_tables": 9,
+    "colab_errors": 0,
+    "local_elapsed_s": 2.61,
+    "local_images": 26,
+    "local_errors": 0
+  }
+}

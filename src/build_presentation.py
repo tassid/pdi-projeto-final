@@ -383,7 +383,7 @@ def build_presentation() -> Path:
     ], font_size=11.5)
 
     # =========================================================================
-    # SLIDE 6: PILAR 1 — TABELA DE CLASSIFICAÇÃO (8 DATASETS)
+    # SLIDE 6: PILAR 1 — TABELA DE CLASSIFICAÇÃO (7 DATASETS)
     # =========================================================================
     s6 = prs.slides.add_slide(blank)
     _set_slide_bg(s6, C_CREAM)
@@ -868,11 +868,38 @@ def build_presentation() -> Path:
         )
 
     # =========================================================================
+    # SLIDE SÍNTESE 5H (FIGURA 17): EVOLUÇÃO ANTES -> DEPOIS (SESSÕES 1-10)
+    # =========================================================================
+    fig16b_p = FIGURES_DIR / "fig16b_onnx_ptq_static_vs_dynamic.png"
+    if fig16b_p.exists():
+        s_ptq = prs.slides.add_slide(blank)
+        _set_slide_bg(s_ptq, C_CREAM)
+        _add_header(
+            s_ptq,
+            "Ablação INT8 no Teste Intocado — PTQ Estática QDQ vs. Dinâmica",
+            "Resgate de fidelidade e compressão (~73%) por família arquitetural (Sessão 10)",
+            len(prs.slides),
+        )
+        _add_picture_fit(s_ptq, fig16b_p, 0.55, 1.15, 12.2, 5.8)
+
+    fig17_p = FIGURES_DIR / "fig17_evolucao_5h_sintese_final.png"
+    if fig17_p.exists():
+        s_syn = prs.slides.add_slide(blank)
+        _set_slide_bg(s_syn, C_CREAM)
+        _add_header(
+            s_syn,
+            "Evolução Consolidada — 10 Sessões de Melhoria Contínua (5h)",
+            "Saltos quantitativos Antes → Depois nos 3 pilares, Cross-Dataset, Edge ONNX e linha do tempo real",
+            len(prs.slides),
+        )
+        _add_picture_fit(s_syn, fig17_p, 0.55, 1.08, 12.2, 6.0)
+
+    # =========================================================================
     # SLIDE FINAL: SÍNTESE, RECOMENDAÇÕES E ENTREGÁVEIS
     # =========================================================================
     s16 = prs.slides.add_slide(blank)
     _set_slide_bg(s16, C_CREAM)
-    _add_header(s16, "Síntese Comparativa, Conclusões e Próximos Passos", "Quando escolher PdI Clássico vs. Deep Learning na cadeia produtiva do café", len(prs.slides))
+    _add_header(s16, "Síntese Comparativa, Conclusões e Portal Público", "Quando escolher PdI Clássico vs. Deep Learning na cadeia produtiva do café", len(prs.slides))
 
     rec_headers = ["Cenário Aplicado", "Tarefa", "Abordagem Recomendada", "Justificativa Experimental"]
     rec_rows = [
@@ -885,9 +912,9 @@ def build_presentation() -> Path:
     _add_table(s16, 0.55, 1.15, 12.2, 3.35, rec_headers, rec_rows, font_size=10.5)
 
     _add_bullets(s16, 0.65, 4.78, 12.0, 2.2, [
-        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter/Colab, Lista de Processos (P1–P10), Artigo (.docx/.md), Slides (.pptx), Cross-Dataset, XAI (Grad-CAM + PdI), Segmentação 224–288px, Curvas PR/F1 e Exportação ONNX/Edge."),
-        ("Próxima etapa final (Sessão 10)", "Validação executável do Google Colab e publicação da GitHub Page interativa (docs/index.html) com todos os gráficos, tabelas, downloads e link 1-clique para o Colab."),
-    ], font_size=12.5)
+        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebooks validados ponta a ponta (local + Google Colab), Lista de Processos (P1–P10), Artigo (.docx/.md), Slides (.pptx), 26 figuras (240 DPI) e auditoria automatizada (src/audit_project.py)."),
+        ("Portal Interativo (Sessão 10 concluída)", "GitHub Page publicada em https://tassid.github.io/pdi-projeto-final/ com resultados completos, evolução 5h, ablação PTQ Estática INT8, simulador de pacote Mobile ONNX, galeria (26 figuras), downloads e botão 1-clique para o Google Colab."),
+    ], font_size=12.2)
 
     out_path = DELIVERABLES_DIR / "Apresentacao_Visao_Computacional_Cafe_PdI.pptx"
     prs.save(str(out_path))

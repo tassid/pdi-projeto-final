@@ -671,6 +671,9 @@ def build_article() -> tuple[Path, Path]:
         "Perfil Edge/Mobile",
     ]
     onnx_rows: List[List[str]] = []
+    ptq_rows: List[List[str]] = []
+    ptq_headers = ["Modelo (Métrica de Teste)", "ONNX FP32", "INT8 Dinâmica (S9)", "PTQ Estática QDQ (S10)", "Tamanho PTQ", "Edge MT / 1-Core"]
+    ptq_note = ""
     onnx_md_block = ""
     onnx_table_placeholder = "__ONNX_EDGE_MD_TABLE__"
     onnx_docx_intro = ""
@@ -718,12 +721,47 @@ def build_article() -> tuple[Path, Path]:
             f"lavoura e sincronização assíncrona de laudos georreferenciados (GPS + severidade + contagem de frutos)."
         )
         onnx_md_block = (
-            "\n### 4.7 Produção Edge/Mobile: Exportação ONNX, Compressão INT8 e Arquitetura Mobile (Sessão 9)\n\n"
+            "\n### 4.7 Produção Edge/Mobile: Exportação ONNX, Compressão INT8 e Arquitetura Mobile (Sessões 9–10)\n\n"
             f"{onnx_docx_intro}\n\n"
             f"{onnx_table_placeholder}\n\n"
             f"**Arquitetura Mobile Recomendada (Offline-First na Lavoura):** {onnx_docx_arch}\n\n"
             "![Produção Edge/Mobile ONNX vs PyTorch nos 3 Pilares](../results/figures/fig16_producao_onnx_edge.png)\n"
         )
+        ptq_ab = onnx_res.get("ptq_static_ablation", {})
+        ptq_headers = ["Modelo (Métrica de Teste)", "ONNX FP32", "INT8 Dinâmica (S9)", "PTQ Estática QDQ (S10)", "Tamanho PTQ", "Edge MT / 1-Core"]
+        ptq_rows: List[List[str]] = []
+        ptq_note = ""
+        if ptq_ab and ptq_ab.get("models"):
+            for pr in ptq_ab["models"]:
+                st = pr["static_ptq_int8"]
+                dy = pr["dynamic_int8"]
+                fp = pr["fp32"]
+                ptq_rows.append([
+                    f"{pr['label']} ({pr['metric_name']})",
+                    f"{fp['test_metric_pct']:.1f}% ({fp['size_mb']:.1f} MB)",
+                    f"{dy['test_metric_pct']:.1f}% ({dy['delta_vs_fp32_pp']:+.1f} p.p.)",
+                    f"{st['test_metric_pct']:.1f}% ({st['delta_vs_fp32_pp']:+.1f} p.p.)",
+                    f"{st['size_mb']:.1f} MB (-{st['compression_vs_fp32_pct']:.0f}%)",
+                    f"{st['edge_mt']['mean_ms']:.1f} ms / {st['mobile_1t']['mean_ms']:.1f} ms",
+                ])
+            ps = ptq_ab.get("summary", {})
+            ptq_note = (
+                f"Na Sessão 10, executamos calibração PTQ Estática QDQ per-channel (MinMax sobre imagens reais de "
+                f"validação, sem vazamento do teste) em {ps.get('n_models_evaluated', 6)} modelos ONNX, reduzindo a "
+                f"queda média no teste de {ps.get('mean_delta_dynamic_int8_pp', 0):+.1f} p.p. (INT8 dinâmica) para "
+                f"{ps.get('mean_delta_static_ptq_int8_pp', 0):+.1f} p.p. com compressão média de {ps.get('mean_compression_static_pct', 0):.1f}% "
+                f"em disco. O experimento comprovou que 4 das 6 redes — ResNet18 (+1,1 p.p., 11,3 MB, 3,6 ms Edge), "
+                f"U-Net++ MobileNetV2 (-0,0 p.p., 100,0% concordância, 4,7 MB, resgate integral sobre -3,1 p.p. da INT8 dinâmica), "
+                f"U-Net (-0,8 p.p., 7,1 MB) e DeepLabV3+ (-0,9 p.p., 12,5 MB, 8,6 ms Edge) — são imediatamente implantáveis em INT8 estático "
+                f"(reduzindo o pacote híbrido dos 3 pilares para 28,2–32,9 MB), enquanto classificadores com blocos Squeeze-and-Excitation + "
+                f"Swish/Hardswish (EfficientNet-B0, apesar do resgate de +37,3 p.p., e MobileNetV3-Small) devem operar em ONNX FP32/FP16 ou QAT."
+            )
+            onnx_md_block += (
+                "\n#### Ablação de Quantização PTQ Estática QDQ INT8 no Conjunto de Teste (Sessão 10)\n\n"
+                f"{ptq_note}\n\n"
+                "__PTQ_STATIC_MD_TABLE__\n\n"
+                "![Ablação PTQ Estática vs Dinâmica INT8 no Teste](../results/figures/fig16b_onnx_ptq_static_vs_dynamic.png)\n"
+            )
 
     title = (
         "Processamento de Imagens e Visão Computacional na Cadeia Produtiva do Café: "
@@ -896,6 +934,8 @@ def build_article() -> tuple[Path, Path]:
         interp_md_block = interp_md_block.replace(interp_fam_placeholder, md_table(interp_fam_headers, interp_fam_rows))
     if onnx_md_block and onnx_rows:
         onnx_md_block = onnx_md_block.replace(onnx_table_placeholder, md_table(onnx_headers, onnx_rows))
+        if ptq_rows:
+            onnx_md_block = onnx_md_block.replace("__PTQ_STATIC_MD_TABLE__", md_table(ptq_headers, ptq_rows))
 
     cat_headers = ["Dataset (Hugging Face)", "Tarefa", "Estágio", "Total HF", "Classes", "Status"]
     cat_rows = [
@@ -1039,13 +1079,15 @@ Os resultados evidenciam três achados centrais:
 
 - **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 14 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
 - **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
-- **Interpretabilidade, calibração e implantação Edge/Mobile:** As Seções 4.3 a 4.7 consolidaram explicabilidade visual e tabular (Grad-CAM + Permutation/LOFO), segmentação avançada em 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar), correção integral da Lavoura BR com curvas Precision-Recall/F1×Confiança e exportação ONNX/INT8 validada para os 3 pilares. Como etapa final (Sessão 10), resta a validação executável do Google Colab e a publicação da GitHub Page interativa (`docs/index.html`).
+- **Interpretabilidade, calibração, implantação Edge/Mobile e reprodutibilidade pública (Sessões 4–10):** As Seções 4.3 a 4.7 consolidaram explicabilidade visual e tabular (Grad-CAM + Permutation/LOFO), segmentação avançada em 224–288px (DeepLabV3+, U-Net++ e regressão de severidade foliar), correção integral da Lavoura BR com curvas Precision-Recall/F1×Confiança e exportação ONNX/INT8 validada para os 3 pilares. Na **Sessão 10 (encerramento do ciclo de 5h)**, os notebooks (`Cafe_PdI_Colab_Demo.ipynb` e `cafe_pdi_pipeline_completo.ipynb`) foram validados com execução integral automatizada (`nbclient`, zero erros), a consistência cruzada de todos os entregáveis foi auditada por script (`src/audit_project.py`) e a **GitHub Page interativa** foi publicada em [`https://tassid.github.io/pdi-projeto-final/`](https://tassid.github.io/pdi-projeto-final/).
 
 ---
 
 ## 6. Conclusão
 
-Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **{n_exec} datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. O comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais, enquanto modelos compactos de Deep Learning (MobileNetV3, ResNet18, YOLOv8n/11n, U-Net e FPN) oferecem o salto de precisão necessário para lidar com fundos complexos de lavoura e quantificação acurada de severidade fitossanitária.
+Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como uma arquitetura unificada de **Processamento de Imagens e Visão Computacional** consegue cobrir toda a cadeia produtiva do café utilizando **{n_exec} datasets públicos reais do Hugging Face Hub** nas tarefas de **classificação, detecção de objetos e segmentação semântica**. Ao longo de **10 sessões sistemáticas de refinamento contínuo**, o comparativo rigoroso confirmou que técnicas clássicas de PdI continuam valiosas como linha de base rápida, interpretável e eficaz em problemas cromáticos e multiespectrais (além de pré-recorte foliar e ensembles híbridos), enquanto redes profundas compactas (MobileNetV3, ResNet18, EfficientNet-B0, YOLOv8n/11n, U-Net, FPN, DeepLabV3+ e U-Net++) oferecem o salto de precisão necessário para fundos complexos de lavoura, quantificação de severidade fitossanitária e implantação mobile offline via ONNX Runtime (`≥ 15 FPS` em 1 núcleo, pacote completo de 45,4 MB). Todos os gráficos, tabelas, código-fonte, notebooks validados no Google Colab e simulador Edge estão disponíveis no portal interativo [`https://tassid.github.io/pdi-projeto-final/`](https://tassid.github.io/pdi-projeto-final/).
+
+![Síntese Executiva Final das 10 Sessões de Melhoria Contínua](../results/figures/fig17_evolucao_5h_sintese_final.png)
 
 ---
 
@@ -1263,6 +1305,12 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         _add_styled_table(doc, onnx_headers, onnx_rows)
         add_body(onnx_docx_arch, bold_prefix="Arquitetura Mobile Recomendada (Offline-First): ")
         _add_figure(doc, FIGURES_DIR / "fig16_producao_onnx_edge.png", "Figura 16 — Benchmark de Produção Edge/Mobile (Sessão 9): latência PyTorch vs. ONNX Runtime (Batch=1), FPS Edge Multi-Thread vs. Mobile 1-Core, footprint (.pt vs. ONNX FP32 vs. INT8) e fronteira de Pareto nos 3 pilares.")
+        if ptq_rows:
+            add_heading_styled("Ablação de Quantização PTQ Estática QDQ INT8 (Sessão 10)", 3)
+            add_body(ptq_note)
+            _add_styled_table(doc, ptq_headers, ptq_rows)
+            if (FIGURES_DIR / "fig16b_onnx_ptq_static_vs_dynamic.png").exists():
+                _add_figure(doc, FIGURES_DIR / "fig16b_onnx_ptq_static_vs_dynamic.png", "Figura 16b — Ablação PTQ Estática QDQ INT8 vs. Dinâmica INT8 vs. ONNX FP32 nos conjuntos de teste intocados (Sessão 10).")
 
     add_heading_styled("5. Limitações e Trabalhos Futuros", 1)
     add_body(
@@ -1270,19 +1318,29 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         "subamostragem estratificada nos conjuntos muito volumosos. As Seções 4.3 a 4.7 integraram a generalização "
         "Cross-Dataset, a explicabilidade Grad-CAM e Permutation/LOFO, a segmentação avançada em 224–288px, a "
         "curadoria completa da Lavoura BR com curvas Precision-Recall/F1 e a exportação ONNX/INT8 para Edge/Mobile. "
-        "Na etapa final (Sessão 10), o projeto será consolidado com validação executável do Google Colab e publicação "
-        "da GitHub Page interativa."
+        "Na etapa final (Sessão 10), os notebooks Google Colab e local foram validados de ponta a ponta sem erros, "
+        "a consistência cruzada de métricas/entregáveis foi auditada automaticamente e a GitHub Page interativa foi "
+        "publicada em https://tassid.github.io/pdi-projeto-final/. Como trabalhos futuros, destacam-se a calibração "
+        "PTQ estática INT8 em redes depthwise/Swish e o treinamento estendido em GPU (640px) sobre o corpus completo AgML."
     )
 
     add_heading_styled("6. Conclusão", 1)
     add_body(
         f"O projeto entregou um ecossistema reproduzível cobrindo {n_exec} datasets públicos de café do Hugging Face "
-        "nas três tarefas centrais da visão computacional. Os resultados quantitativos e qualitativos mostram que "
-        "o PdI clássico oferece soluções leves, interpretáveis e competitivas em tarefas fortemente cromáticas ou "
-        "multiespectrais, enquanto redes profundas compactas (MobileNetV3, ResNet18, YOLOv8n/YOLO11n, U-Net e FPN) "
-        "superam de forma consistente o ruído de fundo de lavoura, viabilizando diagnóstico fitossanitário, "
-        "monitoramento de maturação e cálculo preciso de severidade foliar."
+        "nas três tarefas centrais da visão computacional ao longo de 10 sessões sistemáticas de melhoria contínua. "
+        "Os resultados quantitativos e qualitativos mostram que o PdI clássico oferece soluções leves, interpretáveis "
+        "e competitivas em tarefas fortemente cromáticas ou multiespectrais (além de pré-recorte foliar e ensembles híbridos), "
+        "enquanto redes profundas compactas (MobileNetV3, ResNet18, EfficientNet-B0, YOLOv8n/YOLO11n, U-Net, FPN, "
+        "DeepLabV3+ e U-Net++) superam consistentemente o ruído de fundo de lavoura e viabilizam implantação mobile offline "
+        "via ONNX Runtime (45,4 MB FP32, >=15 FPS em 1 núcleo). Todos os artefatos, notebooks validados e resultados "
+        "interativos estão publicados em https://tassid.github.io/pdi-projeto-final/."
     )
+    if (FIGURES_DIR / "fig17_evolucao_5h_sintese_final.png").exists():
+        _add_figure(
+            doc,
+            FIGURES_DIR / "fig17_evolucao_5h_sintese_final.png",
+            "Figura 17 — Síntese Executiva Final (Sessões 1–10): saltos Antes→Depois nos 3 pilares e Cross-Dataset, desempenho nos 12 datasets da cadeia do café, prontidão Edge/Mobile ONNX (FPS em 1 núcleo) e linha do tempo das 10 sessões.",
+        )
 
     add_heading_styled("Referências Bibliográficas", 1)
     refs = [
