@@ -456,7 +456,7 @@ def build_presentation() -> Path:
     # =========================================================================
     s11 = prs.slides.add_slide(blank)
     _set_slide_bg(s11, C_CREAM)
-    _add_header(s11, "Pilar 2 — Detecção de Objetos em Cafezais (3 Datasets)", f"Comparativo YOLOv8n vs. YOLO11n ({DET_EPOCHS} épocas, {DET_IMG_SIZE}px) com limpeza de rótulos ('ferrugemw'→'ferrugem')", 11)
+    _add_header(s11, "Pilar 2 — Detecção de Objetos em Cafezais (3 Datasets)", "Comparativo YOLOv8n vs. YOLO11n (baseline 320px → refinado 480px) com limpeza de rótulos ('ferrugemw'→'ferrugem')", 11)
     _add_picture_fit(s11, FIGURES_DIR / "fig07_deteccao_comparativo_yolo.png", 0.45, 1.05, 12.4, 4.45)
 
     det_headers = ["Dataset", "Imgs (Caixas)", "YOLOv8n mAP@50", "YOLO11n mAP@50", "YOLOv8n P / R", "YOLO11n P / R"]
@@ -489,6 +489,14 @@ def build_presentation() -> Path:
         _set_slide_bg(s12b, C_WHITE)
         _add_header(s12b, "Refinamento em Alta Resolução — Frutos Pequenos (320px → 480px)", "Impacto da escala espacial sobre mAP@50, revocação e desempenho por estágio de maturação (AgML)", 13)
         _add_picture_fit(s12b, fig_res_480, 0.45, 1.08, 12.4, 5.85)
+
+    # Slide extra condicional: Refinamento DeCafIA 480px + CLAHE + AP50 por classe (Sessão 2)
+    fig_decafia_480 = FIGURES_DIR / "fig07c_decafia_480_clahe_por_classe.png"
+    if fig_decafia_480.exists():
+        s12c = prs.slides.add_slide(blank)
+        _set_slide_bg(s12c, C_WHITE)
+        _add_header(s12c, "Refinamento DeCafIA (480px) + CLAHE e AP@50 por Doença", "Evolução global e por classe (roya, coco, minador) em 550 imgs (100% do teste oficial) — Sessão 2", 14)
+        _add_picture_fit(s12c, fig_decafia_480, 0.45, 1.08, 12.4, 5.85)
 
     # =========================================================================
     # SLIDE 13: PILAR 3 — SEGMENTAÇÃO SEMÂNTICA E SEVERIDADE

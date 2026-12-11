@@ -94,6 +94,9 @@ def build_local_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
     cells.append(nbf.v4.new_markdown_cell("\n".join(det_lines)))
     cells.append(nbf.v4.new_code_cell(
         "display(Image(filename=str(FIGS / 'fig07_deteccao_comparativo_yolo.png'), width=900))\n"
+        "for extra_fig in ('fig07b_agml_resolucao_320_vs_480.png', 'fig07c_decafia_480_clahe_por_classe.png'):\n"
+        "    if (FIGS / extra_fig).exists():\n"
+        "        display(Image(filename=str(FIGS / extra_fig), width=900))\n"
         "for k, d in det_res['datasets'].items():\n"
         "    fig_p = FIGS / d['showcase_figure']\n"
         "    if fig_p.exists():\n"

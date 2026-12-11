@@ -4,13 +4,13 @@
       "hf_id": "InriaXagriscienceFM/arabica_coffee_decafia_coffeeleaf_co_field_coffee_leaf_detec",
       "short_title": "DeCafIA (Doenças em Campo)",
       "total_hf": 2315,
-      "n_used": 335,
+      "n_used": 550,
       "splits": {
-        "train": 221,
-        "val": 56,
-        "test": 58
+        "train": 288,
+        "val": 80,
+        "test": 182
       },
-      "total_boxes": 3542,
+      "total_boxes": 5761,
       "class_names": [
         "roya",
         "coco",
@@ -21,153 +21,340 @@
         "YOLOv8n": {
           "model": "yolov8n",
           "eval_split": "test",
-          "precision": 0.7421,
-          "recall": 0.5283,
-          "mAP50": 0.6065,
-          "mAP50_95": 0.4233,
+          "imgsz": 480,
+          "precision": 0.7956,
+          "recall": 0.7093,
+          "f1": 0.7499,
+          "mAP50": 0.7919,
+          "mAP50_95": 0.5786,
           "per_class_ap50": {
-            "roya": 0.346,
-            "coco": 0.6588,
-            "minador": 0.8145
+            "roya": 0.6202,
+            "coco": 0.8618,
+            "minador": 0.8937
           },
-          "train_time_s": 126.33,
-          "infer_ms_per_img": 17.81,
-          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\decafia_leaf_det_yolov8n\\weights\\best.pt",
+          "train_time_s": 331.43,
+          "infer_ms_per_img": 36.81,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\decafia_480_yolov8n_s2_480\\weights\\best.pt",
           "history": [
             {
               "epoch": 1,
-              "mAP50": 0.0422,
-              "mAP50_95": 0.0277,
-              "precision": 0.0151,
-              "recall": 0.4935
+              "mAP50": 0.0672,
+              "mAP50_95": 0.0446,
+              "precision": 0.0135,
+              "recall": 0.5286,
+              "stage": "320px"
             },
             {
               "epoch": 2,
-              "mAP50": 0.1463,
-              "mAP50_95": 0.1034,
-              "precision": 0.0189,
-              "recall": 0.6078
+              "mAP50": 0.3459,
+              "mAP50_95": 0.2366,
+              "precision": 0.8406,
+              "recall": 0.198,
+              "stage": "320px"
             },
             {
               "epoch": 3,
-              "mAP50": 0.3634,
-              "mAP50_95": 0.2567,
-              "precision": 0.8274,
-              "recall": 0.2232
+              "mAP50": 0.4519,
+              "mAP50_95": 0.3153,
+              "precision": 0.7138,
+              "recall": 0.2623,
+              "stage": "320px"
             },
             {
               "epoch": 4,
-              "mAP50": 0.4154,
-              "mAP50_95": 0.2772,
-              "precision": 0.8781,
-              "recall": 0.1636
+              "mAP50": 0.493,
+              "mAP50_95": 0.3457,
+              "precision": 0.7456,
+              "recall": 0.3694,
+              "stage": "320px"
             },
             {
               "epoch": 5,
-              "mAP50": 0.5274,
-              "mAP50_95": 0.3637,
-              "precision": 0.8114,
-              "recall": 0.3619
+              "mAP50": 0.5209,
+              "mAP50_95": 0.3638,
+              "precision": 0.7388,
+              "recall": 0.446,
+              "stage": "320px"
             },
             {
               "epoch": 6,
-              "mAP50": 0.556,
-              "mAP50_95": 0.3812,
-              "precision": 0.7823,
-              "recall": 0.4282
+              "mAP50": 0.6255,
+              "mAP50_95": 0.4351,
+              "precision": 0.728,
+              "recall": 0.548,
+              "stage": "320px"
             },
             {
               "epoch": 7,
-              "mAP50": 0.5751,
-              "mAP50_95": 0.4098,
-              "precision": 0.7336,
-              "recall": 0.4679
+              "mAP50": 0.6929,
+              "mAP50_95": 0.4764,
+              "precision": 0.7525,
+              "recall": 0.6427,
+              "stage": "320px"
             },
             {
               "epoch": 8,
-              "mAP50": 0.6498,
-              "mAP50_95": 0.4524,
-              "precision": 0.7684,
-              "recall": 0.5595
+              "mAP50": 0.7337,
+              "mAP50_95": 0.5307,
+              "precision": 0.743,
+              "recall": 0.6851,
+              "stage": "480px"
+            },
+            {
+              "epoch": 9,
+              "mAP50": 0.7822,
+              "mAP50_95": 0.5582,
+              "precision": 0.8014,
+              "recall": 0.6842,
+              "stage": "480px"
+            },
+            {
+              "epoch": 10,
+              "mAP50": 0.6311,
+              "mAP50_95": 0.4545,
+              "precision": 0.6803,
+              "recall": 0.5845,
+              "stage": "480px"
+            },
+            {
+              "epoch": 11,
+              "mAP50": 0.7798,
+              "mAP50_95": 0.5783,
+              "precision": 0.7407,
+              "recall": 0.7347,
+              "stage": "480px"
             }
-          ]
+          ],
+          "progressive_schedule": "7ep@320px + 4ep@480px",
+          "stage1_time_s": 143.5,
+          "stage2_time_s": 188.0
         },
         "YOLO11n": {
           "model": "yolo11n",
           "eval_split": "test",
-          "precision": 0.7352,
-          "recall": 0.4566,
-          "mAP50": 0.5608,
-          "mAP50_95": 0.3895,
+          "imgsz": 480,
+          "precision": 0.7897,
+          "recall": 0.6951,
+          "f1": 0.7394,
+          "mAP50": 0.7903,
+          "mAP50_95": 0.5704,
           "per_class_ap50": {
-            "roya": 0.3033,
-            "coco": 0.6497,
-            "minador": 0.7294
+            "roya": 0.6193,
+            "coco": 0.8716,
+            "minador": 0.8799
           },
-          "train_time_s": 130.4,
-          "infer_ms_per_img": 17.75,
-          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\decafia_leaf_det_yolo11n\\weights\\best.pt",
+          "train_time_s": 340.77,
+          "infer_ms_per_img": 38.3,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\decafia_480_yolo11n_s2_480\\weights\\best.pt",
           "history": [
             {
               "epoch": 1,
-              "mAP50": 0.0332,
-              "mAP50_95": 0.0203,
-              "precision": 0.0153,
-              "recall": 0.4464
+              "mAP50": 0.1139,
+              "mAP50_95": 0.0739,
+              "precision": 0.0161,
+              "recall": 0.5101,
+              "stage": "320px"
             },
             {
               "epoch": 2,
-              "mAP50": 0.0757,
-              "mAP50_95": 0.0485,
-              "precision": 0.0169,
-              "recall": 0.5592
+              "mAP50": 0.1567,
+              "mAP50_95": 0.1093,
+              "precision": 0.0167,
+              "recall": 0.5796,
+              "stage": "320px"
             },
             {
               "epoch": 3,
-              "mAP50": 0.1745,
-              "mAP50_95": 0.1097,
-              "precision": 0.0195,
-              "recall": 0.5995
+              "mAP50": 0.2329,
+              "mAP50_95": 0.1648,
+              "precision": 0.6062,
+              "recall": 0.0789,
+              "stage": "320px"
             },
             {
               "epoch": 4,
-              "mAP50": 0.2354,
-              "mAP50_95": 0.1456,
-              "precision": 0.8577,
-              "recall": 0.0916
+              "mAP50": 0.2387,
+              "mAP50_95": 0.1655,
+              "precision": 0.7453,
+              "recall": 0.1258,
+              "stage": "320px"
             },
             {
               "epoch": 5,
-              "mAP50": 0.2282,
-              "mAP50_95": 0.1645,
-              "precision": 0.7968,
-              "recall": 0.1456
+              "mAP50": 0.3923,
+              "mAP50_95": 0.2641,
+              "precision": 0.6,
+              "recall": 0.2465,
+              "stage": "320px"
             },
             {
               "epoch": 6,
-              "mAP50": 0.3939,
-              "mAP50_95": 0.2768,
-              "precision": 0.7503,
-              "recall": 0.1964
+              "mAP50": 0.5739,
+              "mAP50_95": 0.4019,
+              "precision": 0.6987,
+              "recall": 0.4862,
+              "stage": "320px"
             },
             {
               "epoch": 7,
-              "mAP50": 0.5177,
-              "mAP50_95": 0.3652,
-              "precision": 0.7442,
-              "recall": 0.3026
+              "mAP50": 0.6393,
+              "mAP50_95": 0.4465,
+              "precision": 0.7212,
+              "recall": 0.582,
+              "stage": "320px"
             },
             {
               "epoch": 8,
-              "mAP50": 0.5991,
-              "mAP50_95": 0.4304,
-              "precision": 0.7291,
-              "recall": 0.4552
+              "mAP50": 0.7216,
+              "mAP50_95": 0.5269,
+              "precision": 0.7364,
+              "recall": 0.6604,
+              "stage": "480px"
+            },
+            {
+              "epoch": 9,
+              "mAP50": 0.6793,
+              "mAP50_95": 0.5015,
+              "precision": 0.6942,
+              "recall": 0.6133,
+              "stage": "480px"
+            },
+            {
+              "epoch": 10,
+              "mAP50": 0.6459,
+              "mAP50_95": 0.4618,
+              "precision": 0.6708,
+              "recall": 0.6085,
+              "stage": "480px"
+            },
+            {
+              "epoch": 11,
+              "mAP50": 0.776,
+              "mAP50_95": 0.5693,
+              "precision": 0.8146,
+              "recall": 0.6922,
+              "stage": "480px"
             }
-          ]
+          ],
+          "progressive_schedule": "7ep@320px + 4ep@480px",
+          "stage1_time_s": 148.5,
+          "stage2_time_s": 192.2
+        },
+        "YOLOv8n_CLAHE": {
+          "model": "yolov8n",
+          "eval_split": "test",
+          "imgsz": 480,
+          "precision": 0.7826,
+          "recall": 0.705,
+          "f1": 0.7418,
+          "mAP50": 0.7878,
+          "mAP50_95": 0.571,
+          "per_class_ap50": {
+            "roya": 0.631,
+            "coco": 0.856,
+            "minador": 0.8764
+          },
+          "train_time_s": 324.62,
+          "infer_ms_per_img": 36.56,
+          "best_weights": "C:\\Users\\TASSI\\OpenBot\\Agents\\agent-48d2fe9f-eda1-463a-96c8-c37791712e0f\\cafe_pdi_projeto\\data\\yolo_runs\\decafia_480_yolov8n_clahe_s2_480\\weights\\best.pt",
+          "history": [
+            {
+              "epoch": 1,
+              "mAP50": 0.0701,
+              "mAP50_95": 0.0434,
+              "precision": 0.0132,
+              "recall": 0.526,
+              "stage": "320px"
+            },
+            {
+              "epoch": 2,
+              "mAP50": 0.3261,
+              "mAP50_95": 0.2156,
+              "precision": 0.8011,
+              "recall": 0.162,
+              "stage": "320px"
+            },
+            {
+              "epoch": 3,
+              "mAP50": 0.4187,
+              "mAP50_95": 0.2818,
+              "precision": 0.6081,
+              "recall": 0.2658,
+              "stage": "320px"
+            },
+            {
+              "epoch": 4,
+              "mAP50": 0.4727,
+              "mAP50_95": 0.3284,
+              "precision": 0.6558,
+              "recall": 0.3819,
+              "stage": "320px"
+            },
+            {
+              "epoch": 5,
+              "mAP50": 0.5427,
+              "mAP50_95": 0.3714,
+              "precision": 0.6803,
+              "recall": 0.4742,
+              "stage": "320px"
+            },
+            {
+              "epoch": 6,
+              "mAP50": 0.621,
+              "mAP50_95": 0.4313,
+              "precision": 0.6926,
+              "recall": 0.5445,
+              "stage": "320px"
+            },
+            {
+              "epoch": 7,
+              "mAP50": 0.6694,
+              "mAP50_95": 0.463,
+              "precision": 0.7287,
+              "recall": 0.5974,
+              "stage": "320px"
+            },
+            {
+              "epoch": 8,
+              "mAP50": 0.6778,
+              "mAP50_95": 0.4903,
+              "precision": 0.7052,
+              "recall": 0.6662,
+              "stage": "480px"
+            },
+            {
+              "epoch": 9,
+              "mAP50": 0.733,
+              "mAP50_95": 0.5312,
+              "precision": 0.8283,
+              "recall": 0.5933,
+              "stage": "480px"
+            },
+            {
+              "epoch": 10,
+              "mAP50": 0.6594,
+              "mAP50_95": 0.4823,
+              "precision": 0.7229,
+              "recall": 0.5735,
+              "stage": "480px"
+            },
+            {
+              "epoch": 11,
+              "mAP50": 0.7906,
+              "mAP50_95": 0.5899,
+              "precision": 0.7995,
+              "recall": 0.6982,
+              "stage": "480px"
+            }
+          ],
+          "progressive_schedule": "7ep@320px + 4ep@480px",
+          "stage1_time_s": 141.8,
+          "stage2_time_s": 182.8
         }
       },
-      "showcase_figure": "fig08_deteccao_decafia_leaf_det.png"
+      "showcase_figure": "fig08_deteccao_decafia_leaf_det.png",
+      "imgsz": 480,
+      "epochs": 11
     },
     "agml_coffee_det": {
       "hf_id": "Project-AgML/coffee_detection",
@@ -539,16 +726,42 @@
   },
   "ablation_clahe_decafia": {
     "raw_yolov8n": {
-      "mAP50": 0.6065,
-      "mAP50_95": 0.4233,
-      "precision": 0.7421,
-      "recall": 0.5283
+      "mAP50": 0.7919,
+      "mAP50_95": 0.5786,
+      "precision": 0.7956,
+      "recall": 0.7093,
+      "per_class_ap50": {
+        "roya": 0.6202,
+        "coco": 0.8618,
+        "minador": 0.8937
+      }
     },
     "clahe_yolov8n": {
-      "mAP50": 0.6231,
-      "mAP50_95": 0.4194,
-      "precision": 0.7126,
-      "recall": 0.562
+      "mAP50": 0.7878,
+      "mAP50_95": 0.571,
+      "precision": 0.7826,
+      "recall": 0.705,
+      "per_class_ap50": {
+        "roya": 0.631,
+        "coco": 0.856,
+        "minador": 0.8764
+      }
+    },
+    "imgsz": 480,
+    "n_used": 550,
+    "baseline_320px": {
+      "raw_yolov8n": {
+        "mAP50": 0.6065,
+        "mAP50_95": 0.4233,
+        "precision": 0.7421,
+        "recall": 0.5283
+      },
+      "clahe_yolov8n": {
+        "mAP50": 0.6231,
+        "mAP50_95": 0.4194,
+        "precision": 0.7126,
+        "recall": 0.562
+      }
     }
   },
   "ablation_agml_resolution": {
@@ -594,6 +807,191 @@
           "ripe": 0.0,
           "coffee_tree": 0.9199
         }
+      }
+    }
+  },
+  "ablation_decafia_480_clahe": {
+    "n_used": 550,
+    "splits": {
+      "train": 288,
+      "val": 80,
+      "test": 182
+    },
+    "total_boxes": 5761,
+    "box_size_stats": {
+      "roya": {
+        "count": 2210,
+        "median_area_pct": 0.168,
+        "mean_area_pct": 0.916,
+        "pct_small_under_0_5pct": 81.7
+      },
+      "coco": {
+        "count": 2356,
+        "median_area_pct": 0.41,
+        "mean_area_pct": 1.454,
+        "pct_small_under_0_5pct": 58.3
+      },
+      "minador": {
+        "count": 1195,
+        "median_area_pct": 2.21,
+        "mean_area_pct": 4.245,
+        "pct_small_under_0_5pct": 23.3
+      }
+    },
+    "baseline_320px_335imgs": {
+      "YOLOv8n": {
+        "mAP50": 0.6065,
+        "mAP50_95": 0.4233,
+        "precision": 0.7421,
+        "recall": 0.5283,
+        "infer_ms_per_img": 17.81,
+        "per_class_ap50": {
+          "roya": 0.346,
+          "coco": 0.6588,
+          "minador": 0.8145
+        }
+      },
+      "YOLO11n": {
+        "mAP50": 0.5608,
+        "mAP50_95": 0.3895,
+        "precision": 0.7352,
+        "recall": 0.4566,
+        "infer_ms_per_img": 17.75,
+        "per_class_ap50": {
+          "roya": 0.3033,
+          "coco": 0.6497,
+          "minador": 0.7294
+        }
+      },
+      "YOLOv8n_CLAHE": {
+        "mAP50": 0.6231,
+        "mAP50_95": 0.4194,
+        "precision": 0.7126,
+        "recall": 0.562
+      }
+    },
+    "baseline_320px_paired_182test": {
+      "YOLOv8n": {
+        "mAP50": 0.629,
+        "mAP50_95": 0.4214,
+        "precision": 0.7176,
+        "recall": 0.5589,
+        "f1": 0.6284,
+        "per_class_ap50": {
+          "roya": 0.3764,
+          "coco": 0.6881,
+          "minador": 0.8226
+        }
+      },
+      "YOLO11n": {
+        "mAP50": 0.5821,
+        "mAP50_95": 0.3892,
+        "precision": 0.7674,
+        "recall": 0.4663,
+        "f1": 0.5801,
+        "per_class_ap50": {
+          "roya": 0.3176,
+          "coco": 0.6736,
+          "minador": 0.7551
+        }
+      }
+    },
+    "refined_480px_550imgs": {
+      "YOLOv8n": {
+        "mAP50": 0.7919,
+        "mAP50_95": 0.5786,
+        "precision": 0.7956,
+        "recall": 0.7093,
+        "f1": 0.7499,
+        "infer_ms_per_img": 36.81,
+        "per_class_ap50": {
+          "roya": 0.6202,
+          "coco": 0.8618,
+          "minador": 0.8937
+        },
+        "progressive_schedule": "7ep@320px + 4ep@480px"
+      },
+      "YOLO11n": {
+        "mAP50": 0.7903,
+        "mAP50_95": 0.5704,
+        "precision": 0.7897,
+        "recall": 0.6951,
+        "f1": 0.7394,
+        "infer_ms_per_img": 38.3,
+        "per_class_ap50": {
+          "roya": 0.6193,
+          "coco": 0.8716,
+          "minador": 0.8799
+        },
+        "progressive_schedule": "7ep@320px + 4ep@480px"
+      },
+      "YOLOv8n_CLAHE": {
+        "mAP50": 0.7878,
+        "mAP50_95": 0.571,
+        "precision": 0.7826,
+        "recall": 0.705,
+        "f1": 0.7418,
+        "infer_ms_per_img": 36.56,
+        "per_class_ap50": {
+          "roya": 0.631,
+          "coco": 0.856,
+          "minador": 0.8764
+        },
+        "progressive_schedule": "7ep@320px + 4ep@480px"
+      }
+    },
+    "confidence_sweep_best_model": {
+      "model": "YOLOv8n",
+      "points": [
+        {
+          "conf": 0.1,
+          "precision": 0.7956,
+          "recall": 0.7093,
+          "f1": 0.7499,
+          "mAP50": 0.7895
+        },
+        {
+          "conf": 0.2,
+          "precision": 0.816,
+          "recall": 0.6914,
+          "f1": 0.7486,
+          "mAP50": 0.7759
+        },
+        {
+          "conf": 0.25,
+          "precision": 0.8487,
+          "recall": 0.6517,
+          "f1": 0.7373,
+          "mAP50": 0.7653
+        },
+        {
+          "conf": 0.35,
+          "precision": 0.8853,
+          "recall": 0.5852,
+          "f1": 0.7047,
+          "mAP50": 0.7435
+        },
+        {
+          "conf": 0.45,
+          "precision": 0.9249,
+          "recall": 0.5209,
+          "f1": 0.6665,
+          "mAP50": 0.7235
+        },
+        {
+          "conf": 0.55,
+          "precision": 0.9375,
+          "recall": 0.4467,
+          "f1": 0.6051,
+          "mAP50": 0.6931
+        }
+      ],
+      "best_f1_point": {
+        "conf": 0.1,
+        "precision": 0.7956,
+        "recall": 0.7093,
+        "f1": 0.7499,
+        "mAP50": 0.7895
       }
     }
   }

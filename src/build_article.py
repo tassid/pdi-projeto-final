@@ -158,6 +158,51 @@ def build_article() -> tuple[Path, Path]:
                 f"e recall de {_fmt_pct(cl480['recall'])}."
             )
 
+    decafia_abl = det_res.get("ablation_decafia_480_clahe", {})
+    decafia_res_note = ""
+    if decafia_abl:
+        db320 = decafia_abl["baseline_320px_335imgs"]
+        dr480 = decafia_abl.get("refined_480px_550imgs") or decafia_abl.get("refined_480px_650imgs", {})
+        if dr480:
+            v8_r = dr480["YOLOv8n"]
+            v11_r = dr480["YOLO11n"]
+            cl_r = dr480["YOLOv8n_CLAHE"]
+            roya_b = db320["YOLOv8n"].get("per_class_ap50", {}).get("roya", 0.0)
+            roya_v8 = v8_r.get("per_class_ap50", {}).get("roya", 0.0)
+            roya_v11 = v11_r.get("per_class_ap50", {}).get("roya", 0.0)
+            roya_cl = cl_r.get("per_class_ap50", {}).get("roya", 0.0)
+            best_roya = max(roya_v8, roya_v11, roya_cl)
+            coco_v8 = v8_r.get("per_class_ap50", {}).get("coco", 0.0)
+            min_v8 = v8_r.get("per_class_ap50", {}).get("minador", 0.0)
+            decafia_res_note = (
+                f"\n\n**Refinamento DeCafIA em Alta Resolução + CLAHE e AP@50 por Doença (Sessão 2):** "
+                f"ampliando a base para **{decafia_abl['n_used']} imagens anotadas** ({decafia_abl['total_boxes']} caixas, "
+                f"incluindo 100% do split oficial de teste anotado com {decafia_abl['splits'].get('test', 182)} imagens) "
+                f"e adotando treinamento progressivo **320px → 480px** ({v8_r.get('progressive_schedule', '480px')}), "
+                f"o mAP@50 evoluiu de {_fmt_pct(db320['YOLOv8n']['mAP50'])}/{_fmt_pct(db320['YOLO11n']['mAP50'])} para "
+                f"**{_fmt_pct(v8_r['mAP50'])}** (YOLOv8n, mAP@50-95 {_fmt_pct(v8_r['mAP50_95'])}), "
+                f"**{_fmt_pct(v11_r['mAP50'])}** (YOLO11n, mAP@50-95 {_fmt_pct(v11_r['mAP50_95'])}) e "
+                f"**{_fmt_pct(cl_r['mAP50'])}** (YOLOv8n+CLAHE, mAP@50-95 {_fmt_pct(cl_r['mAP50_95'])}). "
+                f"Na análise por classe, o gargalo de pústulas pequenas de ferrugem (`roya`) saltou de "
+                f"{_fmt_pct(roya_b)} para até **{_fmt_pct(best_roya)}** (com `coco` em {_fmt_pct(coco_v8)} e `minador` em {_fmt_pct(min_v8)})."
+            )
+            paired = decafia_abl.get("baseline_320px_paired_182test", {})
+            if "YOLOv8n" in paired and "YOLO11n" in paired:
+                decafia_res_note += (
+                    f" Na avaliação estritamente pareada sobre as mesmas {decafia_abl['splits'].get('test', 182)} imagens oficiais de teste, "
+                    f"os checkpoints baseline 320px registraram mAP@50 de {_fmt_pct(paired['YOLOv8n']['mAP50'])} (YOLOv8n) e "
+                    f"{_fmt_pct(paired['YOLO11n']['mAP50'])} (YOLO11n), confirmando ganho real de "
+                    f"**+{(v8_r['mAP50'] - paired['YOLOv8n']['mAP50'])*100:.1f} p.p.** no YOLOv8n e "
+                    f"**+{(v11_r['mAP50'] - paired['YOLO11n']['mAP50'])*100:.1f} p.p.** no YOLO11n."
+                )
+            sweep = decafia_abl.get("confidence_sweep_best_model", {})
+            if sweep.get("best_f1_point"):
+                bp = sweep["best_f1_point"]
+                decafia_res_note += (
+                    f" A calibração do limiar de confiança no melhor modelo ({sweep['model']}) atingiu pico de "
+                    f"F1 = **{_fmt_pct(bp['f1'])}** em `conf={bp['conf']:.2f}` (P={_fmt_pct(bp['precision'])}, R={_fmt_pct(bp['recall'])})."
+                )
+
     ch_seg = seg_ds["cherry_maturity_seg"]["models"]
     lf_seg = seg_ds["leaf_lesion_seg"]["models"]
 
@@ -302,7 +347,8 @@ def build_article() -> tuple[Path, Path]:
         c_m = det_clahe["clahe_yolov8n"]["mAP50"]
         diff_d = (c_m - r_m) * 100
         sinal_d = "+" if diff_d >= 0 else ""
-        clahe_lines.append(f"Detecção DeCafIA (YOLOv8n mAP@50): {_fmt_pct(r_m)} → {_fmt_pct(c_m)} ({sinal_d}{diff_d:.1f} p.p.)")
+        sz_tag = f" {det_clahe['imgsz']}px" if "imgsz" in det_clahe else ""
+        clahe_lines.append(f"Detecção DeCafIA{sz_tag} (YOLOv8n mAP@50): {_fmt_pct(r_m)} → {_fmt_pct(c_m)} ({sinal_d}{diff_d:.1f} p.p.)")
     clahe_text = (
         "Na ablação de pré-processamento com equalização adaptativa **CLAHE no canal L* (CIELAB)**, observamos os "
         "seguintes efeitos pareados sobre o conjunto de teste: " + "; ".join(clahe_lines) + ". "
@@ -427,9 +473,11 @@ A Tabela a seguir apresenta o desempenho de **YOLOv8n** e **YOLO11n** nos três 
 
 ![Comparativo YOLOv8n vs YOLO11n](../results/figures/fig07_deteccao_comparativo_yolo.png)
 
-Na inspeção qualitativa (`fig08_*`), nota-se que ambos os detectores compactos localizam bem lesões e frutos em primeiro plano com latência viável para processamento em campo em CPU, enquanto objetos muito pequenos, parcialmente ocluídos por folhagem densa ou em desfoque de fundo concentram a maior parte dos falsos negativos (explicando a diferença esperada entre `mAP@50` e `mAP@50-95` em {DET_EPOCHS} épocas de treinamento).{agml_res_note}
+Na inspeção qualitativa (`fig08_*`), nota-se que ambos os detectores compactos localizam bem lesões e frutos em primeiro plano com latência viável para processamento em campo em CPU, enquanto objetos muito pequenos, parcialmente ocluídos por folhagem densa ou em desfoque de fundo concentram a maior parte dos falsos negativos (explicando a diferença esperada entre `mAP@50` e `mAP@50-95` em {DET_EPOCHS} épocas de treinamento).{agml_res_note}{decafia_res_note}
 
 {"![Ablação de Resolução 320px vs 480px](../results/figures/fig07b_agml_resolucao_320_vs_480.png)" if (FIGURES_DIR / "fig07b_agml_resolucao_320_vs_480.png").exists() else ""}
+
+{"![Refinamento DeCafIA 480px + CLAHE e AP@50 por Doença](../results/figures/fig07c_decafia_480_clahe_por_classe.png)" if (FIGURES_DIR / "fig07c_decafia_480_clahe_por_classe.png").exists() else ""}
 
 ![Detecção Real — DeCafIA](../results/figures/fig08_deteccao_decafia_leaf_det.png)
 
@@ -621,6 +669,9 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
     if agml_res_note:
         add_body(agml_res_note.replace("**", "").strip())
         _add_figure(doc, FIGURES_DIR / "fig07b_agml_resolucao_320_vs_480.png", "Figura 7b — Ablação de resolução espacial (320px vs. 480px) e AP@50 por estágio de maturação na detecção de frutos de café (AgML).")
+    if decafia_res_note:
+        add_body(decafia_res_note.replace("**", "").strip())
+        _add_figure(doc, FIGURES_DIR / "fig07c_decafia_480_clahe_por_classe.png", "Figura 7c — Refinamento do DeCafIA em 480px (550 imgs) com ablação CLAHE e evolução de AP@50 por doença (roya, coco, minador).")
     _add_figure(doc, FIGURES_DIR / "fig08_deteccao_decafia_leaf_det.png", "Figura 8 — Exemplos qualitativos reais (Ground Truth vs. Predição YOLO) na detecção de doenças foliares em campo (DeCafIA).")
 
     add_heading_styled("4.4 Segmentação Semântica e Severidade Foliar (2 Datasets)", 2)
