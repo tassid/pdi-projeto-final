@@ -1,0 +1,11 @@
+# Dados temporários, pesos pesados e caches locais
+data/
+*.pt
+*.pth
+*.onnx
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+deliverables/*.zip
+.DS_Store
+Thumbs.db
