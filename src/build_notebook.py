@@ -126,8 +126,9 @@ def build_local_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
     cells.append(nbf.v4.new_markdown_cell(seg_md))
     cells.append(nbf.v4.new_code_cell(
         "display(Image(filename=str(FIGS / 'fig09_segmentacao_comparativo.png'), width=900))\n"
-        "display(Image(filename=str(FIGS / 'fig10_segmentacao_cerejas_visuais.png'), width=920))\n"
-        "display(Image(filename=str(FIGS / 'fig11_segmentacao_lesoes_visuais.png'), width=920))"
+        "for extra_s in ('fig10b_segmentacao_cerejas_224_deeplab.png', 'fig10_segmentacao_cerejas_visuais.png', 'fig14_severidade_regressao.png', 'fig11_segmentacao_lesoes_visuais.png'):\n"
+        "    if (FIGS / extra_s).exists():\n"
+        "        display(Image(filename=str(FIGS / extra_s), width=920))"
     ))
 
     cross_p = RESULTS_DIR / "cross_dataset_results.json"
@@ -287,6 +288,44 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         },
     ]
 
+    seg_ref_rows_colab = []
+    seg_ref_p = RESULTS_DIR / "segmentation_refined.json"
+    if seg_ref_p.exists():
+        sr = json.loads(seg_ref_p.read_text(encoding="utf-8"))
+        if "cherry_maturity_seg" in sr:
+            rc = sr["cherry_maturity_seg"]["refined_224px"]
+            for mk, lbl in [
+                ("UNet_MobileNetV2_224", "Cerejas 6-cls — U-Net (MNv2) 224px"),
+                ("FPN_ResNet18_224", "Cerejas 6-cls — FPN (RN18) 224px"),
+                ("DeepLabV3Plus_ResNet18_224", "Cerejas 6-cls — DeepLabV3+ (RN18) 224px"),
+                ("Ensemble_Seg_224", "Cerejas 6-cls — Ensemble 224px"),
+            ]:
+                if mk in rc:
+                    mv = rc[mk]
+                    seg_ref_rows_colab.append({
+                        "Experimento": lbl,
+                        "Metrica_Principal": f"mIoU 6-cls: {mv['mIoU']*100:.1f}%",
+                        "Metrica_Secundaria": f"FG-mIoU: {mv['mIoU_fg_classes']*100:.1f}% | BinDice: {mv['binary_fg_metrics']['dice_fg']*100:.1f}%",
+                        "Detalhe": f"Verde {mv['per_class_iou'].get('Verde',0)*100:.1f}% | Cana {mv['per_class_iou'].get('Cana',0)*100:.1f}%",
+                    })
+        if "leaf_lesion_seg" in sr:
+            rl = sr["leaf_lesion_seg"]["refined_crop288"]
+            for mk, lbl in [
+                ("PdI_Classic_LeafCrop288", "Lesões — PdI Clássico (Pré-Crop 288px)"),
+                ("UNet_MobileNetV2_Crop288", "Lesões — U-Net (MNv2, Pré-Crop 288px)"),
+                ("UNetPlusPlus_MobileNetV2_Crop288", "Lesões — U-Net++ (MNv2, Pré-Crop 288px)"),
+                ("Ensemble_UNet_UNetPP_288", "Lesões — Ensemble U-Net+U-Net++ 288px"),
+            ]:
+                if mk in rl:
+                    mv = rl[mk]
+                    sv = mv.get("severity_test", {})
+                    seg_ref_rows_colab.append({
+                        "Experimento": lbl,
+                        "Metrica_Principal": f"IoU: {mv['iou_fg']*100:.1f}% | Dice: {mv['dice_fg']*100:.1f}%",
+                        "Metrica_Secundaria": f"R²={sv.get('r2',0):.3f} | Pearson r={sv.get('pearson_r',0):.3f}",
+                        "Detalhe": f"MAE Foliar: {sv.get('mae_leaf_pct',0):.2f} p.p. | Escala ±1: {sv.get('grade_acc_tol1',0)*100:.0f}%",
+                    })
+
     cells.append(nbf.v4.new_markdown_cell(
         "# ☕ Processamento de Imagens (PdI) e Visão Computacional na Cadeia Produtiva do Café — Demonstração Google Colab\n\n"
         "**Disciplina:** Processamento de Imagens (PdI) — Prof. Pedro  \n"
@@ -351,7 +390,8 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         f"BENCHMARK_CROSS = pd.DataFrame({json.dumps(cross_rows_colab, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_XAI_PDI = pd.DataFrame({json.dumps(xai_rows_colab, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_DET = pd.DataFrame({json.dumps(det_summary_rows, ensure_ascii=False, indent=2)})\n"
-        f"BENCHMARK_SEG = pd.DataFrame({json.dumps(seg_summary_rows, ensure_ascii=False, indent=2)})\n\n"
+        f"BENCHMARK_SEG = pd.DataFrame({json.dumps(seg_summary_rows, ensure_ascii=False, indent=2)})\n"
+        f"BENCHMARK_SEG_REFINED = pd.DataFrame({json.dumps(seg_ref_rows_colab, ensure_ascii=False, indent=2)})\n\n"
         f"print('=== RESUMO CONSOLIDADO — CLASSIFICAÇÃO ({len(cls_res['datasets'])} DATASETS, F1-MACRO %) ===')\n"
         "display(BENCHMARK_CLS)\n"
         "if len(BENCHMARK_CLS_192):\n"
@@ -366,7 +406,10 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
         "print('\\n=== RESUMO CONSOLIDADO — DETECÇÃO DE OBJETOS (3 DATASETS, mAP %) ===')\n"
         "display(BENCHMARK_DET)\n"
         "print('\\n=== RESUMO CONSOLIDADO — SEGMENTAÇÃO SEMÂNTICA (2 DATASETS) ===')\n"
-        "display(BENCHMARK_SEG)"
+        "display(BENCHMARK_SEG)\n"
+        "if len(BENCHMARK_SEG_REFINED):\n"
+        "    print('\\n=== SEGMENTAÇÃO AVANÇADA (SESSÕES 6–7: 224px DeepLabV3+ & 288px Pré-Crop PdI + U-Net++ + R² Severidade) ===')\n"
+        "    display(BENCHMARK_SEG_REFINED)"
     ))
 
     # Célula 3: Módulo de PdI Clássico autocontido + Visualização ao vivo

@@ -1,0 +1,1564 @@
+{
+  "cherry_maturity_seg": {
+    "hf_id": "InriaXagriscienceFM/arabica_coffee_coffee_fruit_maturity_cherry_segmentatio_dete",
+    "short_title": "Cerejas por Maturação (6 cls)",
+    "class_names": [
+      "Fundo",
+      "Verde",
+      "Cana",
+      "Cereja",
+      "Passa",
+      "Seco"
+    ],
+    "n_train": 600,
+    "n_val": 174,
+    "n_test": 85,
+    "img_size_baseline": 160,
+    "img_size_refined": 224,
+    "class_weights": {
+      "Fundo": 0.35,
+      "Verde": 1.414,
+      "Cana": 1.373,
+      "Cereja": 0.973,
+      "Passa": 1.135,
+      "Seco": 0.758
+    },
+    "baseline_160px": {
+      "PdI_Classic": {
+        "iou_fg": 0.2252,
+        "dice_fg": 0.3676,
+        "precision_fg": 0.246,
+        "recall_fg": 0.7268,
+        "pixel_acc": 0.5811,
+        "area_mae_pct": 34.18,
+        "infer_ms_per_img": 2.01,
+        "train_time_s": 0.0
+      },
+      "UNet_MobileNetV2": {
+        "mIoU": 0.4599,
+        "mIoU_fg_classes": 0.3615,
+        "macro_Dice": 0.5627,
+        "pixel_acc": 0.9339,
+        "per_class_iou": {
+          "Fundo": 0.9519,
+          "Verde": 0.1936,
+          "Cana": 0.0004,
+          "Cereja": 0.5091,
+          "Passa": 0.408,
+          "Seco": 0.6966
+        },
+        "per_class_dice": {
+          "Fundo": 0.9753,
+          "Verde": 0.3244,
+          "Cana": 0.0008,
+          "Cereja": 0.6747,
+          "Passa": 0.5795,
+          "Seco": 0.8212
+        },
+        "binary_fg_metrics": {
+          "iou_fg": 0.7783,
+          "dice_fg": 0.8753,
+          "precision_fg": 0.8878,
+          "recall_fg": 0.8632,
+          "pixel_acc": 0.9588,
+          "area_mae_pct": 1.77
+        },
+        "train_time_s": 285.93,
+        "infer_ms_per_img": 23.1
+      },
+      "FPN_ResNet18": {
+        "mIoU": 0.4712,
+        "mIoU_fg_classes": 0.3782,
+        "macro_Dice": 0.6048,
+        "pixel_acc": 0.919,
+        "per_class_iou": {
+          "Fundo": 0.9364,
+          "Verde": 0.2625,
+          "Cana": 0.1875,
+          "Cereja": 0.4634,
+          "Passa": 0.3727,
+          "Seco": 0.6048
+        },
+        "per_class_dice": {
+          "Fundo": 0.9672,
+          "Verde": 0.4159,
+          "Cana": 0.3158,
+          "Cereja": 0.6333,
+          "Passa": 0.543,
+          "Seco": 0.7537
+        },
+        "binary_fg_metrics": {
+          "iou_fg": 0.7117,
+          "dice_fg": 0.8316,
+          "precision_fg": 0.8542,
+          "recall_fg": 0.81,
+          "pixel_acc": 0.945,
+          "area_mae_pct": 1.98
+        },
+        "train_time_s": 201.67,
+        "infer_ms_per_img": 23.35
+      }
+    },
+    "refined_224px": {
+      "PdI_Classic_224": {
+        "iou_fg": 0.2215,
+        "dice_fg": 0.3627,
+        "precision_fg": 0.2412,
+        "recall_fg": 0.7306,
+        "pixel_acc": 0.5698,
+        "area_mae_pct": 35.25
+      },
+      "UNet_MobileNetV2_224": {
+        "mIoU": 0.4887,
+        "mIoU_fg_classes": 0.3991,
+        "macro_Dice": 0.6064,
+        "pixel_acc": 0.9245,
+        "per_class_iou": {
+          "Fundo": 0.937,
+          "Verde": 0.2699,
+          "Cana": 0.0634,
+          "Cereja": 0.5277,
+          "Passa": 0.4622,
+          "Seco": 0.6722
+        },
+        "per_class_dice": {
+          "Fundo": 0.9675,
+          "Verde": 0.425,
+          "Cana": 0.1192,
+          "Cereja": 0.6908,
+          "Passa": 0.6322,
+          "Seco": 0.8039
+        },
+        "binary_fg_metrics": {
+          "iou_fg": 0.7379,
+          "dice_fg": 0.8492,
+          "precision_fg": 0.8044,
+          "recall_fg": 0.8992,
+          "pixel_acc": 0.9465,
+          "area_mae_pct": 2.85
+        },
+        "single_view_mIoU": 0.4778,
+        "single_view_mIoU_fg": 0.3868,
+        "best_val_mIoU": 0.467,
+        "train_time_s": 283.06,
+        "infer_ms_per_img": 41.03,
+        "infer_ms_tta3": 126.53,
+        "img_size": 224,
+        "epochs": 8,
+        "samples_per_epoch": 288,
+        "checkpoint": "data\\seg_refined_weights\\unet_mobilenetv2_224.pt",
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 1.1259,
+            "val_mIoU": 0.1312,
+            "val_mIoU_fg": 0.0774,
+            "val_dice": 0.2042
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.7826,
+            "val_mIoU": 0.3259,
+            "val_mIoU_fg": 0.2136,
+            "val_dice": 0.4163
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.6898,
+            "val_mIoU": 0.3244,
+            "val_mIoU_fg": 0.2318,
+            "val_dice": 0.424
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.6567,
+            "val_mIoU": 0.3871,
+            "val_mIoU_fg": 0.2825,
+            "val_dice": 0.4754
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.6425,
+            "val_mIoU": 0.3986,
+            "val_mIoU_fg": 0.2936,
+            "val_dice": 0.4847
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.6029,
+            "val_mIoU": 0.3928,
+            "val_mIoU_fg": 0.2937,
+            "val_dice": 0.4984
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.5659,
+            "val_mIoU": 0.467,
+            "val_mIoU_fg": 0.3743,
+            "val_dice": 0.5817
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.5655,
+            "val_mIoU": 0.466,
+            "val_mIoU_fg": 0.3742,
+            "val_dice": 0.5844
+          }
+        ]
+      },
+      "FPN_ResNet18_224": {
+        "mIoU": 0.5549,
+        "mIoU_fg_classes": 0.4765,
+        "macro_Dice": 0.6905,
+        "pixel_acc": 0.9309,
+        "per_class_iou": {
+          "Fundo": 0.9466,
+          "Verde": 0.4801,
+          "Cana": 0.2623,
+          "Cereja": 0.4641,
+          "Passa": 0.4928,
+          "Seco": 0.6833
+        },
+        "per_class_dice": {
+          "Fundo": 0.9726,
+          "Verde": 0.6488,
+          "Cana": 0.4156,
+          "Cereja": 0.634,
+          "Passa": 0.6602,
+          "Seco": 0.8119
+        },
+        "binary_fg_metrics": {
+          "iou_fg": 0.7687,
+          "dice_fg": 0.8692,
+          "precision_fg": 0.8403,
+          "recall_fg": 0.9002,
+          "pixel_acc": 0.9546,
+          "area_mae_pct": 1.86
+        },
+        "single_view_mIoU": 0.5406,
+        "single_view_mIoU_fg": 0.46,
+        "best_val_mIoU": 0.5104,
+        "train_time_s": 215.93,
+        "infer_ms_per_img": 34.98,
+        "infer_ms_tta3": 100.98,
+        "img_size": 224,
+        "epochs": 8,
+        "samples_per_epoch": 288,
+        "checkpoint": "data\\seg_refined_weights\\fpn_resnet18_224.pt",
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 1.475,
+            "val_mIoU": 0.3298,
+            "val_mIoU_fg": 0.2187,
+            "val_dice": 0.4286
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.7577,
+            "val_mIoU": 0.3999,
+            "val_mIoU_fg": 0.2981,
+            "val_dice": 0.5118
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.6263,
+            "val_mIoU": 0.4087,
+            "val_mIoU_fg": 0.3083,
+            "val_dice": 0.5312
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.6001,
+            "val_mIoU": 0.4391,
+            "val_mIoU_fg": 0.3421,
+            "val_dice": 0.5601
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.559,
+            "val_mIoU": 0.4502,
+            "val_mIoU_fg": 0.3526,
+            "val_dice": 0.5634
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.5576,
+            "val_mIoU": 0.5024,
+            "val_mIoU_fg": 0.4154,
+            "val_dice": 0.632
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.484,
+            "val_mIoU": 0.5028,
+            "val_mIoU_fg": 0.4164,
+            "val_dice": 0.631
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.5064,
+            "val_mIoU": 0.5104,
+            "val_mIoU_fg": 0.4245,
+            "val_dice": 0.6387
+          }
+        ]
+      },
+      "DeepLabV3Plus_ResNet18_224": {
+        "mIoU": 0.5622,
+        "mIoU_fg_classes": 0.486,
+        "macro_Dice": 0.7006,
+        "pixel_acc": 0.9298,
+        "per_class_iou": {
+          "Fundo": 0.943,
+          "Verde": 0.449,
+          "Cana": 0.3289,
+          "Cereja": 0.5226,
+          "Passa": 0.4571,
+          "Seco": 0.6726
+        },
+        "per_class_dice": {
+          "Fundo": 0.9707,
+          "Verde": 0.6197,
+          "Cana": 0.495,
+          "Cereja": 0.6865,
+          "Passa": 0.6275,
+          "Seco": 0.8043
+        },
+        "binary_fg_metrics": {
+          "iou_fg": 0.7593,
+          "dice_fg": 0.8632,
+          "precision_fg": 0.8209,
+          "recall_fg": 0.9102,
+          "pixel_acc": 0.9517,
+          "area_mae_pct": 2.67
+        },
+        "single_view_mIoU": 0.5317,
+        "single_view_mIoU_fg": 0.4505,
+        "best_val_mIoU": 0.5378,
+        "train_time_s": 235.63,
+        "infer_ms_per_img": 34.52,
+        "infer_ms_tta3": 97.06,
+        "img_size": 224,
+        "epochs": 8,
+        "samples_per_epoch": 288,
+        "checkpoint": "data\\seg_refined_weights\\deeplabv3plus_resnet18_224.pt",
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.8715,
+            "val_mIoU": 0.3568,
+            "val_mIoU_fg": 0.259,
+            "val_dice": 0.464
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.6459,
+            "val_mIoU": 0.4114,
+            "val_mIoU_fg": 0.3108,
+            "val_dice": 0.5288
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.5612,
+            "val_mIoU": 0.4198,
+            "val_mIoU_fg": 0.3194,
+            "val_dice": 0.5369
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.5558,
+            "val_mIoU": 0.4732,
+            "val_mIoU_fg": 0.3843,
+            "val_dice": 0.6034
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.5353,
+            "val_mIoU": 0.4999,
+            "val_mIoU_fg": 0.4144,
+            "val_dice": 0.6337
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.5172,
+            "val_mIoU": 0.5378,
+            "val_mIoU_fg": 0.4588,
+            "val_dice": 0.6717
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.4632,
+            "val_mIoU": 0.5294,
+            "val_mIoU_fg": 0.4479,
+            "val_dice": 0.6617
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.4803,
+            "val_mIoU": 0.5351,
+            "val_mIoU_fg": 0.4551,
+            "val_dice": 0.6685
+          }
+        ]
+      },
+      "Ensemble_Seg_224": {
+        "mIoU": 0.583,
+        "mIoU_fg_classes": 0.5099,
+        "macro_Dice": 0.7182,
+        "pixel_acc": 0.9361,
+        "per_class_iou": {
+          "Fundo": 0.9481,
+          "Verde": 0.4599,
+          "Cana": 0.3305,
+          "Cereja": 0.5476,
+          "Passa": 0.5165,
+          "Seco": 0.6951
+        },
+        "per_class_dice": {
+          "Fundo": 0.9734,
+          "Verde": 0.6301,
+          "Cana": 0.4968,
+          "Cereja": 0.7077,
+          "Passa": 0.6812,
+          "Seco": 0.8202
+        },
+        "binary_fg_metrics": {
+          "iou_fg": 0.7768,
+          "dice_fg": 0.8744,
+          "precision_fg": 0.8385,
+          "recall_fg": 0.9135,
+          "pixel_acc": 0.956,
+          "area_mae_pct": 2.34
+        },
+        "weights_val": {
+          "UNet_MobileNetV2_224": 0.25,
+          "FPN_ResNet18_224": 0.15,
+          "DeepLabV3Plus_ResNet18_224": 0.6
+        },
+        "best_val_mIoU": 0.5615,
+        "infer_ms_per_img": 110.53,
+        "img_size": 224
+      }
+    },
+    "elapsed_s": 854.7
+  },
+  "leaf_lesion_seg": {
+    "hf_id": "cchery2001/pg26038-coffee-leaf-samples",
+    "short_title": "Lesões Foliares e Severidade",
+    "split_note": "Split agrupado por leaf_id (50 folhas únicas; 0 vazamento entre faces adaxial/abaxial).",
+    "n_train": 68,
+    "n_val": 16,
+    "n_test": 16,
+    "test_categories": [
+      "roya",
+      "roya",
+      "roya",
+      "roya",
+      "roya",
+      "roya",
+      "healthy",
+      "healthy",
+      "healthy",
+      "healthy",
+      "ojo",
+      "ojo",
+      "ojo",
+      "ojo",
+      "ojo",
+      "ojo"
+    ],
+    "img_size_baseline": 224,
+    "img_size_refined": 288,
+    "pdi_leaf_crop_stats": {
+      "train": {
+        "mean_crop_area_frac": 0.2081,
+        "mean_leaf_area_frac": 0.0975,
+        "effective_zoom_factor": 7.94,
+        "lesion_pixel_retention_pct": 99.737
+      },
+      "val": {
+        "mean_crop_area_frac": 0.2467,
+        "mean_leaf_area_frac": 0.1169,
+        "effective_zoom_factor": 6.7,
+        "lesion_pixel_retention_pct": 100.0
+      },
+      "test": {
+        "mean_crop_area_frac": 0.2016,
+        "mean_leaf_area_frac": 0.0929,
+        "effective_zoom_factor": 8.2,
+        "lesion_pixel_retention_pct": 99.287
+      }
+    },
+    "baseline_full224": {
+      "PdI_Classic": {
+        "iou_fg": 0.3208,
+        "dice_fg": 0.4858,
+        "precision_fg": 0.7222,
+        "recall_fg": 0.366,
+        "pixel_acc": 0.9967,
+        "area_mae_pct": 0.26,
+        "infer_ms_per_img": 7.93,
+        "train_time_s": 0.0
+      },
+      "UNet_MobileNetV2": {
+        "iou_fg": 0.3658,
+        "dice_fg": 0.5357,
+        "precision_fg": 0.6455,
+        "recall_fg": 0.4578,
+        "pixel_acc": 0.9966,
+        "area_mae_pct": 0.22,
+        "train_time_s": 120.58,
+        "infer_ms_per_img": 43.21
+      },
+      "FPN_ResNet18": {
+        "iou_fg": 0.0805,
+        "dice_fg": 0.149,
+        "precision_fg": 0.0962,
+        "recall_fg": 0.3303,
+        "pixel_acc": 0.9838,
+        "area_mae_pct": 1.42,
+        "train_time_s": 86.1,
+        "infer_ms_per_img": 35.4
+      }
+    },
+    "refined_crop288": {
+      "PdI_Classic_LeafCrop288": {
+        "iou_fg": 0.4188,
+        "dice_fg": 0.5904,
+        "precision_fg": 0.7086,
+        "recall_fg": 0.506,
+        "pixel_acc": 0.997,
+        "area_mae_pct": 0.27,
+        "infer_ms_per_img": 1.6,
+        "train_time_s": 0.0,
+        "severity_test": {
+          "n_samples": 16,
+          "r2": 0.0312,
+          "pearson_r": 0.4255,
+          "pearson_p": 0.100372,
+          "spearman_rho": 0.643,
+          "mae_leaf_pct": 3.12,
+          "rmse_leaf_pct": 6.61,
+          "bias_leaf_pct": -1.86,
+          "grade_acc_exact": 0.5625,
+          "grade_acc_tol1": 0.8125,
+          "by_category": {
+            "healthy": {
+              "n": 4,
+              "iou_fg": 0.0,
+              "dice_fg": 0.0,
+              "severity_mae_leaf_pct": 1.84,
+              "mean_true_sev_pct": 0.0,
+              "mean_pred_sev_pct": 1.84
+            },
+            "ojo": {
+              "n": 6,
+              "iou_fg": 0.8142,
+              "dice_fg": 0.8976,
+              "severity_mae_leaf_pct": 0.74,
+              "mean_true_sev_pct": 7.63,
+              "mean_pred_sev_pct": 7.78
+            },
+            "roya": {
+              "n": 6,
+              "iou_fg": 0.2313,
+              "dice_fg": 0.3758,
+              "severity_mae_leaf_pct": 6.36,
+              "mean_true_sev_pct": 8.32,
+              "mean_pred_sev_pct": 1.96
+            }
+          },
+          "per_sample": [
+            {
+              "idx": 0,
+              "category": "roya",
+              "true_severity_pct": 2.302,
+              "pred_severity_pct": 1.54,
+              "abs_err_pct": 0.762,
+              "true_grade": 2,
+              "pred_grade": 1
+            },
+            {
+              "idx": 1,
+              "category": "roya",
+              "true_severity_pct": 1.818,
+              "pred_severity_pct": 0.928,
+              "abs_err_pct": 0.89,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 2,
+              "category": "roya",
+              "true_severity_pct": 6.027,
+              "pred_severity_pct": 4.329,
+              "abs_err_pct": 1.699,
+              "true_grade": 3,
+              "pred_grade": 2
+            },
+            {
+              "idx": 3,
+              "category": "roya",
+              "true_severity_pct": 13.423,
+              "pred_severity_pct": 2.469,
+              "abs_err_pct": 10.953,
+              "true_grade": 4,
+              "pred_grade": 2
+            },
+            {
+              "idx": 4,
+              "category": "roya",
+              "true_severity_pct": 3.045,
+              "pred_severity_pct": 1.913,
+              "abs_err_pct": 1.132,
+              "true_grade": 2,
+              "pred_grade": 1
+            },
+            {
+              "idx": 5,
+              "category": "roya",
+              "true_severity_pct": 23.302,
+              "pred_severity_pct": 0.603,
+              "abs_err_pct": 22.699,
+              "true_grade": 4,
+              "pred_grade": 1
+            },
+            {
+              "idx": 6,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.019,
+              "abs_err_pct": 0.019,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 7,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.072,
+              "abs_err_pct": 0.072,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 8,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 9,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 7.278,
+              "abs_err_pct": 7.278,
+              "true_grade": 0,
+              "pred_grade": 3
+            },
+            {
+              "idx": 10,
+              "category": "ojo",
+              "true_severity_pct": 0.345,
+              "pred_severity_pct": 0.52,
+              "abs_err_pct": 0.175,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 11,
+              "category": "ojo",
+              "true_severity_pct": 0.388,
+              "pred_severity_pct": 0.374,
+              "abs_err_pct": 0.014,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 12,
+              "category": "ojo",
+              "true_severity_pct": 9.819,
+              "pred_severity_pct": 11.498,
+              "abs_err_pct": 1.679,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 13,
+              "category": "ojo",
+              "true_severity_pct": 9.53,
+              "pred_severity_pct": 9.452,
+              "abs_err_pct": 0.077,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 14,
+              "category": "ojo",
+              "true_severity_pct": 13.08,
+              "pred_severity_pct": 13.926,
+              "abs_err_pct": 0.846,
+              "true_grade": 4,
+              "pred_grade": 4
+            },
+            {
+              "idx": 15,
+              "category": "ojo",
+              "true_severity_pct": 12.605,
+              "pred_severity_pct": 10.938,
+              "abs_err_pct": 1.667,
+              "true_grade": 4,
+              "pred_grade": 3
+            }
+          ]
+        }
+      },
+      "UNet_MobileNetV2_Crop288": {
+        "iou_fg": 0.4904,
+        "dice_fg": 0.6581,
+        "precision_fg": 0.8979,
+        "recall_fg": 0.5193,
+        "pixel_acc": 0.9977,
+        "area_mae_pct": 0.19,
+        "single_view_iou_fg": 0.4851,
+        "single_view_dice_fg": 0.6532,
+        "best_val_dice_tta": 0.5734,
+        "best_thr_val": 0.4,
+        "train_time_s": 155.24,
+        "infer_ms_per_img": 63.0,
+        "infer_ms_tta4": 244.73,
+        "img_size": 288,
+        "epochs": 14,
+        "checkpoint": "data\\seg_refined_weights\\unet_mobilenetv2_crop288.pt",
+        "severity_test": {
+          "n_samples": 16,
+          "r2": 0.1482,
+          "pearson_r": 0.5286,
+          "pearson_p": 0.035274,
+          "spearman_rho": 0.8149,
+          "mae_leaf_pct": 2.43,
+          "rmse_leaf_pct": 6.2,
+          "bias_leaf_pct": -2.35,
+          "grade_acc_exact": 0.8125,
+          "grade_acc_tol1": 0.875,
+          "by_category": {
+            "healthy": {
+              "n": 4,
+              "iou_fg": 0.0,
+              "dice_fg": 0.0,
+              "severity_mae_leaf_pct": 0.0,
+              "mean_true_sev_pct": 0.0,
+              "mean_pred_sev_pct": 0.0
+            },
+            "ojo": {
+              "n": 6,
+              "iou_fg": 0.8058,
+              "dice_fg": 0.8924,
+              "severity_mae_leaf_pct": 0.66,
+              "mean_true_sev_pct": 7.63,
+              "mean_pred_sev_pct": 7.08
+            },
+            "roya": {
+              "n": 6,
+              "iou_fg": 0.2749,
+              "dice_fg": 0.4312,
+              "severity_mae_leaf_pct": 5.82,
+              "mean_true_sev_pct": 8.32,
+              "mean_pred_sev_pct": 2.61
+            }
+          },
+          "per_sample": [
+            {
+              "idx": 0,
+              "category": "roya",
+              "true_severity_pct": 2.302,
+              "pred_severity_pct": 2.635,
+              "abs_err_pct": 0.333,
+              "true_grade": 2,
+              "pred_grade": 2
+            },
+            {
+              "idx": 1,
+              "category": "roya",
+              "true_severity_pct": 1.818,
+              "pred_severity_pct": 0.932,
+              "abs_err_pct": 0.886,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 2,
+              "category": "roya",
+              "true_severity_pct": 6.027,
+              "pred_severity_pct": 5.725,
+              "abs_err_pct": 0.302,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 3,
+              "category": "roya",
+              "true_severity_pct": 13.423,
+              "pred_severity_pct": 3.38,
+              "abs_err_pct": 10.043,
+              "true_grade": 4,
+              "pred_grade": 2
+            },
+            {
+              "idx": 4,
+              "category": "roya",
+              "true_severity_pct": 3.045,
+              "pred_severity_pct": 2.213,
+              "abs_err_pct": 0.832,
+              "true_grade": 2,
+              "pred_grade": 2
+            },
+            {
+              "idx": 5,
+              "category": "roya",
+              "true_severity_pct": 23.302,
+              "pred_severity_pct": 0.76,
+              "abs_err_pct": 22.542,
+              "true_grade": 4,
+              "pred_grade": 1
+            },
+            {
+              "idx": 6,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 7,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 8,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 9,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 10,
+              "category": "ojo",
+              "true_severity_pct": 0.345,
+              "pred_severity_pct": 0.529,
+              "abs_err_pct": 0.184,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 11,
+              "category": "ojo",
+              "true_severity_pct": 0.388,
+              "pred_severity_pct": 0.534,
+              "abs_err_pct": 0.147,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 12,
+              "category": "ojo",
+              "true_severity_pct": 9.819,
+              "pred_severity_pct": 9.061,
+              "abs_err_pct": 0.758,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 13,
+              "category": "ojo",
+              "true_severity_pct": 9.53,
+              "pred_severity_pct": 9.375,
+              "abs_err_pct": 0.155,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 14,
+              "category": "ojo",
+              "true_severity_pct": 13.08,
+              "pred_severity_pct": 12.264,
+              "abs_err_pct": 0.816,
+              "true_grade": 4,
+              "pred_grade": 4
+            },
+            {
+              "idx": 15,
+              "category": "ojo",
+              "true_severity_pct": 12.605,
+              "pred_severity_pct": 10.731,
+              "abs_err_pct": 1.874,
+              "true_grade": 4,
+              "pred_grade": 3
+            }
+          ]
+        },
+        "severity_val_summary": {
+          "n_samples": 16,
+          "r2": -0.0175,
+          "pearson_r": 0.3427,
+          "pearson_p": 0.193836,
+          "spearman_rho": 0.7281,
+          "mae_leaf_pct": 1.2,
+          "rmse_leaf_pct": 3.03,
+          "bias_leaf_pct": -0.76,
+          "grade_acc_exact": 0.75,
+          "grade_acc_tol1": 0.875
+        },
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.6322,
+            "val_iou": 0.0007,
+            "val_dice": 0.0014,
+            "val_thr": 0.3
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.5908,
+            "val_iou": 0.045,
+            "val_dice": 0.0862,
+            "val_thr": 0.4
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.5128,
+            "val_iou": 0.0625,
+            "val_dice": 0.1176,
+            "val_thr": 0.3
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.4162,
+            "val_iou": 0.2951,
+            "val_dice": 0.4558,
+            "val_thr": 0.6
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.3671,
+            "val_iou": 0.2316,
+            "val_dice": 0.3761,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.3033,
+            "val_iou": 0.358,
+            "val_dice": 0.5273,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.226,
+            "val_iou": 0.3497,
+            "val_dice": 0.5182,
+            "val_thr": 0.3
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.2138,
+            "val_iou": 0.0801,
+            "val_dice": 0.1484,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 9,
+            "train_loss": 0.2192,
+            "val_iou": 0.3853,
+            "val_dice": 0.5562,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 10,
+            "train_loss": 0.1851,
+            "val_iou": 0.3762,
+            "val_dice": 0.5468,
+            "val_thr": 0.3
+          },
+          {
+            "epoch": 11,
+            "train_loss": 0.2147,
+            "val_iou": 0.393,
+            "val_dice": 0.5642,
+            "val_thr": 0.4
+          },
+          {
+            "epoch": 12,
+            "train_loss": 0.1903,
+            "val_iou": 0.3981,
+            "val_dice": 0.5695,
+            "val_thr": 0.6
+          },
+          {
+            "epoch": 13,
+            "train_loss": 0.1793,
+            "val_iou": 0.4009,
+            "val_dice": 0.5724,
+            "val_thr": 0.5
+          },
+          {
+            "epoch": 14,
+            "train_loss": 0.1832,
+            "val_iou": 0.4026,
+            "val_dice": 0.5741,
+            "val_thr": 0.5
+          }
+        ]
+      },
+      "UNetPlusPlus_MobileNetV2_Crop288": {
+        "iou_fg": 0.4979,
+        "dice_fg": 0.6648,
+        "precision_fg": 0.9217,
+        "recall_fg": 0.5199,
+        "pixel_acc": 0.9978,
+        "area_mae_pct": 0.19,
+        "single_view_iou_fg": 0.5,
+        "single_view_dice_fg": 0.6666,
+        "best_val_dice_tta": 0.5734,
+        "best_thr_val": 0.65,
+        "train_time_s": 153.11,
+        "infer_ms_per_img": 65.86,
+        "infer_ms_tta4": 247.59,
+        "img_size": 288,
+        "epochs": 14,
+        "checkpoint": "data\\seg_refined_weights\\unetplusplus_mobilenetv2_crop288.pt",
+        "severity_test": {
+          "n_samples": 16,
+          "r2": 0.1613,
+          "pearson_r": 0.5449,
+          "pearson_p": 0.029068,
+          "spearman_rho": 0.8149,
+          "mae_leaf_pct": 2.47,
+          "rmse_leaf_pct": 6.15,
+          "bias_leaf_pct": -2.44,
+          "grade_acc_exact": 0.75,
+          "grade_acc_tol1": 0.875,
+          "by_category": {
+            "healthy": {
+              "n": 4,
+              "iou_fg": 0.0,
+              "dice_fg": 0.0,
+              "severity_mae_leaf_pct": 0.0,
+              "mean_true_sev_pct": 0.0,
+              "mean_pred_sev_pct": 0.0
+            },
+            "ojo": {
+              "n": 6,
+              "iou_fg": 0.8206,
+              "dice_fg": 0.9014,
+              "severity_mae_leaf_pct": 0.78,
+              "mean_true_sev_pct": 7.63,
+              "mean_pred_sev_pct": 6.88
+            },
+            "roya": {
+              "n": 6,
+              "iou_fg": 0.2809,
+              "dice_fg": 0.4386,
+              "severity_mae_leaf_pct": 5.81,
+              "mean_true_sev_pct": 8.32,
+              "mean_pred_sev_pct": 2.55
+            }
+          },
+          "per_sample": [
+            {
+              "idx": 0,
+              "category": "roya",
+              "true_severity_pct": 2.302,
+              "pred_severity_pct": 2.448,
+              "abs_err_pct": 0.146,
+              "true_grade": 2,
+              "pred_grade": 2
+            },
+            {
+              "idx": 1,
+              "category": "roya",
+              "true_severity_pct": 1.818,
+              "pred_severity_pct": 1.472,
+              "abs_err_pct": 0.346,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 2,
+              "category": "roya",
+              "true_severity_pct": 6.027,
+              "pred_severity_pct": 5.021,
+              "abs_err_pct": 1.007,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 3,
+              "category": "roya",
+              "true_severity_pct": 13.423,
+              "pred_severity_pct": 3.303,
+              "abs_err_pct": 10.12,
+              "true_grade": 4,
+              "pred_grade": 2
+            },
+            {
+              "idx": 4,
+              "category": "roya",
+              "true_severity_pct": 3.045,
+              "pred_severity_pct": 2.026,
+              "abs_err_pct": 1.019,
+              "true_grade": 2,
+              "pred_grade": 2
+            },
+            {
+              "idx": 5,
+              "category": "roya",
+              "true_severity_pct": 23.302,
+              "pred_severity_pct": 1.049,
+              "abs_err_pct": 22.253,
+              "true_grade": 4,
+              "pred_grade": 1
+            },
+            {
+              "idx": 6,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 7,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 8,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 9,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 10,
+              "category": "ojo",
+              "true_severity_pct": 0.345,
+              "pred_severity_pct": 0.368,
+              "abs_err_pct": 0.024,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 11,
+              "category": "ojo",
+              "true_severity_pct": 0.388,
+              "pred_severity_pct": 0.468,
+              "abs_err_pct": 0.08,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 12,
+              "category": "ojo",
+              "true_severity_pct": 9.819,
+              "pred_severity_pct": 8.849,
+              "abs_err_pct": 0.971,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 13,
+              "category": "ojo",
+              "true_severity_pct": 9.53,
+              "pred_severity_pct": 9.115,
+              "abs_err_pct": 0.415,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 14,
+              "category": "ojo",
+              "true_severity_pct": 13.08,
+              "pred_severity_pct": 11.703,
+              "abs_err_pct": 1.377,
+              "true_grade": 4,
+              "pred_grade": 3
+            },
+            {
+              "idx": 15,
+              "category": "ojo",
+              "true_severity_pct": 12.605,
+              "pred_severity_pct": 10.8,
+              "abs_err_pct": 1.805,
+              "true_grade": 4,
+              "pred_grade": 3
+            }
+          ]
+        },
+        "severity_val_summary": {
+          "n_samples": 16,
+          "r2": 0.0398,
+          "pearson_r": 0.374,
+          "pearson_p": 0.153596,
+          "spearman_rho": 0.7667,
+          "mae_leaf_pct": 1.15,
+          "rmse_leaf_pct": 2.95,
+          "bias_leaf_pct": -0.82,
+          "grade_acc_exact": 0.6875,
+          "grade_acc_tol1": 0.9375
+        },
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.6207,
+            "val_iou": 0.0613,
+            "val_dice": 0.1154,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.5852,
+            "val_iou": 0.0797,
+            "val_dice": 0.1476,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.5542,
+            "val_iou": 0.2961,
+            "val_dice": 0.4569,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.5109,
+            "val_iou": 0.3284,
+            "val_dice": 0.4944,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.442,
+            "val_iou": 0.3474,
+            "val_dice": 0.5156,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.3802,
+            "val_iou": 0.3853,
+            "val_dice": 0.5563,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.3229,
+            "val_iou": 0.3856,
+            "val_dice": 0.5565,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.2728,
+            "val_iou": 0.4018,
+            "val_dice": 0.5732,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 9,
+            "train_loss": 0.2456,
+            "val_iou": 0.3918,
+            "val_dice": 0.563,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 10,
+            "train_loss": 0.2243,
+            "val_iou": 0.392,
+            "val_dice": 0.5632,
+            "val_thr": 0.3
+          },
+          {
+            "epoch": 11,
+            "train_loss": 0.2385,
+            "val_iou": 0.3929,
+            "val_dice": 0.5641,
+            "val_thr": 0.7
+          },
+          {
+            "epoch": 12,
+            "train_loss": 0.208,
+            "val_iou": 0.3853,
+            "val_dice": 0.5563,
+            "val_thr": 0.3
+          },
+          {
+            "epoch": 13,
+            "train_loss": 0.2153,
+            "val_iou": 0.3882,
+            "val_dice": 0.5593,
+            "val_thr": 0.3
+          },
+          {
+            "epoch": 14,
+            "train_loss": 0.2322,
+            "val_iou": 0.3925,
+            "val_dice": 0.5637,
+            "val_thr": 0.3
+          }
+        ]
+      },
+      "Ensemble_UNet_UNetPP_288": {
+        "iou_fg": 0.4933,
+        "dice_fg": 0.6607,
+        "precision_fg": 0.9298,
+        "recall_fg": 0.5124,
+        "pixel_acc": 0.9978,
+        "area_mae_pct": 0.19,
+        "weights_val": {
+          "UNet_MobileNetV2_Crop288": 0.2,
+          "UNetPlusPlus_MobileNetV2_Crop288": 0.8
+        },
+        "best_val_dice_tta": 0.5748,
+        "best_thr_val": 0.65,
+        "infer_ms_per_img": 128.86,
+        "img_size": 288,
+        "severity_test": {
+          "n_samples": 16,
+          "r2": 0.1468,
+          "pearson_r": 0.5385,
+          "pearson_p": 0.031388,
+          "spearman_rho": 0.8149,
+          "mae_leaf_pct": 2.53,
+          "rmse_leaf_pct": 6.21,
+          "bias_leaf_pct": -2.51,
+          "grade_acc_exact": 0.75,
+          "grade_acc_tol1": 0.875,
+          "by_category": {
+            "healthy": {
+              "n": 4,
+              "iou_fg": 0.0,
+              "dice_fg": 0.0,
+              "severity_mae_leaf_pct": 0.0,
+              "mean_true_sev_pct": 0.0,
+              "mean_pred_sev_pct": 0.0
+            },
+            "ojo": {
+              "n": 6,
+              "iou_fg": 0.8179,
+              "dice_fg": 0.8998,
+              "severity_mae_leaf_pct": 0.87,
+              "mean_true_sev_pct": 7.63,
+              "mean_pred_sev_pct": 6.8
+            },
+            "roya": {
+              "n": 6,
+              "iou_fg": 0.2745,
+              "dice_fg": 0.4308,
+              "severity_mae_leaf_pct": 5.88,
+              "mean_true_sev_pct": 8.32,
+              "mean_pred_sev_pct": 2.45
+            }
+          },
+          "per_sample": [
+            {
+              "idx": 0,
+              "category": "roya",
+              "true_severity_pct": 2.302,
+              "pred_severity_pct": 2.348,
+              "abs_err_pct": 0.046,
+              "true_grade": 2,
+              "pred_grade": 2
+            },
+            {
+              "idx": 1,
+              "category": "roya",
+              "true_severity_pct": 1.818,
+              "pred_severity_pct": 1.244,
+              "abs_err_pct": 0.574,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 2,
+              "category": "roya",
+              "true_severity_pct": 6.027,
+              "pred_severity_pct": 5.008,
+              "abs_err_pct": 1.019,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 3,
+              "category": "roya",
+              "true_severity_pct": 13.423,
+              "pred_severity_pct": 3.22,
+              "abs_err_pct": 10.202,
+              "true_grade": 4,
+              "pred_grade": 2
+            },
+            {
+              "idx": 4,
+              "category": "roya",
+              "true_severity_pct": 3.045,
+              "pred_severity_pct": 2.007,
+              "abs_err_pct": 1.038,
+              "true_grade": 2,
+              "pred_grade": 2
+            },
+            {
+              "idx": 5,
+              "category": "roya",
+              "true_severity_pct": 23.302,
+              "pred_severity_pct": 0.892,
+              "abs_err_pct": 22.41,
+              "true_grade": 4,
+              "pred_grade": 1
+            },
+            {
+              "idx": 6,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 7,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 8,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 9,
+              "category": "healthy",
+              "true_severity_pct": 0.0,
+              "pred_severity_pct": 0.0,
+              "abs_err_pct": 0.0,
+              "true_grade": 0,
+              "pred_grade": 0
+            },
+            {
+              "idx": 10,
+              "category": "ojo",
+              "true_severity_pct": 0.345,
+              "pred_severity_pct": 0.397,
+              "abs_err_pct": 0.052,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 11,
+              "category": "ojo",
+              "true_severity_pct": 0.388,
+              "pred_severity_pct": 0.473,
+              "abs_err_pct": 0.085,
+              "true_grade": 1,
+              "pred_grade": 1
+            },
+            {
+              "idx": 12,
+              "category": "ojo",
+              "true_severity_pct": 9.819,
+              "pred_severity_pct": 8.693,
+              "abs_err_pct": 1.126,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 13,
+              "category": "ojo",
+              "true_severity_pct": 9.53,
+              "pred_severity_pct": 9.044,
+              "abs_err_pct": 0.486,
+              "true_grade": 3,
+              "pred_grade": 3
+            },
+            {
+              "idx": 14,
+              "category": "ojo",
+              "true_severity_pct": 13.08,
+              "pred_severity_pct": 11.635,
+              "abs_err_pct": 1.446,
+              "true_grade": 4,
+              "pred_grade": 3
+            },
+            {
+              "idx": 15,
+              "category": "ojo",
+              "true_severity_pct": 12.605,
+              "pred_severity_pct": 10.553,
+              "abs_err_pct": 2.051,
+              "true_grade": 4,
+              "pred_grade": 3
+            }
+          ]
+        },
+        "severity_val_summary": {
+          "n_samples": 16,
+          "r2": 0.0106,
+          "pearson_r": 0.3566,
+          "pearson_p": 0.175235,
+          "spearman_rho": 0.7489,
+          "mae_leaf_pct": 1.17,
+          "rmse_leaf_pct": 2.99,
+          "bias_leaf_pct": -0.88,
+          "grade_acc_exact": 0.6875,
+          "grade_acc_tol1": 0.9375
+        }
+      }
+    },
+    "best_model_key": "UNetPlusPlus_MobileNetV2_Crop288",
+    "elapsed_s": 331.5
+  }
+}
