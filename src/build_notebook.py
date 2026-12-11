@@ -74,6 +74,8 @@ def build_local_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
     cells.append(nbf.v4.new_markdown_cell("\n".join(cls_lines)))
     cells.append(nbf.v4.new_code_cell(
         "display(Image(filename=str(FIGS / 'fig03_classificacao_comparativo_geral.png'), width=920))\n"
+        "if (FIGS / 'fig03b_classificacao_192px_efficientnet_ensemble.png').exists():\n"
+        "    display(Image(filename=str(FIGS / 'fig03b_classificacao_192px_efficientnet_ensemble.png'), width=920))\n"
         "display(Image(filename=str(FIGS / 'fig04_classificacao_ablacoes_pdi.png'), width=900))\n"
         "display(Image(filename=str(FIGS / 'fig05_matrizes_confusao_classificacao.png'), width=860))\n"
         "display(Image(filename=str(FIGS / 'fig06_classificacao_tradeoff_latencia.png'), width=880))"
@@ -154,6 +156,22 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
             "MobileNetV3_F1": round(m["MobileNetV3_Small"]["f1_macro"] * 100, 1),
             "ResNet18_F1": round(m["ResNet18"]["f1_macro"] * 100, 1),
         })
+
+    cls_ref_rows = []
+    cls_ref_p = RESULTS_DIR / "classification_refined.json"
+    if cls_ref_p.exists():
+        cls_ref_data = json.loads(cls_ref_p.read_text(encoding="utf-8"))
+        for k, entry in cls_ref_data.get("datasets", {}).items():
+            b = entry["baseline_128px"]
+            r = entry["refined_192px"]
+            cls_ref_rows.append({
+                "Dataset": entry["short_title"],
+                "PdI_SVM_Base": round(b["PdI_SVM_RBF"]["f1_macro"] * 100, 1),
+                "ResNet18_128": round(b["ResNet18"]["f1_macro"] * 100, 1),
+                "ResNet18_192": round(r["ResNet18_192"]["f1_macro"] * 100, 1),
+                "EfficientNet_B0_192": round(r["EfficientNet_B0_192"]["f1_macro"] * 100, 1),
+                "Ensemble_PdI_CNN": round(r["Ensemble_PdI_CNN"]["f1_macro"] * 100, 1),
+            })
 
     det_summary_rows = []
     for k, d in det_res["datasets"].items():
@@ -249,10 +267,14 @@ def build_colab_notebook(cat: dict, cls_res: dict, det_res: dict, seg_res: dict)
 
     cells.append(nbf.v4.new_code_cell(
         f"BENCHMARK_CLS = pd.DataFrame({json.dumps(cls_summary_rows, ensure_ascii=False, indent=2)})\n"
+        f"BENCHMARK_CLS_192 = pd.DataFrame({json.dumps(cls_ref_rows, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_DET = pd.DataFrame({json.dumps(det_summary_rows, ensure_ascii=False, indent=2)})\n"
         f"BENCHMARK_SEG = pd.DataFrame({json.dumps(seg_summary_rows, ensure_ascii=False, indent=2)})\n\n"
         f"print('=== RESUMO CONSOLIDADO — CLASSIFICAÇÃO ({len(cls_res['datasets'])} DATASETS, F1-MACRO %) ===')\n"
         "display(BENCHMARK_CLS)\n"
+        "if len(BENCHMARK_CLS_192):\n"
+        "    print('\\n=== REFINAMENTO CLASSIFICAÇÃO 192px (12 ÉPOCAS): EFFICIENTNET-B0 + RESNET18 + ENSEMBLE PdI+CNN ===')\n"
+        "    display(BENCHMARK_CLS_192)\n"
         "print('\\n=== RESUMO CONSOLIDADO — DETECÇÃO DE OBJETOS (3 DATASETS, mAP %) ===')\n"
         "display(BENCHMARK_DET)\n"
         "print('\\n=== RESUMO CONSOLIDADO — SEGMENTAÇÃO SEMÂNTICA (2 DATASETS) ===')\n"

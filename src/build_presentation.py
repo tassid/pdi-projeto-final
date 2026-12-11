@@ -424,6 +424,27 @@ def build_presentation() -> Path:
     _add_header(s7, "Classificação: PdI Clássico vs. Deep Learning por Dataset", "F1-Macro no teste em todas as etapas da cadeia cafeeira", 7)
     _add_picture_fit(s7, FIGURES_DIR / "fig03_classificacao_comparativo_geral.png", 0.4, 1.05, 12.5, 5.95)
 
+    # Slide extra condicional: Refinamento 192px + EfficientNet-B0 + Ensemble PdI+CNN (Sessão 3)
+    fig_cls_192 = FIGURES_DIR / "fig03b_classificacao_192px_efficientnet_ensemble.png"
+    cls_ref_p = RESULTS_DIR / "classification_refined.json"
+    if fig_cls_192.exists() and cls_ref_p.exists():
+        cls_ref = json.loads(cls_ref_p.read_text(encoding="utf-8"))
+        s4 = cls_ref.get("summary", {}).get("mean_f1_core4", {})
+        s7b = prs.slides.add_slide(blank)
+        _set_slide_bg(s7b, C_WHITE)
+        _add_header(
+            s7b,
+            "Classificação Avançada (192px, 12 Épocas) + Ensemble PdI+CNN",
+            "EfficientNet-B0, ResNet18 estendido e fusão híbrida calibrada em validação (zero vazamento) — Sessão 3",
+            8,
+        )
+        _add_picture_fit(s7b, fig_cls_192, 0.35, 1.02, 12.6, 4.75)
+        if s4:
+            _add_card(s7b, 0.55, 5.88, 2.9, 1.12, "Baseline ResNet18 (128px)", _fmt_pct(s4["Baseline_ResNet18_128"]), "Média nas 4 bases alvo", C_MUTED, C_CREAM)
+            _add_card(s7b, 3.65, 5.88, 2.9, 1.12, "ResNet18 (192px, 12 ép.)", _fmt_pct(s4["Refined_ResNet18_192"]), f"{(s4['Refined_ResNet18_192'] - s4['Baseline_ResNet18_128'])*100:+.1f} p.p. vs. 128px", C_ROAST, C_CREAM)
+            _add_card(s7b, 6.75, 5.88, 2.9, 1.12, "EfficientNet-B0 (192px)", _fmt_pct(s4["Refined_EfficientNet_B0_192"]), f"{(s4['Refined_EfficientNet_B0_192'] - s4['Baseline_ResNet18_128'])*100:+.1f} p.p. vs. 128px", C_LEAF, C_CREAM)
+            _add_card(s7b, 9.85, 5.88, 2.9, 1.12, "Ensemble Híbrido PdI+CNN", _fmt_pct(s4["Refined_Ensemble_PdI_CNN"]), f"{(s4['Refined_Ensemble_PdI_CNN'] - s4['Baseline_Best_Per_Dataset'])*100:+.1f} p.p. vs. Melhor Base", C_CHERRY, C_CREAM)
+
     # =========================================================================
     # SLIDE 8: PILAR 1 — MATRIZES DE CONFUSÃO
     # =========================================================================
@@ -548,7 +569,7 @@ def build_presentation() -> Path:
     rec_headers = ["Cenário Aplicado", "Tarefa", "Abordagem Recomendada", "Justificativa Experimental"]
     rec_rows = [
         ["Inspeção controlada de torra / cor", "Classificação", "PdI Clássico (SVM-RBF) ou MobileNetV3", "Alta precisão cromática, baixíssima latência e interpretabilidade"],
-        ["Diagnóstico foliar em campo (mobile)", "Classificação", "MobileNetV3-Small / ResNet18 (TL)", "Maior robustez a fundo natural, sombra e sobreposição de sintomas"],
+        ["Diagnóstico foliar em campo (mobile)", "Classificação", "EfficientNet-B0 / ResNet18 (192px) + Ensemble PdI", "Alta robustez a fundo natural, sombra e complementaridade cor+textura"],
         ["Sensoriamento multiespectral (drone)", "Classificação", "Fusão RGB + Bandas Espectrais", "Captura assinatura fisiológica da ferrugem além do espectro visível"],
         ["Contagem de frutos e pragas na planta", "Detecção", "YOLOv8n / YOLO11n (export ONNX)", "Localização rápida em tempo real com múltiplas instâncias por quadro"],
         ["Severidade foliar (%) e maturação", "Segmentação", "U-Net (MobileNetV2) / FPN (ResNet18)", "Supera drasticamente Otsu/Lab em fundos complexos e reduz MAE de área"],

@@ -73,6 +73,53 @@ def build_gh_pages() -> Path:
         f"<td><strong>{_fmt_pct(mean_cls['ResNet18'])}</strong></td></tr>"
     )
 
+    cls_ref_p = RESULTS_DIR / "classification_refined.json"
+    cls_ref_block = ""
+    if cls_ref_p.exists():
+        cls_ref = json.loads(cls_ref_p.read_text(encoding="utf-8"))
+        ref_rows_html = []
+        for k, entry in cls_ref.get("datasets", {}).items():
+            b = entry["baseline_128px"]
+            r = entry["refined_192px"]
+            best_r = max(
+                r["ResNet18_192"]["f1_macro"],
+                r["EfficientNet_B0_192"]["f1_macro"],
+                r["Ensemble_PdI_CNN"]["f1_macro"],
+            )
+            delta_pp = (best_r - b["ResNet18"]["f1_macro"]) * 100.0
+            ref_rows_html.append(
+                f"<tr><td><strong>{entry['short_title']}</strong></td>"
+                f"<td>{_fmt_pct(b['PdI_SVM_RBF']['f1_macro'])}</td>"
+                f"<td>{_fmt_pct(b['ResNet18']['f1_macro'])}</td>"
+                f"<td>{_fmt_pct(r['ResNet18_192']['f1_macro'])}</td>"
+                f"<td>{_fmt_pct(r['EfficientNet_B0_192']['f1_macro'])}</td>"
+                f"<td><strong>{_fmt_pct(r['Ensemble_PdI_CNN']['f1_macro'])}</strong></td>"
+                f"<td><strong>{delta_pp:+.1f} p.p.</strong></td></tr>"
+            )
+        s4 = cls_ref.get("summary", {}).get("mean_f1_core4", {})
+        if s4:
+            d_mean = (
+                max(s4["Refined_ResNet18_192"], s4["Refined_EfficientNet_B0_192"], s4["Refined_Ensemble_PdI_CNN"])
+                - s4["Baseline_ResNet18_128"]
+            ) * 100.0
+            ref_rows_html.append(
+                f"<tr class='summary-row'><td><strong>Média (4 bases alvo)</strong></td>"
+                f"<td><strong>{_fmt_pct(s4['Baseline_PdI_SVM_128'])}</strong></td>"
+                f"<td><strong>{_fmt_pct(s4['Baseline_ResNet18_128'])}</strong></td>"
+                f"<td><strong>{_fmt_pct(s4['Refined_ResNet18_192'])}</strong></td>"
+                f"<td><strong>{_fmt_pct(s4['Refined_EfficientNet_B0_192'])}</strong></td>"
+                f"<td><strong>{_fmt_pct(s4['Refined_Ensemble_PdI_CNN'])}</strong></td>"
+                f"<td><strong>{d_mean:+.1f} p.p.</strong></td></tr>"
+            )
+        cls_ref_block = (
+            "<h3 style='margin:1.3rem 0 0.5rem;color:var(--espresso);font-size:1.05rem;'>"
+            "Refinamento 192px (12 Épocas): EfficientNet-B0, ResNet18 Estendido e Ensemble PdI+CNN (Sessão 3)</h3>"
+            "<div class='table-wrap'><table><thead><tr>"
+            "<th>Dataset</th><th>PdI-SVM (Base)</th><th>ResNet18 (128px)</th>"
+            "<th>ResNet18 (192px)</th><th>EfficientNet-B0 (192px)</th><th>Ensemble PdI+CNN</th><th>Δ vs. RN18-128</th>"
+            f"</tr></thead><tbody>{''.join(ref_rows_html)}</tbody></table></div>"
+        )
+
     det_rows_html = []
     for k, d in det_ds.items():
         v8, v11 = d["models"]["YOLOv8n"], d["models"]["YOLO11n"]
@@ -108,6 +155,7 @@ def build_gh_pages() -> Path:
         "fig01_ecossistema_datasets_cafe.png": "Ecossistema de Datasets de Café no Hugging Face",
         "fig02_pipeline_pdi_visual.png": "Etapas Clássicas de PdI (CLAHE, CIELAB a*, ExG, Sobel, Otsu)",
         "fig03_classificacao_comparativo_geral.png": "Classificação: PdI Clássico vs. Deep Learning",
+        "fig03b_classificacao_192px_efficientnet_ensemble.png": "Classificação Avançada 192px (12 Ép.): EfficientNet-B0, ResNet18 e Ensemble PdI+CNN",
         "fig04_classificacao_ablacoes_pdi.png": "Ablações de PdI: Multiespectral (5 Bandas) e CLAHE",
         "fig05_matrizes_confusao_classificacao.png": "Matrizes de Confusão Reais na Cadeia do Café",
         "fig06_classificacao_tradeoff_latencia.png": "Trade-off: F1-Macro vs. Latência em CPU",
@@ -255,6 +303,7 @@ def build_gh_pages() -> Path:
           <thead><tr><th>Dataset (Hugging Face)</th><th>Classes</th><th>PdI-RF (F1)</th><th>PdI-SVM (F1)</th><th>MobileNetV3 (F1)</th><th>ResNet18 (F1)</th></tr></thead>
           <tbody>{''.join(cls_rows_html)}</tbody>
         </table></div>
+        {cls_ref_block}
       </div>
 
       <div id="tab-det" class="tab-panel">

@@ -28,8 +28,11 @@
     },
     {
       "id": 3,
-      "title": "Classificação Deep Learning avançada (192px, 12 épocas, EfficientNet-B0 + ResNet18 + Ensemble PdI+CNN) nas bases de campo",
-      "status": "pending",
+      "title": "Classificação Deep Learning avançada (192px, EfficientNet-B0 + ResNet18 estendido + Ensemble PdI+CNN) nas bases de campo",
+      "status": "done",
+      "completed_at": "2026-12-11T14:21:00-03:00",
+      "duration_min": 30.5,
+      "summary": "4 bases prioritárias em 192px (12 ép. completas em RoCoLe e Doenças Foliares; 5-7 ép. fast-tail em Ferrugem Multiespectral e Qualidade/Peneira): média F1-Macro saltou de 77,0% (ResNet18-128) e 81,1% (melhor baseline por base) para 80,2% (ResNet18-192), 84,5% (EfficientNet-B0) e 87,5% (Ensemble Híbrido PdI+CNN, +10,5 p.p. vs. RN18-128 / +6,4 p.p. vs. melhor baseline). Destaques: RoCoLe 69,0% -> 82,3% (+13,2 p.p., ácaro 48,3% -> 66,7%); Doenças Foliares 5 cls 79,5% -> 89,3% (ResNet18-192) / 89,0% (Ensemble, +11,7 p.p. vs. RN18-128); Ferrugem Multiespectral 79,0% -> 80,3% (EfficientNet-B0, split estratificado 900 imgs); Qualidade/Peneira 97,0% -> 98,5% (Ensemble 69/70 acertos, EfficientNet-B0 90,2% vs. 83,4% RN18-128). Nova figura fig03b_classificacao_192px_efficientnet_ensemble.png, classification_refined.json e slide/seção dedicados.",
       "details": "Treinar EfficientNet-B0 e ResNet18 estendido (192x192, 12 épocas) + Ensemble (PdI-SVM + CNN) em rocole_leaf, coffee_leaf_multi, rust_multispec e bean_quality; registrar ganhos reais em results/classification_refined.json e nova figura."
     },
     {
