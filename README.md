@@ -26,6 +26,8 @@ cafe_pdi_projeto/
 │   ├── exp_gradcam.py              # Sessão 5: Interpretabilidade Visual (Grad-CAM/Grad-CAM++) + Permutation Importance PdI
 │   ├── exp_session6_cherry_seg.py  # Sessão 6: Segmentação Avançada de Cerejas 6 classes (224px, DeepLabV3+, encoder parcial)
 │   ├── exp_session7_leaf_severity.py # Sessão 7: Lesões Foliares (288px + Pré-Crop PdI + U-Net++) e Regressão de Severidade
+│   ├── exp_session8_br_and_pr.py   # Sessão 8: Lavoura BR 100% (542 imgs, 480px) + Curvas Precision-Recall e F1×Confiança
+│   ├── export_onnx_bench.py        # Sessão 9: Produção Edge/Mobile — Exportação ONNX, INT8 e Benchmark FPS/MB nos 3 Pilares
 │   ├── visualize.py                # Figuras de alta resolução (240 DPI) geradas dos resultados reais
 │   ├── run_all.py                  # Orquestrador ponta a ponta via CLI
 │   ├── build_process_list.py       # Gera a lista de processos consolidada com métricas reais
@@ -45,6 +47,7 @@ cafe_pdi_projeto/
 │   ├── detection_results.json
 │   ├── segmentation_results.json
 │   ├── segmentation_refined.json
+│   ├── onnx_edge_benchmark.json
 │   ├── refinement_plan.json
 │   └── figures/                    # Gráficos, matrizes de confusão e mosaicos qualitativos reais
 └── deliverables/

@@ -516,8 +516,57 @@ def build_presentation() -> Path:
     if fig_decafia_480.exists():
         s12c = prs.slides.add_slide(blank)
         _set_slide_bg(s12c, C_WHITE)
-        _add_header(s12c, "Refinamento DeCafIA (480px) + CLAHE e AP@50 por Doença", "Evolução global e por classe (roya, coco, minador) em 550 imgs (100% do teste oficial) — Sessão 2", 14)
+        _add_header(s12c, "Refinamento DeCafIA (480px) + CLAHE e AP@50 por Doença", "Evolução global e por classe (roya, coco, minador) em 550 imgs (100% do teste oficial) — Sessão 2", len(prs.slides))
         _add_picture_fit(s12c, fig_decafia_480, 0.45, 1.08, 12.4, 5.85)
+
+    # Slide extra condicional: Lavoura BR 100% (542 imgs, 480px) + Curvas Precision-Recall e F1×Confiança (Sessão 8)
+    s8_data = det_res.get("session8_br_480_and_pr_curves", {})
+    fig15 = FIGURES_DIR / "fig15_curvas_pr_deteccao.png"
+    if s8_data and fig15.exists():
+        br_exp = s8_data.get("br_expansion", {})
+        pr_all = s8_data.get("pr_f1_curves_480px", {})
+        s12d = prs.slides.add_slide(blank)
+        _set_slide_bg(s12d, C_WHITE)
+        _add_header(
+            s12d,
+            "Lavoura BR 100% (542 Imgs, 480px) e Curvas Precision-Recall / F1×Confiança",
+            f"Correção de viés de streaming ({br_exp.get('cleaned_typos', 0)} rótulos 'ferrugemw' limpos) + ponto ótimo nos 3 datasets — Sessão 8",
+            len(prs.slides),
+        )
+        _add_picture_fit(s12d, fig15, 0.30, 0.98, 12.7, 4.82)
+        br_r = br_exp.get("refined_480px_542imgs", {})
+        br_v8 = br_r.get("YOLOv8n", {})
+        br_v11 = br_r.get("YOLO11n", {})
+        br_best_k = "YOLOv8n" if br_v8.get("mAP50", 0) >= br_v11.get("mAP50", 0) else "YOLO11n"
+        br_best = br_r.get(br_best_k, {})
+        pc_br = br_best.get("per_class_ap50", {})
+        dec_opt = pr_all.get("decafia_leaf_det", {}).get("models", {}).get("YOLOv8n", {}).get("optimal_f1_point", {})
+        agm_opt = pr_all.get("agml_coffee_det", {}).get("models", {}).get("YOLOv8n", {}).get("optimal_f1_point", {})
+        br_opt = pr_all.get("br_rust_miner_det", {}).get("models", {}).get(br_best_k, {}).get("optimal_f1_point", {})
+        _add_card(
+            s12d, 0.55, 5.88, 2.9, 1.12, f"Lavoura BR 100% ({br_best_k})",
+            _fmt_pct(br_best.get("mAP50", 0.0)),
+            f"Mineiro {_fmt_pct(pc_br.get('bicho_mineiro', 0.0))} | Ferrugem {_fmt_pct(pc_br.get('ferrugem', 0.0))}",
+            C_CHERRY, C_CREAM,
+        )
+        _add_card(
+            s12d, 3.65, 5.88, 2.9, 1.12, "Ótimo F1 — Lavoura BR",
+            f"F1 {_fmt_pct(br_opt.get('f1', 0.0))}",
+            f"conf*={br_opt.get('conf', 0):.2f} (P {_fmt_pct(br_opt.get('precision', 0))} / R {_fmt_pct(br_opt.get('recall', 0))})",
+            C_LEAF, C_CREAM,
+        )
+        _add_card(
+            s12d, 6.75, 5.88, 2.9, 1.12, "Ótimo F1 — DeCafIA",
+            f"F1 {_fmt_pct(dec_opt.get('f1', 0.0))}",
+            f"conf*={dec_opt.get('conf', 0):.2f} (P {_fmt_pct(dec_opt.get('precision', 0))} / R {_fmt_pct(dec_opt.get('recall', 0))})",
+            C_ROAST, C_CREAM,
+        )
+        _add_card(
+            s12d, 9.85, 5.88, 2.9, 1.12, "Ótimo F1 — AgML Frutos",
+            f"F1 {_fmt_pct(agm_opt.get('f1', 0.0))}",
+            f"conf*={agm_opt.get('conf', 0):.2f} (P {_fmt_pct(agm_opt.get('precision', 0))} / R {_fmt_pct(agm_opt.get('recall', 0))})",
+            C_CARAMEL, C_CREAM,
+        )
 
     # =========================================================================
     # SLIDE 13: PILAR 3 — SEGMENTAÇÃO SEMÂNTICA E SEVERIDADE
@@ -778,6 +827,46 @@ def build_presentation() -> Path:
                 C_CHERRY, C_CREAM,
             )
 
+    # Slide extra condicional: Produção Edge/Mobile — ONNX + INT8 + Arquitetura Mobile (Sessão 9)
+    onnx_p = RESULTS_DIR / "onnx_edge_benchmark.json"
+    fig16 = FIGURES_DIR / "fig16_producao_onnx_edge.png"
+    if onnx_p.exists() and fig16.exists():
+        ob = json.loads(onnx_p.read_text(encoding="utf-8"))
+        os_sum = ob.get("summary", {})
+        s_edge = prs.slides.add_slide(blank)
+        _set_slide_bg(s_edge, C_WHITE)
+        _add_header(
+            s_edge,
+            "Produção Edge/Mobile: Exportação ONNX, INT8 e Benchmark nos 3 Pilares",
+            f"{os_sum.get('n_models_exported', 8)} modelos reais exportados e verificados (opset 17, Batch=1): CPU Edge Multi-Thread vs. Mobile 1-Core — Sessão 9",
+            len(prs.slides),
+        )
+        _add_picture_fit(s_edge, fig16, 0.30, 0.98, 12.7, 4.82)
+        _add_card(
+            s_edge, 0.55, 5.88, 2.9, 1.12, "Speedup ONNX (Edge MT)",
+            f"{os_sum.get('mean_speedup_edge_mt', 0):.2f}× médio",
+            f"Pico de até {os_sum.get('max_speedup_edge_mt', 0):.2f}× vs. PyTorch CPU",
+            C_LEAF, C_CREAM,
+        )
+        _add_card(
+            s_edge, 3.65, 5.88, 2.9, 1.12, "Speedup Mobile (1-Core)",
+            f"{os_sum.get('mean_speedup_mobile_1t', 0):.2f}× médio",
+            f"Pico de {os_sum.get('max_speedup_mobile_1t', 0):.2f}× em CPU restrita",
+            C_CHERRY, C_CREAM,
+        )
+        _add_card(
+            s_edge, 6.75, 5.88, 2.9, 1.12, "Compressão INT8 (QUInt8)",
+            f"-{os_sum.get('mean_int8_compression_pct', 0):.0f}% disco",
+            f"{os_sum.get('n_int8_supported', 0)}/{os_sum.get('n_models_exported', 8)} modelos quantizados",
+            C_CARAMEL, C_CREAM,
+        )
+        _add_card(
+            s_edge, 9.85, 5.88, 2.9, 1.12, "Pacote Mobile 3 Pilares",
+            f"{os_sum.get('recommended_mobile_stack', {}).get('total_bundle_fp32_mb', 0):.1f} MB",
+            "EffNet-B0 + YOLOv8n + U-Net++ (FP32)",
+            C_ROAST, C_CREAM,
+        )
+
     # =========================================================================
     # SLIDE FINAL: SÍNTESE, RECOMENDAÇÕES E ENTREGÁVEIS
     # =========================================================================
@@ -787,17 +876,17 @@ def build_presentation() -> Path:
 
     rec_headers = ["Cenário Aplicado", "Tarefa", "Abordagem Recomendada", "Justificativa Experimental"]
     rec_rows = [
-        ["Inspeção controlada de torra / cor", "Classificação", "PdI Clássico (SVM-RBF) ou MobileNetV3", "Alta precisão cromática, baixíssima latência e interpretabilidade"],
-        ["Diagnóstico foliar em campo (mobile)", "Classificação", "EfficientNet-B0 / ResNet18 (192px) + Ensemble PdI", "Alta robustez a fundo natural, sombra e complementaridade cor+textura"],
+        ["Inspeção controlada de torra / cor", "Classificação", "PdI Clássico (SVM-RBF) ou MobileNetV3 (ONNX)", "Alta precisão cromática, baixíssima latência e interpretabilidade"],
+        ["Diagnóstico foliar em campo (mobile)", "Classificação", "EfficientNet-B0 / ResNet18 (192px ONNX) + Ensemble PdI", "Alta robustez a fundo natural, sombra e complementaridade cor+textura"],
         ["Sensoriamento multiespectral (drone)", "Classificação", "Fusão RGB + Bandas Espectrais", "Captura assinatura fisiológica da ferrugem além do espectro visível"],
-        ["Contagem de frutos e pragas na planta", "Detecção", "YOLOv8n / YOLO11n (export ONNX)", "Localização rápida em tempo real com múltiplas instâncias por quadro"],
-        ["Severidade foliar (%) e maturação", "Segmentação", "DeepLabV3+ / U-Net++ + Pré-Crop PdI (224–288px)", "Resgata classes raras (Verde/Cana) e eleva precisão/R² da severidade foliar"],
+        ["Contagem de frutos e pragas na planta", "Detecção", "YOLOv8n / YOLO11n (480px ONNX, limiar F1 ótimo)", "Localização rápida com calibração de confiança via curvas PR/F1"],
+        ["Severidade foliar (%) e maturação", "Segmentação", "DeepLabV3+ / U-Net++ + Pré-Crop PdI (ONNX 224–288px)", "Resgata classes raras (Verde/Cana) e eleva precisão/R² da severidade foliar"],
     ]
     _add_table(s16, 0.55, 1.15, 12.2, 3.35, rec_headers, rec_rows, font_size=10.5)
 
     _add_bullets(s16, 0.65, 4.78, 12.0, 2.2, [
-        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter/Colab, Lista de Processos (10 macroprocessos), Artigo (.docx/.md), Slides (.pptx), Cross-Dataset, XAI (Grad-CAM + PdI) e Segmentação Avançada 224–288px."),
-        ("Próximos passos", "Ampliação da lavoura brasileira (450 imgs, 480px) com curvas Precision-Recall, exportação ONNX/quantização para edge/mobile e publicação da GitHub Page interativa."),
+        ("Entregáveis reproduzíveis", "Códigos-fonte modulares (src/), Notebook Jupyter/Colab, Lista de Processos (P1–P10), Artigo (.docx/.md), Slides (.pptx), Cross-Dataset, XAI (Grad-CAM + PdI), Segmentação 224–288px, Curvas PR/F1 e Exportação ONNX/Edge."),
+        ("Próxima etapa final (Sessão 10)", "Validação executável do Google Colab e publicação da GitHub Page interativa (docs/index.html) com todos os gráficos, tabelas, downloads e link 1-clique para o Colab."),
     ], font_size=12.5)
 
     out_path = DELIVERABLES_DIR / "Apresentacao_Visao_Computacional_Cafe_PdI.pptx"
