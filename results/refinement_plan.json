@@ -47,7 +47,10 @@
     {
       "id": 5,
       "title": "Interpretabilidade Visual (Grad-CAM na ResNet18) + Importância de Atributos de PdI (Permutation Importance)",
-      "status": "pending",
+      "status": "done",
+      "completed_at": "2026-12-11T16:15:00-03:00",
+      "duration_min": 24.8,
+      "summary": "Auditoria XAI completa em 5 suítes 192px (ResNet18 vs. EfficientNet-B0 em Doenças 5-cls, RoCoLe Campo, Zero-Shot JMuBEN, Cerejas e Grão/Peneira) + Permutation Importance (118 atributos PdI), Group Importance e Ablação LOFO nos 5 estágios do café. Na maturação de cerejas, treino 192px elevou ResNet18 de 93,7% para 96,8% F1-Macro (+3,1 p.p.; EfficientNet-B0 95,3%). Na fidelidade média (5 suítes), Grad-CAM da ResNet18-192 atingiu Deletion AUC 0,468 e Insertion AUC 0,708 (Grad-CAM++ 0,698) vs. acaso 0,592 / 0,593 (Doenças 5-cls: Del 0,418 / Ins 0,764, foco na folha 75,6% vs. 59,5% área; Zero-Shot JMuBEN: enriquecimento em lesão 1,45x na ResNet18, enquanto EfficientNet-B0 desloca foco para bordas). No PdI clássico (118 attrs), Top-3 globais foram LBP_b03 (+0,31 p.p.), HSV_H_b10 (+0,31 p.p.) e HSV_H_b09 (+0,24 p.p.); por família, Cor HSV (82,8% solo) e CIELAB (80,4% solo) lideram poder isolado, Índices Agronômicos dominam Cerejas (Δ 31,1 p.p., solo 93%) e Textura LBP+Bordas lidera contribuição não-redundante na ablação LOFO (+1,4 p.p. geral; Δ 23,0 p.p. / 92% solo em Grão/Peneira). Novas figuras fig13_gradcam_e_importancia_pdi.png e fig13b_gradcam_fidelidade_e_arquiteturas.png, results/interpretability_results.json e integração em artigo, slides, notebooks e lista de processos.",
       "details": "Implementar src/exp_gradcam.py gerando mapas de calor Grad-CAM reais em folhas (ferrugem, bicho-mineiro, phoma) e cerejas + ranking das Top-20 features de PdI (fig13_gradcam_e_importancia_pdi.png), integrando ao artigo, slides e Colab."
     },
     {

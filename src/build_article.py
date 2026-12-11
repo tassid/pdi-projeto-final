@@ -385,6 +385,132 @@ def build_article() -> tuple[Path, Path]:
             "![Diagnóstico Fotométrico CIELAB e Wasserstein do Domain Shift](../results/figures/fig12b_domain_shift_diagnostico.png)\n"
         )
 
+    # Dados dinâmicos da Sessão 5: Interpretabilidade Visual (Grad-CAM) + Importância de Atributos de PdI
+    interp_path = RESULTS_DIR / "interpretability_results.json"
+    interp_res = json.loads(interp_path.read_text(encoding="utf-8")) if interp_path.exists() else {}
+    interp_gc_headers = [
+        "Suíte / Domínio (192px)",
+        "ResNet18 Del AUC (↓)",
+        "ResNet18 Ins AUC (↑)",
+        "ResNet18 Foco Obj.",
+        "EffNet-B0 Del AUC (↓)",
+        "EffNet-B0 Ins AUC (↑)",
+        "EffNet-B0 Foco Obj.",
+        "Enriq. Lesão (RN18 / Eff)",
+    ]
+    interp_gc_rows: List[List[str]] = []
+    interp_fam_headers = [
+        "Família de Atributos PdI",
+        "Nº Atributos",
+        "F1 Isolado Médio",
+        "Group Perm. ΔF1 (p.p.)",
+        "LOFO Retreino ΔF1 (p.p.)",
+    ]
+    interp_fam_rows: List[List[str]] = []
+    interp_md_block = ""
+    interp_gc_placeholder = "__INTERP_GC_MD_TABLE__"
+    interp_fam_placeholder = "__INTERP_FAM_MD_TABLE__"
+    interp_docx_intro = ""
+    interp_docx_findings = ""
+    if interp_res and interp_res.get("gradcam") and interp_res.get("pdi_importance"):
+        gc_data = interp_res["gradcam"]
+        pdi_data = interp_res["pdi_importance"]
+        suites_gc = gc_data.get("suites", {})
+        suite_labels = {
+            "coffee_leaf_multi": "Doenças Foliares 5-cls (In-Domain)",
+            "rocole_leaf": "RoCoLe Campo (In-Domain)",
+            "zero_shot_jmuben": "Zero-Shot JMuBEN (S4 Cross-Domain)",
+            "cherry_ripening": "Maturação de Cerejas (5 cls)",
+            "bean_quality": "Qualidade/Peneira Grão (9 cls)",
+        }
+        for sk, slbl in suite_labels.items():
+            if sk not in suites_gc:
+                continue
+            rn_s = suites_gc[sk]["resnet18_192"]
+            ef_s = suites_gc[sk]["efficientnet_b0"]
+            rn_f = rn_s["faithfulness"]["gradcam"]
+            ef_f = ef_s["faithfulness"]["gradcam"]
+            rn_sp = rn_s["spatial_audit"]
+            ef_sp = ef_s["spatial_audit"]
+            rn_les = f"{rn_sp['lesion_enrichment_mean']:.2f}×" if rn_sp.get("lesion_enrichment_mean") is not None else "—"
+            ef_les = f"{ef_sp['lesion_enrichment_mean']:.2f}×" if ef_sp.get("lesion_enrichment_mean") is not None else "—"
+            interp_gc_rows.append([
+                slbl,
+                f"{rn_f['deletion_auc']:.3f}",
+                f"{rn_f['insertion_auc']:.3f}",
+                _fmt_pct(rn_sp["fg_attention_share_mean"] or 0.0),
+                f"{ef_f['deletion_auc']:.3f}",
+                f"{ef_f['insertion_auc']:.3f}",
+                _fmt_pct(ef_sp["fg_attention_share_mean"] or 0.0),
+                f"{rn_les} / {ef_les}",
+            ])
+
+        fam_sum = pdi_data.get("family_summary", {})
+        for fname in ("Cor CIELAB", "Cor HSV", "Índices Agronômicos", "Textura (LBP+Bordas)", "Cor RGB"):
+            if fname not in fam_sum:
+                continue
+            fv = fam_sum[fname]
+            interp_fam_rows.append([
+                fname,
+                str(fv["n_features"]),
+                _fmt_pct(fv["mean_solo_f1"]),
+                f"{fv['mean_group_perm_drop']*100:+.1f} p.p.",
+                f"{fv['mean_lofo_drop']*100:+.1f} p.p.",
+            ])
+
+        agg_f = gc_data.get("aggregate_faithfulness", {})
+        ch_192 = gc_data.get("cherry_ripening_192px_test", {})
+        top5_pdi = pdi_data.get("global_top20", [])[:5]
+        top5_str = ", ".join(f"{t['label']} (+{t['mean_delta_f1']*100:.2f} p.p.)" for t in top5_pdi)
+        rhos = [
+            v["spearman_svm_vs_rf"]
+            for v in pdi_data.get("datasets", {}).values()
+            if v.get("spearman_svm_vs_rf") is not None and not np.isnan(v["spearman_svm_vs_rf"])
+        ]
+        mean_rho = float(np.mean(rhos)) if rhos else 0.0
+
+        ch_note = ""
+        if ch_192 and "resnet18_192" in ch_192:
+            ch_base_rn = cls_ds.get("cherry_ripening", {}).get("models", {}).get("ResNet18", {}).get("f1_macro", 0.0)
+            ch_note = (
+                f" Na base de maturação de cerejas, o refinamento em 192px elevou a ResNet18 de {_fmt_pct(ch_base_rn)} "
+                f"para {_fmt_pct(ch_192['resnet18_192']['f1_macro'])} (EfficientNet-B0: {_fmt_pct(ch_192['efficientnet_b0']['f1_macro'])})."
+            )
+
+        interp_docx_intro = (
+            "Para auditar se as redes convolucionais efetivamente baseiam suas decisões em lesões foliares, maturação "
+            "da cereja e textura do grão — em vez de atalhos espúrios de fundo — conduzimos na Sessão 5 uma análise "
+            "completa de Explicabilidade (XAI) combinando Grad-CAM / Grad-CAM++ nas arquiteturas 192px (ResNet18 vs. "
+            "EfficientNet-B0), curvas quantitativas de fidelidade por perturbação (Deletion/Insertion AUC), auditoria "
+            "espacial guiada por máscaras de PdI (in-domain e Zero-Shot JMuBEN) e Permutation Importance / ablação "
+            "Leave-One-Family-Out (LOFO) nos 118 atributos nomeados do PdI clássico nos 5 estágios da cadeia do café."
+        )
+        interp_docx_findings = (
+            f"Na auditoria de fidelidade média sobre as 5 suítes, o Grad-CAM da ResNet18-192 alcançou Deletion AUC de "
+            f"{agg_f.get('resnet18_gradcam_del_auc_mean', 0.0):.3f} e Insertion AUC de {agg_f.get('resnet18_gradcam_ins_auc_mean', 0.0):.3f} "
+            f"(Grad-CAM++: {agg_f.get('resnet18_gradcam_pp_ins_auc_mean', 0.0):.3f}), superando com folga a máscara aleatória "
+            f"(Deletion {agg_f.get('random_baseline_del_auc_mean', 0.0):.3f} / Insertion {agg_f.get('random_baseline_ins_auc_mean', 0.0):.3f}); "
+            f"a EfficientNet-B0-192 atingiu fidelidade competitiva (Deletion {agg_f.get('efficientnet_gradcam_del_auc_mean', 0.0):.3f} / Insertion "
+            f"{agg_f.get('efficientnet_gradcam_ins_auc_mean', 0.0):.3f}), mas apresentou desalinhamento espacial sob domain shift no Zero-Shot JMuBEN.{ch_note} "
+            f"No PdI clássico (118 atributos), os 5 descritores individuais mais relevantes no PdI-SVM foram: {top5_str}. "
+            f"Como esperado em histogramas colineares (RGB/HSV/CIELAB), a correlação individual entre SVM e Random Forest foi baixa "
+            f"(Spearman médio ρ={mean_rho:.2f}, com Torra saturada em 100%), o que torna a avaliação por família (Group Permutation e LOFO) "
+            f"a métrica mais robusta: Cor HSV (82,8% solo), CIELAB (80,4% solo) e Índices Agronômicos (Δ 31,1 p.p. em cerejas) lideram "
+            f"o poder isolado, enquanto Textura (LBP+Bordas) é a família com maior contribuição não-redundante na ablação LOFO "
+            f"(+1,4 p.p. na média e Δ 23,0 p.p. / 92% solo na peneira de grão cru)."
+        )
+        interp_md_block = (
+            "\n### 4.6 Interpretabilidade Visual (Grad-CAM), Auditoria de Fidelidade e Importância de Atributos de PdI (Sessão 5)\n\n"
+            f"{interp_docx_intro}\n\n"
+            f"#### Auditoria Quantitativa de Grad-CAM (Deletion/Insertion AUC e Foco Espacial)\n\n"
+            f"{interp_gc_placeholder}\n\n"
+            f"#### Importância e Ablação por Família de Atributos Clássicos de PdI (Média em 5 Estágios do Café)\n\n"
+            f"{interp_fam_placeholder}\n\n"
+            f"{interp_docx_findings}\n\n"
+            "![Interpretabilidade Visual Grad-CAM e Top-20 Atributos de PdI](../results/figures/fig13_gradcam_e_importancia_pdi.png)\n\n"
+            "![Auditoria Quantitativa XAI: Curvas Deletion/Insertion, ResNet18 vs EfficientNet-B0 e LOFO PdI](../results/figures/fig13b_gradcam_fidelidade_e_arquiteturas.png)\n"
+        )
+
     title = (
         "Processamento de Imagens e Visão Computacional na Cadeia Produtiva do Café: "
         "Um Benchmark Multi-Tarefa em Classificação, Detecção de Objetos e Segmentação Semântica "
@@ -551,6 +677,9 @@ def build_article() -> tuple[Path, Path]:
 
     if cross_md_block and cross_rows:
         cross_md_block = cross_md_block.replace(md_table_placeholder, md_table(cross_headers, cross_rows))
+    if interp_md_block and interp_gc_rows:
+        interp_md_block = interp_md_block.replace(interp_gc_placeholder, md_table(interp_gc_headers, interp_gc_rows))
+        interp_md_block = interp_md_block.replace(interp_fam_placeholder, md_table(interp_fam_headers, interp_fam_rows))
 
     cat_headers = ["Dataset (Hugging Face)", "Tarefa", "Estágio", "Total HF", "Classes", "Status"]
     cat_rows = [
@@ -681,14 +810,14 @@ Os resultados evidenciam três achados centrais:
 ![Segmentação Real — Cerejas de Café](../results/figures/fig10_segmentacao_cerejas_visuais.png)
 
 ![Segmentação Real — Lesões Foliares](../results/figures/fig11_segmentacao_lesoes_visuais.png)
-{cross_md_block}
+{cross_md_block}{interp_md_block}
 ---
 
 ## 5. Limitações, Ameaças à Validade e Trabalhos Futuros
 
 - **Regime computacional:** Todos os experimentos foram executados em CPU (16 núcleos, PyTorch CPU) com 8 a 12 épocas e subamostragem estratificada nos corpora maiores (`JMuBEN` 58k, `AgML Coffee Detection` 3,2k). A habilitação de GPU CUDA permitirá treinar em resoluções maiores (`640×640`) e por 50–100 épocas, ampliando ainda mais `mAP@50-95` e `mIoU` das classes raras.
 - **Domínio cruzado (*cross-dataset generalization*):** Os resultados da Sessão 4 (Seção 4.5) comprovaram queda expressiva sob *domain shift* severo entre bases de fundo controlado e campo aberto/interespécies (Arábica↔Robusta), mas mostraram mitigação efetiva com treinamento *Multi-Source (LODO)*, aumento fotométrico (*DomainAug*) e calibração *Few-Shot* (5–20 fotos rotuladas da nova lavoura).
-- **Interpretabilidade e implantação em campo:** Como próximas etapas do plano contínuo, destacam-se a interpretabilidade visual via Grad-CAM e importância de atributos de PdI (Sessão 5), refinamento em alta resolução da segmentação (Sessões 6–7) e exportação para ONNX/TFLite com quantização INT8 para execução offline em smartphones (Sessão 9).
+- **Interpretabilidade e implantação em campo:** A Seção 4.6 (Sessão 5) validou a explicabilidade visual (Grad-CAM/Grad-CAM++ com auditoria Deletion/Insertion e foco em lesões) e a importância dos 118 atributos de PdI. Como próximas etapas do plano contínuo, destacam-se o refinamento em alta resolução da segmentação (Sessões 6–7), a ampliação da lavoura brasileira com curvas Precision-Recall (Sessão 8) e a exportação para ONNX/TFLite com quantização INT8 para execução offline em smartphones (Sessão 9).
 
 ---
 
@@ -881,13 +1010,22 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         _add_figure(doc, FIGURES_DIR / "fig12_cross_dataset.png", "Figura 12 — Generalização Cross-Dataset em doenças foliares: (A) matrizes 3×3 In-Domain vs. Zero-Shot; (B) Single-Source vs. Multi-Source LODO; (C) transferência multiclasse (4-cls Arábica↔Arábica e 3-cls Arábica↔Robusta); (D) curva de recuperação Few-Shot na fazenda nova.")
         _add_figure(doc, FIGURES_DIR / "fig12b_domain_shift_diagnostico.png", "Figura 12b — Diagnóstico visual e estatístico do Domain Shift (CIELAB L*a*b*, fração de fundo uniforme e distância de Wasserstein) entre os 3 domínios foliares de café.")
 
+    if interp_gc_rows:
+        add_heading_styled("4.6 Interpretabilidade Visual (Grad-CAM), Fidelidade e Importância de Atributos de PdI", 2)
+        add_body(interp_docx_intro)
+        _add_styled_table(doc, interp_gc_headers, interp_gc_rows)
+        _add_styled_table(doc, interp_fam_headers, interp_fam_rows)
+        add_body(interp_docx_findings)
+        _add_figure(doc, FIGURES_DIR / "fig13_gradcam_e_importancia_pdi.png", "Figura 13 — Interpretabilidade Visual (Grad-CAM na ResNet18-192 em folhas, cerejas e grão) e Top-20 atributos clássicos de PdI por Permutation Importance nos 5 estágios da cadeia do café.")
+        _add_figure(doc, FIGURES_DIR / "fig13b_gradcam_fidelidade_e_arquiteturas.png", "Figura 13b — Auditoria Quantitativa XAI: (A) curvas Deletion e Insertion AUC; (B) foco espacial sobre o objeto In-Domain vs. Zero-Shot; (C) comparação visual ResNet18 vs. EfficientNet-B0 com máscara de lesão PdI; (D) ablação Leave-One-Family-Out (LOFO) de famílias PdI.")
+
     add_heading_styled("5. Limitações e Trabalhos Futuros", 1)
     add_body(
         "Os experimentos foram executados em CPU (16 núcleos) com orçamentos controlados de épocas (8–12) e "
         "subamostragem estratificada nos conjuntos muito volumosos. O experimento Cross-Dataset (Seção 4.5) "
-        "quantificou o impacto do domain shift entre bases públicas e mostrou recuperação eficiente via Multi-Source "
-        "(LODO) e adaptação Few-Shot com poucas fotos da nova lavoura. Como trabalhos futuros imediatos, destacam-se "
-        "interpretabilidade visual (Grad-CAM), segmentação em maior resolução e quantização INT8/ONNX para execução offline em smartphones."
+        "quantificou o impacto do domain shift entre bases públicas e a Seção 4.6 validou a interpretabilidade "
+        "via Grad-CAM/Grad-CAM++ e Permutation Importance nos 118 atributos de PdI. Como trabalhos futuros imediatos, "
+        "destacam-se segmentação em maior resolução (224–288px), curvas Precision-Recall ampliadas e quantização INT8/ONNX para execução offline em smartphones."
     )
 
     add_heading_styled("6. Conclusão", 1)
@@ -912,6 +1050,8 @@ Este trabalho demonstrou, de forma experimental e totalmente reproduzível, como
         "JOCHER, G. et al. Ultralytics YOLOv8 / YOLO11 Documentation & Models, 2023–2025.",
         "JOSHI, A. et al. AgML: Open-Source Agricultural Machine Learning Datasets. UC Davis / Hugging Face Hub, 2023–2026.",
         "INRIA / AGRISCIENCE FM. Coffee Vision Datasets Collection on Hugging Face Hub, 2025–2026.",
+        "SELVARAJU, R. R. et al. Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization. IEEE ICCV, 2017.",
+        "CHATTOPADHAY, A. et al. Grad-CAM++: Generalized Gradient-based Visual Explanations for Deep Convolutional Networks. IEEE WACV, 2018.",
     ]
     for r in refs:
         p = doc.add_paragraph(style="List Bullet")
